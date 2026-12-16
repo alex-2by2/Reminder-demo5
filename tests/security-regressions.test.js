@@ -119,3 +119,12 @@ test("deep mobile style pass removes excess width constraints and reserves banne
   assert.match(html, /onclick="dismissPWABanner\(\)"/);
 });
 
+test("latest Liquid Glass refresh provides refractive surfaces and mobile sheet styling", () => {
+  const styles = read("styles.css");
+  assert.match(styles, /iOS LIQUID GLASS 26/);
+  assert.match(styles, /--liquid-blur:\s*blur\(32px\)\s*saturate\(190%\)/);
+  assert.match(styles, /\.bottom-nav[\s\S]*var\(--liquid-surface-strong\)/);
+  assert.match(styles, /\.modal-content[\s\S]*var\(--liquid-surface-strong\)/);
+  assert.match(styles, /@media \(max-width: 600px\)[\s\S]*border-radius: 30px 30px 0 0/);
+});
+

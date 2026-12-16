@@ -1291,7 +1291,6 @@
    One shared visual layer for all app pages.
    Feature selectors, IDs, event handlers and data flows stay untouched.
    ========================================================================== */
-
 :root {
   color-scheme: light;
   --el-bg: #f2f4f8;
@@ -2033,7 +2032,7 @@ body.dark-mode #page-settings #autoDarkTimesWrap > div > div {
    EASY LIFE TOOLS — UNIFIED LIQUID GLASS SYSTEM
    One final presentation layer for shared surfaces and feature components.
    Legacy feature rules above are retained to protect existing behavior.
-   ========================================================================== */
+   ==========================================================================
 
 /* Shared surfaces and controls */
 :root {
@@ -2972,5 +2971,292 @@ html { scroll-behavior: auto; }
   .fab-speed-item {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+/* iOS LIQUID GLASS 26 visual refresh
+   Refractive chrome, soft depth, and restrained specular highlights. */
+:root {
+  --liquid-primary: #0a84ff;
+  --liquid-bg:
+    radial-gradient(circle at 12% 8%, rgba(90, 200, 250, .20), transparent 28rem),
+    radial-gradient(circle at 88% 18%, rgba(175, 82, 222, .12), transparent 24rem),
+    radial-gradient(circle at 72% 88%, rgba(255, 159, 10, .09), transparent 22rem),
+    #f4f6fa;
+  --liquid-surface: rgba(255, 255, 255, .72);
+  --liquid-surface-strong: rgba(255, 255, 255, .88);
+  --liquid-border: rgba(255, 255, 255, .82);
+  --liquid-line: rgba(60, 60, 67, .10);
+  --liquid-highlight: rgba(255, 255, 255, .96);
+  --liquid-shadow:
+    0 1px 1px rgba(255, 255, 255, .82) inset,
+    0 12px 34px rgba(45, 62, 96, .10),
+    0 2px 8px rgba(45, 62, 96, .05);
+  --liquid-shadow-float:
+    0 1px 1px rgba(255, 255, 255, .92) inset,
+    0 24px 70px rgba(42, 54, 84, .18),
+    0 8px 22px rgba(42, 54, 84, .09);
+  --liquid-blur: blur(32px) saturate(190%) contrast(104%);
+  --liquid-radius: 28px;
+  --liquid-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+body.dark-mode {
+  --liquid-bg:
+    radial-gradient(circle at 15% 4%, rgba(10, 132, 255, .16), transparent 26rem),
+    radial-gradient(circle at 88% 82%, rgba(191, 90, 242, .10), transparent 24rem),
+    radial-gradient(circle at 72% 44%, rgba(48, 209, 88, .055), transparent 18rem),
+    #09090b;
+  --liquid-surface: rgba(28, 28, 32, .76);
+  --liquid-surface-strong: rgba(24, 24, 28, .91);
+  --liquid-border: rgba(255, 255, 255, .15);
+  --liquid-line: rgba(255, 255, 255, .10);
+  --liquid-highlight: rgba(255, 255, 255, .20);
+  --liquid-shadow:
+    0 1px 1px rgba(255, 255, 255, .12) inset,
+    0 16px 38px rgba(0, 0, 0, .34),
+    0 3px 10px rgba(0, 0, 0, .18);
+  --liquid-shadow-float:
+    0 1px 1px rgba(255, 255, 255, .16) inset,
+    0 26px 72px rgba(0, 0, 0, .48),
+    0 9px 24px rgba(0, 0, 0, .24);
+}
+
+body {
+  background: var(--liquid-bg);
+  background-attachment: fixed;
+}
+
+.app-container,
+.page-section .app-container {
+  border: 1px solid var(--liquid-line);
+  background: var(--liquid-surface);
+  box-shadow: var(--liquid-shadow);
+  -webkit-backdrop-filter: var(--liquid-blur);
+  backdrop-filter: var(--liquid-blur);
+  border-radius: var(--liquid-radius);
+}
+
+.page-section .analytics-section,
+.page-section .home-calendar-card,
+.page-section .ai-tip-card,
+.page-section .mood-tracker-card,
+.page-section .fin-chart-wrap,
+.page-section .form-group,
+.page-section .reminder-item,
+.page-section .habit-item,
+.page-section .kanban-card,
+.page-section .feature-tile,
+.page-section .fin-stat-card,
+.widget-card,
+.savings-goal-card,
+.journal-entry,
+.expense-item,
+.khata-party-card,
+.agenda-item,
+.notif-item,
+.health-tile {
+  border: 1px solid var(--liquid-line);
+  background: var(--liquid-surface);
+  box-shadow: var(--liquid-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  border-radius: 22px;
+}
+
+.bottom-nav {
+  height: 70px;
+  border: 1px solid var(--liquid-border);
+  background: var(--liquid-surface-strong);
+  box-shadow:
+    0 1px 1px var(--liquid-highlight) inset,
+    0 16px 42px rgba(38, 47, 72, .20),
+    0 3px 10px rgba(38, 47, 72, .10);
+  -webkit-backdrop-filter: var(--liquid-blur);
+  backdrop-filter: var(--liquid-blur);
+  border-radius: 28px;
+  isolation: isolate;
+}
+
+.bottom-nav::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border-radius: 23px;
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.24), transparent 38%),
+    linear-gradient(315deg, rgba(255,255,255,.08), transparent 42%);
+  pointer-events: none;
+}
+
+body.dark-mode .bottom-nav {
+  border-color: var(--liquid-border);
+  box-shadow:
+    0 1px 1px var(--liquid-highlight) inset,
+    0 18px 44px rgba(0, 0, 0, .52),
+    0 4px 12px rgba(0, 0, 0, .28);
+}
+
+.nav-item {
+  height: 58px;
+  border-radius: 21px;
+  font-weight: 720;
+  transition:
+    color .24s var(--liquid-ease),
+    background .24s var(--liquid-ease),
+    transform .24s var(--liquid-ease);
+}
+
+.nav-item.active {
+  color: var(--liquid-primary);
+  background: rgba(10, 132, 255, .12);
+  box-shadow:
+    0 1px 1px rgba(255,255,255,.64) inset,
+    0 7px 18px rgba(10,132,255,.10);
+}
+
+.nav-item:active {
+  transform: scale(.94);
+}
+
+.modal-overlay {
+  background: rgba(20, 24, 36, .28);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  backdrop-filter: blur(10px) saturate(120%);
+}
+
+.modal-content {
+  border: 1px solid var(--liquid-border);
+  background: var(--liquid-surface-strong);
+  box-shadow:
+    0 1px 1px var(--liquid-highlight) inset,
+    var(--liquid-shadow-float);
+  -webkit-backdrop-filter: var(--liquid-blur);
+  backdrop-filter: var(--liquid-blur);
+  border-radius: 32px 32px 0 0;
+}
+
+.modal-content .close-modal-btn,
+.icon-btn-small {
+  border: 1px solid var(--liquid-line);
+  background: var(--liquid-surface);
+  box-shadow:
+    0 1px 1px var(--liquid-highlight) inset,
+    0 6px 16px rgba(45,62,96,.08);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+}
+
+.page-section input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+.page-section select,
+.page-section textarea,
+.modal-content input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.modal-content select,
+.modal-content textarea {
+  border: 1px solid var(--liquid-line);
+  background: var(--liquid-surface-strong);
+  box-shadow:
+    0 1px 1px var(--liquid-highlight) inset,
+    0 5px 16px rgba(45,62,96,.045);
+  border-radius: 15px;
+}
+
+.add-btn,
+.btn-primary,
+.habit-add-btn,
+.checkin-btn,
+.btn-success,
+.pomodoro-btn {
+  border: 1px solid rgba(255,255,255,.28);
+  box-shadow:
+    0 1px 1px rgba(255,255,255,.48) inset,
+    0 9px 22px rgba(10,132,255,.20);
+  border-radius: 16px;
+}
+
+.feature-tile,
+.fin-stat-card,
+.widget-card,
+.savings-goal-card {
+  overflow: hidden;
+}
+
+.feature-tile::after,
+.widget-card::after,
+.fin-stat-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.18), transparent 34%),
+    radial-gradient(circle at 80% 10%, rgba(255,255,255,.12), transparent 28%);
+  pointer-events: none;
+}
+
+.feature-tile,
+.fin-stat-card,
+.widget-card,
+.savings-goal-card {
+  position: relative;
+}
+
+#toastContainer .toast,
+.pwa-banner,
+.cookie-banner {
+  border: 1px solid var(--liquid-border);
+  background: var(--liquid-surface-strong);
+  box-shadow:
+    0 1px 1px var(--liquid-highlight) inset,
+    var(--liquid-shadow-float);
+  -webkit-backdrop-filter: var(--liquid-blur);
+  backdrop-filter: var(--liquid-blur);
+  border-radius: 22px;
+}
+
+#toastContainer .toast {
+  color: #fff;
+}
+
+.pwa-banner {
+  color: #fff;
+  background: linear-gradient(135deg, rgba(10,132,255,.92), rgba(94,92,230,.88));
+}
+
+.main-fab {
+  border: 1px solid var(--liquid-border);
+  box-shadow:
+    0 1px 1px var(--liquid-highlight) inset,
+    0 16px 34px rgba(10,132,255,.28);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border-radius: 22px;
+}
+
+@media (max-width: 600px) {
+  .app-container,
+  .page-section .app-container {
+    border-radius: 0;
+  }
+
+  .bottom-nav {
+    height: 68px;
+    border-radius: 25px;
+  }
+
+  .modal-overlay {
+    padding: env(safe-area-inset-top, 0) 0 0;
+  }
+
+  .modal-content {
+    border-radius: 30px 30px 0 0;
+  }
+
+  .page-section .widget-card,
+  .page-section .reminder-item,
+  .page-section .habit-item,
+  .page-section .feature-tile {
+    border-radius: 20px;
   }
 }
