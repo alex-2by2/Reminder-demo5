@@ -586,8 +586,10 @@
         syncToCloud(); 
     }
 
-    function playAlarm() { 
-        new Audio(userAlarmSound).play().catch(e => console.log(e));
+    function playAlarm() {
+        new Audio(userAlarmSound).play().catch(e => {
+            if (window.AppLogger) window.AppLogger.warn('Alarm audio could not play.', e);
+        });
         if (navigator.vibrate) { navigator.vibrate([1000, 500, 1000, 500, 1000]); } 
     }
     

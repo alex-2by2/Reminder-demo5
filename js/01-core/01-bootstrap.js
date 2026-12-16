@@ -27,7 +27,9 @@
     const db = firebaseLib && typeof firebaseLib.firestore === 'function' ? firebaseLib.firestore() : null;
     const functions = firebaseLib && typeof firebaseLib.functions === 'function' ? firebaseLib.functions() : null;
     if (db && typeof db.enablePersistence === 'function') {
-      db.enablePersistence().catch(err => { console.log("Offline mode error:", err && err.code); });
+      db.enablePersistence().catch(err => {
+        if (window.AppLogger) window.AppLogger.warn('Offline persistence unavailable.', err && err.code);
+      });
     }
 
     // --- Global Variables ---
@@ -45,7 +47,9 @@
             if (raw === null || raw === undefined) return fallback;
             return JSON.parse(raw);
         } catch (e) {
-            console.warn('[safeStorage] Corrupt data for key:', key, '- resetting.');
+            if (typeof globalThis !== 'undefined' && globalThis.AppLogger) {
+                globalThis.AppLogger.warn('Corrupt localStorage data reset.', key);
+            }
             localStorage.removeItem(key);
             return fallback;
         }
@@ -112,10 +116,14 @@
             });
             if (changed && typeof localStorage !== 'undefined' && localStorage && typeof localStorage.setItem === 'function') {
                 localStorage.setItem('reminders', JSON.stringify(normalized));
-                console.log('[Migration v2] Normalized', normalized.length, 'reminder records.');
+                if (typeof globalThis !== 'undefined' && globalThis.AppLogger) {
+                    globalThis.AppLogger.log('Reminder data migration completed.', normalized.length);
+                }
             }
         } catch (e) {
-            console.error('[Migration v2] Failed, leaving data untouched:', e);
+            if (typeof globalThis !== 'undefined' && globalThis.AppLogger) {
+                globalThis.AppLogger.error('Reminder data migration failed.', e);
+            }
         }
     }
 

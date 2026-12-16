@@ -128,3 +128,17 @@ test("latest Liquid Glass refresh provides refractive surfaces and mobile sheet 
   assert.match(styles, /@media \(max-width: 600px\)[\s\S]*border-radius: 30px 30px 0 0/);
 });
 
+test("code and documentation cleanup removed stale ad-hoc app logging and build guidance", () => {
+  const bootstrap = read("js/01-core/01-bootstrap.js");
+  const alarm = read("js/02-tasks/03-reminders-core.js");
+  const family = read("js/08-khata-family/03-family-profile.js");
+  const buildGuide = read("BUILD.md");
+  const deployGuide = read("DEPLOY.md");
+  assert.doesNotMatch(bootstrap, /console\.(log|warn|error)\(/);
+  assert.doesNotMatch(alarm, /console\.log\(/);
+  assert.doesNotMatch(family, /console\.log\(/);
+  assert.doesNotMatch(buildGuide, /This app has no build step today/);
+  assert.match(deployGuide, /Deployment boundaries/);
+  assert.match(deployGuide, /Do not copy backend, functions, tests/);
+});
+

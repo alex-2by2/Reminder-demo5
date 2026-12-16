@@ -1,4 +1,4 @@
-// Master Reminder App — Service Worker
+// Easy Life Tools — Service Worker
 // Handles: offline app-shell caching, background/periodic sync signalling, and update notifications.
 //
 // IMPORTANT KNOWN LIMITATION: this app currently stores reminders/habits/finance data in
@@ -25,7 +25,7 @@ firebase.initializeApp({
 });
 const messaging = firebase.messaging();
 messaging.onBackgroundMessage((payload) => {
-  const title = (payload.notification && payload.notification.title) || 'Master Reminder App';
+  const title = (payload.notification && payload.notification.title) || 'Easy Life Tools';
   const options = {
     body: (payload.notification && payload.notification.body) || '',
     icon: new URL('icon-192.png', self.registration.scope).href,

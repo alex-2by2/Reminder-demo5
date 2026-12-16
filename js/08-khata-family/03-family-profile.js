@@ -169,7 +169,7 @@
     if (_origShowPush) {
         window.showPushNotification = function(title, body) {
             if (isQuietHours()) {
-                console.log('[Quiet Hours] Suppressed:', title);
+                if (window.AppLogger) window.AppLogger.log('Quiet hours suppressed notification.', title);
                 return;
             }
             _origShowPush(title, body);
