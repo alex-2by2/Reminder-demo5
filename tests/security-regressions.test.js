@@ -218,3 +218,12 @@ test("production build receives the API origin and shared subcollections enforce
   assert.match(wallet, /paidByUid: currentUser\.uid/);
 });
 
+test("stylesheet cleanup removes redundant mobile overflow and labels the cascade clearly", () => {
+  const styles = read("styles.css");
+  assert.match(styles, /Cross-device safeguards and theme parity/);
+  assert.match(styles, /LIQUID GLASS 26 — theme tokens and final surface overrides/);
+  assert.match(styles, /Frontend-wide Liquid Glass surface pass: shared cards, controls, settings, and banners/);
+  assert.match(styles, /#page-home \.app-container \{\s*overflow: visible/);
+  assert.doesNotMatch(styles, /@media \(max-width: 600px\)[\s\S]*\.bottom-nav \{ z-index: 9000; \}/);
+});
+
