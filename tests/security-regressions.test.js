@@ -203,3 +203,18 @@ test("frontend API origin is centrally configurable and account deletion is idem
   assert.match(service, /deleteStandaloneUserRecords/);
 });
 
+test("production build receives the API origin and shared subcollections enforce ownership", () => {
+  const build = read("build.js");
+  const pages = read(".github/workflows/static.yml");
+  const rules = read("firestore.rules");
+  const workspace = read("js/04-ai-calendar/03-workspace.js");
+  const wallet = read("js/09-new-features/02-family-wallet.js");
+  assert.match(build, /EASY_LIFE_API_BASE_URL/);
+  assert.match(build, /apiOrigin\.protocol !== "https:"/);
+  assert.match(pages, /EASY_LIFE_API_BASE_URL: \$\{\{ vars\.EASY_LIFE_API_BASE_URL \}\}/);
+  assert.match(rules, /request\.resource\.data\.addedByUid == request\.auth\.uid/);
+  assert.match(rules, /request\.resource\.data\.paidByUid == request\.auth\.uid/);
+  assert.match(workspace, /addedByUid: currentUser\.uid/);
+  assert.match(wallet, /paidByUid: currentUser\.uid/);
+});
+

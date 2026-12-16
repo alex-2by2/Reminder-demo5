@@ -147,6 +147,23 @@ function main() {
   // all HTML/CSS) is untouched.
   const indexHtmlPath = path.join(ROOT, "index.html");
   let html = fs.readFileSync(indexHtmlPath, "utf8");
+  const configuredApiBase = String(process.env.EASY_LIFE_API_BASE_URL || "").trim();
+  if (configuredApiBase) {
+    let apiOrigin;
+    try {
+      apiOrigin = new URL(configuredApiBase);
+      if (apiOrigin.protocol !== "https:" || apiOrigin.username || apiOrigin.password ||
+          apiOrigin.search || apiOrigin.hash || apiOrigin.pathname !== "/") {
+        throw new Error("Invalid origin");
+      }
+    } catch (_error) {
+      throw new Error("EASY_LIFE_API_BASE_URL must be a valid HTTPS origin.");
+    }
+    html = html.replace(
+      /<meta name="easy-life-api-base" content="[^"]*">/,
+      `<meta name="easy-life-api-base" content="${apiOrigin.origin}">`
+    );
+  }
 
   const scriptTagPattern = /<script src="(js\/[^"]+\.js)" defer><\/script>\n?/g;
   const actualScripts = [...html.matchAll(scriptTagPattern)].map((match) => match[1].slice(3));

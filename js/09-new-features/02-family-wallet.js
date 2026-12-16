@@ -170,7 +170,10 @@
             const email = currentUser.email.toLowerCase();
             if (!(data.members || []).includes(email)) throw new Error('You are not a member of this wallet.');
             const id = db.collection('family_wallets').doc().id;
-            const entry = { id, desc, amount, paidBy: email, date: getTodayStr(), splitAmong: data.members || [] };
+            const entry = {
+                id, desc, amount, paidBy: email, paidByUid: currentUser.uid,
+                date: getTodayStr(), splitAmong: data.members || []
+            };
             await ref.collection('entries').doc(id).set(entry);
             document.getElementById('familyWalletDescInput').value = '';
             document.getElementById('familyWalletAmtInput').value = '';

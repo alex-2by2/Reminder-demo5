@@ -39,6 +39,9 @@ GitHub Actions runs frontend regression tests, backend type-check/build/tests, J
 ## Production build
 
 Run `node build.js` to generate the PWA bundle in `dist/`. Do not hand-edit generated output.
+Set `EASY_LIFE_API_BASE_URL` to the exact HTTPS origin of the NestJS
+Render service when building. The GitHub Pages workflow also reads this
+from the `EASY_LIFE_API_BASE_URL` repository variable.
 
 ## Other deployment boundaries
 

@@ -128,10 +128,17 @@ service cloud.firestore {
                     && request.auth.token.email_verified == true
                     && request.auth.token.email.lower()
                        in get(/databases/$(database)/documents/workspaces/$(code)).data.members;
-        allow create, update, delete: if request.auth != null
+        allow create: if request.auth != null
                     && request.auth.token.email_verified == true
                     && request.auth.token.email.lower()
                        in get(/databases/$(database)/documents/workspaces/$(code)).data.members;
+                    && request.resource.data.addedByUid == request.auth.uid;
+        allow update, delete: if request.auth != null
+                    && request.auth.token.email_verified == true
+                    && request.auth.token.email.lower()
+                       in get(/databases/$(database)/documents/workspaces/$(code)).data.members
+                    && (resource.data.addedByUid == request.auth.uid
+                        || get(/databases/$(database)/documents/workspaces/$(code)).data.ownerUid == request.auth.uid);
       }
     }
 
@@ -162,10 +169,17 @@ service cloud.firestore {
                     && request.auth.token.email_verified == true
                     && request.auth.token.email.lower()
                        in get(/databases/$(database)/documents/family_wallets/$(code)).data.members;
-        allow create, update, delete: if request.auth != null
+        allow create: if request.auth != null
                     && request.auth.token.email_verified == true
                     && request.auth.token.email.lower()
                        in get(/databases/$(database)/documents/family_wallets/$(code)).data.members;
+                    && request.resource.data.paidByUid == request.auth.uid;
+        allow update, delete: if request.auth != null
+                    && request.auth.token.email_verified == true
+                    && request.auth.token.email.lower()
+                       in get(/databases/$(database)/documents/family_wallets/$(code)).data.members
+                    && (resource.data.paidByUid == request.auth.uid
+                        || get(/databases/$(database)/documents/family_wallets/$(code)).data.ownerUid == request.auth.uid);
       }
     }
 
