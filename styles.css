@@ -2923,6 +2923,50 @@ body.dark-mode #page-home .reminder-item :is(h3,h4,p,.task-name,.reminder-title)
   letter-spacing: -.04em;
 }
 
+.dashboard-section-divider {
+  height: 1px;
+  margin: 24px 0;
+  border: 0;
+  background: linear-gradient(90deg, transparent, var(--liquid-line) 18%, var(--liquid-line) 82%, transparent);
+}
+
+#page-home .tools-panel {
+  min-height: 52px;
+  border: 1px solid var(--liquid-line) !important;
+  background: var(--liquid-surface) !important;
+  box-shadow: var(--liquid-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+
+#page-home .tools-panel select {
+  min-height: 38px;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--el-ink);
+}
+
+#bulkActionBar {
+  border: 1px solid var(--liquid-border);
+  background: rgba(28,28,32,.94) !important;
+  box-shadow: var(--liquid-shadow-float);
+  -webkit-backdrop-filter: var(--liquid-blur);
+  backdrop-filter: var(--liquid-blur);
+}
+
+.nav-item {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+
+.nav-badge {
+  top: 7px !important;
+  right: 12% !important;
+  box-shadow: 0 4px 12px rgba(255,59,48,.28);
+}
+
 #page-home #nextTaskWidget,
 #page-home #dailyChallengeWidget {
   min-height: 96px;
@@ -3001,6 +3045,39 @@ body.dark-mode #page-home .reminder-item :is(h3,h4,p,.task-name,.reminder-title)
   -webkit-backdrop-filter: var(--liquid-blur);
   backdrop-filter: var(--liquid-blur);
   border-radius: 30px;
+  min-height: 470px;
+  text-align: center;
+}
+
+#authScreen .auth-brand {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 24px;
+  border: 1px solid var(--liquid-border);
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.42), transparent 48%),
+    linear-gradient(135deg, rgba(10,132,255,.94), rgba(94,92,230,.88));
+  box-shadow:
+    0 1px 1px rgba(255,255,255,.72) inset,
+    0 16px 36px rgba(10,132,255,.24);
+  font-size: 34px;
+}
+
+#authScreen h2 {
+  text-align: center !important;
+  margin-bottom: 6px;
+  font-size: 28px;
+  letter-spacing: -.04em;
+}
+
+#authScreen .google-signin-btn {
+  background: var(--liquid-surface-strong) !important;
+  color: var(--el-ink) !important;
+  border: 1px solid var(--liquid-line) !important;
+  box-shadow: var(--liquid-shadow) !important;
 }
 
 body.dark-mode #authScreen {
@@ -3011,6 +3088,21 @@ body.dark-mode #authScreen {
 @media (max-width: 600px) {
   #page-home .app-container {
     padding-top: 14px;
+  }
+
+  #authScreen {
+    min-height: 0;
+    margin: max(16px,env(safe-area-inset-top,0px)) auto 16px !important;
+  }
+
+  #authScreen .auth-brand {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 14px;
+  }
+
+  #page-home .tools-panel {
+    min-height: 48px;
   }
 
   #page-home .header-actions {

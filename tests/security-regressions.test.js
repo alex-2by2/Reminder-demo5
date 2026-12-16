@@ -227,3 +227,15 @@ test("stylesheet cleanup removes redundant mobile overflow and labels the cascad
   assert.doesNotMatch(styles, /@media \(max-width: 600px\)[\s\S]*\.bottom-nav \{ z-index: 9000; \}/);
 });
 
+test("UI review adds auth brand, keyboard-safe navigation, and normalized dashboard surfaces", () => {
+  const html = read("index.html");
+  const styles = read("styles.css");
+  assert.match(html, /class="auth-brand"/);
+  assert.match(html, /class="[^"]*\bgoogle-signin-btn\b[^"]*"/);
+  assert.match(html, /onkeydown="if\(event\.key==='Enter'\|\|event\.key===' '\)/);
+  assert.match(html, /class="dashboard-section-divider"/);
+  assert.match(styles, /\.dashboard-section-divider[\s\S]*linear-gradient/);
+  assert.match(styles, /#page-home \.tools-panel[\s\S]*liquid-surface/);
+  assert.match(styles, /#bulkActionBar[\s\S]*liquid-shadow-float/);
+});
+
