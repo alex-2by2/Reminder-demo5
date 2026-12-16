@@ -40,7 +40,10 @@
   function normalizeApiUrl(value) {
     let url;
     try { url = new URL(value.trim() || window.location.origin); } catch (_) { throw new Error('Enter a valid API URL.'); }
-    if (url.protocol !== 'https:') throw new Error('Only HTTPS API URLs are allowed.');
+    const isLoopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+    if (url.protocol !== 'https:' && !(url.protocol === 'http:' && isLoopback)) {
+      throw new Error('Only HTTPS API URLs are allowed.');
+    }
     if (url.username || url.password || url.search || url.hash) throw new Error('API URL cannot contain credentials, query parameters or fragments.');
     if (url.pathname !== '/' && url.pathname !== '') throw new Error('Enter the API origin only, without a path.');
     if (url.origin !== window.location.origin) throw new Error('The dashboard and API must use the same backend origin.');

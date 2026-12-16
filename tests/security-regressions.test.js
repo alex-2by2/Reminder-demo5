@@ -81,3 +81,20 @@ test("per-device push delivery claims are deterministic and lease-aware", () => 
   assert.equal(buildReminderPush({ id: 8, notes: "x".repeat(200) }).notification.body.length, 150);
 });
 
+test("referral application validates input, rechecks atomically, and preserves pending state on failure", () => {
+  const functions = read("functions/index.js");
+  const client = read("js/09-new-features/16-referral.js");
+  assert.match(functions, /typeof request\.data\?\.referralCode !== "string"/);
+  assert.match(functions, /await db\.runTransaction[\s\S]*newUserDoc\.data\(\)\.referredBy/);
+  assert.match(client, /sessionStorage\.removeItem\('pendingReferralCode'\)/);
+  assert.match(client, /e\.code === 'already-exists'/);
+});
+
+test("Razorpay receipts are bounded and the owner console permits local loopback HTTP", () => {
+  const functions = read("functions/index.js");
+  const ownerApp = read("backend/public/owner/app.js");
+  assert.match(functions, /receipt: "pro_" \+ receiptSuffix/);
+  assert.doesNotMatch(functions, /receipt: "pro_" \+ request\.auth\.uid/);
+  assert.match(ownerApp, /url\.protocol === 'http:' && isLoopback/);
+});
+

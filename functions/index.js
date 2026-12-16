@@ -309,10 +309,14 @@ exports.createRazorpayOrder = onCall(
     if (!request.auth) throw new HttpsError("unauthenticated", "Login required.");
     const Razorpay = require("razorpay");
     const instance = new Razorpay({ key_id: RAZORPAY_KEY_ID.value(), key_secret: RAZORPAY_KEY_SECRET.value() });
+    const receiptSuffix = crypto.createHash("sha256")
+      .update(request.auth.uid)
+      .digest("hex")
+      .slice(0, 24);
     const order = await instance.orders.create({
       amount: PRO_PRICE_PAISE,
       currency: "INR",
-      receipt: "pro_" + request.auth.uid + "_" + Date.now(),
+      receipt: "pro_" + receiptSuffix,
       notes: { uid: request.auth.uid }
     });
     return { orderId: order.id, amount: order.amount, currency: order.currency, keyId: RAZORPAY_KEY_ID.value() };
@@ -431,14 +435,13 @@ exports.verifyRazorpayPayment = onCall(
  */
 exports.applyReferral = onCall(async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "Login required.");
-  const referralCode = (request.data && request.data.referralCode || "").trim().toUpperCase();
+  if (typeof request.data?.referralCode !== "string") {
+    throw new HttpsError("invalid-argument", "Missing referral code.");
+  }
+  const referralCode = request.data.referralCode.trim().toUpperCase();
   if (!referralCode) throw new HttpsError("invalid-argument", "Missing referral code.");
 
   const newUserRef = db.collection("users").doc(request.auth.uid);
-  const newUserDoc = await newUserRef.get();
-  if (newUserDoc.exists && newUserDoc.data().referredBy) {
-    throw new HttpsError("already-exists", "Referral already applied to this account.");
-  }
 
   const matches = await db.collection("public_profiles").where("uniqueId", "==", referralCode).limit(1).get();
   if (matches.empty) throw new HttpsError("not-found", "Referral code not found.");
@@ -449,6 +452,11 @@ exports.applyReferral = onCall(async (request) => {
   const NEW_USER_BONUS = 20;
 
   await db.runTransaction(async (tx) => {
+    const newUserDoc = await tx.get(newUserRef);
+    if (!newUserDoc.exists) throw new HttpsError("not-found", "User profile not found.");
+    if (newUserDoc.data().referredBy) {
+      throw new HttpsError("already-exists", "Referral already applied to this account.");
+    }
     const referrerRef = db.collection("users").doc(referrerUid);
     const referrerDoc = await tx.get(referrerRef);
     const referrerCoins = (referrerDoc.data() && referrerDoc.data().coinBalance) || 0;

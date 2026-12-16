@@ -61,13 +61,18 @@
     async function applyPendingReferral() {
         const code = sessionStorage.getItem('pendingReferralCode');
         if (!code || !currentUser) return;
-        sessionStorage.removeItem('pendingReferralCode');
         try {
             const apply = firebase.functions().httpsCallable('applyReferral');
             const result = await apply({ referralCode: code });
             if (result.data.success) {
+                sessionStorage.removeItem('pendingReferralCode');
                 earnCoins(result.data.bonusEarned);
                 showToast(`Welcome bonus: +${result.data.bonusEarned} coins! 🪙`, 'success');
             }
-        } catch (e) { /* invalid/self code, or already applied — fail silently, not the new user's fault */ }
+        } catch (e) {
+            if (e && e.code === 'already-exists') {
+                sessionStorage.removeItem('pendingReferralCode');
+            }
+            /* invalid/self code, or already applied — fail silently, not the new user's fault */
+        }
     }

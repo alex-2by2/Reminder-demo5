@@ -1,13 +1,7 @@
-// Payment Gateway — Razorpay Checkout, replacing the old free "demo" Upgrade
-// button (activatePro() in js/01-core/02-navigation-auth.js, which is left
-// untouched — it's now unused by the real button but harmless to leave in
-// place). Needs functions/index.js's createRazorpayOrder / verifyRazorpayPayment
+// Payment Gateway — Razorpay Checkout for the server-verified Pro upgrade.
+// Needs functions/index.js's createRazorpayOrder / verifyRazorpayPayment
 // deployed, and Razorpay's checkout.js script tag added to index.html.
 //
-// SETUP: paste your Razorpay Key ID (the public one, NOT the secret) below —
-// get it from Razorpay Dashboard -> Settings -> API Keys, same place you got
-// the Key ID/Secret you already put into Firebase Secrets for functions/index.js.
-
     async function startProUpgrade() {
         if (!currentUser) return showToast('Login required!', 'error');
         if (typeof Razorpay === 'undefined') {
