@@ -136,6 +136,14 @@ test("dashboard polish improves header, cards, tabs, and auth presentation", () 
   assert.match(styles, /#authScreen[\s\S]*border-radius: 30px/);
 });
 
+test("frontend-wide Liquid Glass pass covers cards, settings, controls, and banners", () => {
+  const styles = read("styles.css");
+  assert.match(styles, /Frontend-wide Liquid Glass surface pass/);
+  assert.match(styles, /\.settings-card,[\s\S]*\.widget-toggle-row,/);
+  assert.match(styles, /\.finance-tab,[\s\S]*\.templates-list[\s\S]*backdrop-filter/);
+  assert.match(styles, /\.cookie-banner,[\s\S]*\.offline-banner/);
+});
+
 test("code and documentation cleanup removed stale ad-hoc app logging and build guidance", () => {
   const bootstrap = read("js/01-core/01-bootstrap.js");
   const alarm = read("js/02-tasks/03-reminders-core.js");

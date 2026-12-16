@@ -3429,3 +3429,214 @@ body.dark-mode .bottom-nav {
     border-radius: 20px;
   }
 }
+
+/* Frontend-wide Liquid Glass surface pass */
+.page-section .app-container,
+.page-section .analytics-section,
+.page-section .home-calendar-card,
+.page-section .ai-tip-card,
+.page-section .mood-tracker-card,
+.page-section .fin-chart-wrap,
+.page-section .form-group,
+.page-section .reminder-item,
+.page-section .habit-item,
+.page-section .kanban-card,
+.page-section .feature-tile,
+.page-section .fin-stat-card,
+.settings-card,
+.setting-row,
+.widget-toggle-row,
+.project-card,
+.bill-item,
+.expense-item,
+.subject-item,
+.journal-entry,
+.savings-goal-card,
+.family-wallet-card,
+.khata-party-card,
+.agenda-item,
+.notif-item,
+.health-tile,
+.auto-rule-item,
+.stat-box {
+  border: 1px solid var(--liquid-line);
+  background: var(--liquid-surface);
+  box-shadow: var(--liquid-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  backdrop-filter: blur(20px) saturate(165%);
+}
+
+.page-section button,
+.modal-content button,
+#authScreen button {
+  transition:
+    transform .18s var(--liquid-ease),
+    box-shadow .18s var(--liquid-ease),
+    background-color .18s ease,
+    color .18s ease,
+    border-color .18s ease;
+}
+
+.page-section button:active,
+.modal-content button:active,
+#authScreen button:active {
+  transform: scale(.97);
+}
+
+.widget-toggle-row,
+.setting-row,
+.settings-card,
+.project-card,
+.bill-item,
+.expense-item,
+.subject-item,
+.journal-entry,
+.family-wallet-card,
+.khata-party-card,
+.agenda-item,
+.auto-rule-item,
+.stat-box {
+  border-radius: 18px;
+}
+
+.widget-toggle-row,
+.setting-row {
+  min-height: 52px;
+  padding: 10px 12px;
+  align-items: center;
+}
+
+.feature-tile,
+.fin-stat-card,
+.widget-card,
+.savings-goal-card,
+.health-tile {
+  border-color: rgba(255,255,255,.24);
+}
+
+.feature-tile .ft-icon,
+.icon-btn-small,
+.close-modal-btn,
+.template-chip,
+.cal-nav-btn,
+.cal-view-btn,
+.shift-view-btn,
+.tab-btn,
+.fin-tab-btn {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.feature-tile:active,
+.fin-stat-card:active,
+.widget-card:active,
+.savings-goal-card:active,
+.template-chip:active,
+.cal-nav-btn:active,
+.cal-view-btn:active,
+.shift-view-btn:active,
+.tab-btn:active,
+.fin-tab-btn:active {
+  transform: scale(.965);
+}
+
+.finance-tab,
+.tab-bar,
+.tabs,
+.project-filter-wrap,
+.cal-view-toggle,
+.shift-view-toggle,
+.templates-list {
+  border: 1px solid var(--liquid-line);
+  background: var(--liquid-surface);
+  box-shadow: var(--liquid-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border-radius: 18px;
+  padding: 4px;
+}
+
+.modal-content {
+  overflow: hidden;
+}
+
+.modal-content > div,
+.modal-content > section {
+  scrollbar-width: thin;
+}
+
+.modal-content input:not([type="checkbox"]):not([type="radio"]),
+.modal-content select,
+.modal-content textarea,
+.page-section input:not([type="checkbox"]):not([type="radio"]),
+.page-section select,
+.page-section textarea,
+#authScreen input {
+  box-shadow:
+    0 1px 1px var(--liquid-highlight) inset,
+    0 6px 18px rgba(45,62,96,.05);
+}
+
+.cookie-banner,
+.pwa-banner,
+.offline-banner {
+  -webkit-backdrop-filter: var(--liquid-blur);
+  backdrop-filter: var(--liquid-blur);
+}
+
+.cookie-banner {
+  border: 1px solid var(--liquid-border);
+  background: var(--liquid-surface-strong);
+  border-radius: 24px;
+}
+
+.offline-banner {
+  border-bottom: 1px solid var(--liquid-border);
+}
+
+body.dark-mode .feature-tile,
+body.dark-mode .fin-stat-card,
+body.dark-mode .widget-card,
+body.dark-mode .savings-goal-card,
+body.dark-mode .health-tile,
+body.dark-mode .setting-row,
+body.dark-mode .widget-toggle-row,
+body.dark-mode .project-card,
+body.dark-mode .bill-item,
+body.dark-mode .expense-item,
+body.dark-mode .subject-item,
+body.dark-mode .journal-entry,
+body.dark-mode .family-wallet-card,
+body.dark-mode .khata-party-card,
+body.dark-mode .agenda-item,
+body.dark-mode .auto-rule-item,
+body.dark-mode .stat-box {
+  background: var(--liquid-surface);
+  border-color: var(--liquid-line);
+}
+
+@media (max-width: 600px) {
+  .page-section .app-container {
+    border-left: 0;
+    border-right: 0;
+  }
+
+  .widget-toggle-row,
+  .setting-row {
+    min-height: 50px;
+  }
+
+  .finance-tab,
+  .tab-bar,
+  .tabs,
+  .project-filter-wrap,
+  .cal-view-toggle,
+  .shift-view-toggle,
+  .templates-list {
+    border-radius: 16px;
+  }
+
+  .modal-content {
+    border-left: 0;
+    border-right: 0;
+  }
+}
