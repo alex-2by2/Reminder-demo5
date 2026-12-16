@@ -2650,6 +2650,16 @@ body {
   text-size-adjust: 100%;
   overscroll-behavior-x: none;
 }
+img, canvas, video, svg {
+  max-width: 100%;
+}
+button, input, textarea, select {
+  max-width: 100%;
+}
+pre, code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 body.dark-mode { color-scheme: dark; }
 body.dark-mode #splashScreen,
 body.dark-mode #pinScreen {
@@ -3556,13 +3566,14 @@ body.dark-mode .bottom-nav {
 }
 
 .modal-content {
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .modal-content > div,
-.modal-content > section {
-  scrollbar-width: thin;
-}
+.modal-content > section { scrollbar-width: thin; }
 
 .modal-content input:not([type="checkbox"]):not([type="radio"]),
 .modal-content select,
@@ -3618,6 +3629,14 @@ body.dark-mode .stat-box {
   .page-section .app-container {
     border-left: 0;
     border-right: 0;
+  }
+
+  .modal-overlay {
+    align-items: flex-end;
+  }
+
+  .modal-content {
+    max-height: calc(92dvh - env(safe-area-inset-top, 0px));
   }
 
   .widget-toggle-row,

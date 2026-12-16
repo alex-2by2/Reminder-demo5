@@ -144,6 +144,14 @@ test("frontend-wide Liquid Glass pass covers cards, settings, controls, and bann
   assert.match(styles, /\.cookie-banner,[\s\S]*\.offline-banner/);
 });
 
+test("deep style review preserves modal scrolling and limits media overflow", () => {
+  const styles = read("styles.css");
+  assert.match(styles, /\.modal-content \{[\s\S]*overflow-y: auto[\s\S]*-webkit-overflow-scrolling: touch/);
+  assert.doesNotMatch(styles, /\.modal-content\s*\{\s*overflow:\s*hidden\s*;/);
+  assert.match(styles, /img, canvas, video, svg[\s\S]*max-width: 100%/);
+  assert.match(styles, /pre, code[\s\S]*overflow-wrap: anywhere/);
+});
+
 test("code and documentation cleanup removed stale ad-hoc app logging and build guidance", () => {
   const bootstrap = read("js/01-core/01-bootstrap.js");
   const alarm = read("js/02-tasks/03-reminders-core.js");
