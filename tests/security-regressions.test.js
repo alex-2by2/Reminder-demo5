@@ -98,3 +98,11 @@ test("Razorpay receipts are bounded and the owner console permits local loopback
   assert.match(ownerApp, /url\.protocol === 'http:' && isLoopback/);
 });
 
+test("mobile styles keep checkbox controls compact and the fixed navigation correctly positioned", () => {
+  const styles = read("styles.css");
+  assert.match(styles, /input\[type="checkbox"\], input\[type="radio"\][\s\S]*width: auto/);
+  assert.match(styles, /@media \(max-width: 600px\)[\s\S]*\.bottom-nav[\s\S]*left: 12px[\s\S]*transform: none/);
+  assert.match(styles, /@media \(max-width: 600px\)[\s\S]*#authScreen[\s\S]*width: calc\(100% - 32px\)/);
+  assert.match(styles, /body\.dark-mode #splashScreen[\s\S]*background: #000000/);
+});
+
