@@ -139,6 +139,33 @@
             return response.json();
         },
 
+        deleteBackendAccount: async function () {
+            if (!currentUser) throw new Error('Not signed in.');
+            const configured = window.EASY_LIFE_API_BASE_URL;
+            if (typeof configured !== 'string' || !configured.trim()) {
+                throw new Error('NestJS API is not configured.');
+            }
+            const parsed = new URL(configured);
+            if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.search || parsed.hash || parsed.pathname !== '/') {
+                throw new Error('Invalid NestJS API origin.');
+            }
+            const signedInUser = currentUser;
+            const idToken = await signedInUser.getIdToken(true);
+            if (currentUser !== signedInUser) throw new Error('Authentication changed during account deletion.');
+            const response = await fetch(parsed.origin + '/api/v1/me', {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': 'Bearer ' + idToken,
+                    'Accept': 'application/json'
+                }
+            });
+            if (!response.ok) {
+                const body = await response.json().catch(function () { return {}; });
+                throw new Error(body.message || body.error || ('Account deletion failed (' + response.status + ').'));
+            }
+            return response.json();
+        },
+
         /** Writes `data` into the signed-in user's Firestore document (merge). */
         saveUserData: function (data) {
             if (!currentUser) return Promise.reject(new Error('Not signed in.'));

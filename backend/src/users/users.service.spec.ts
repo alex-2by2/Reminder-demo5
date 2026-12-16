@@ -5,8 +5,13 @@ import { UsersService } from './users.service';
 
 describe('UsersService', () => {
   const findOneAndUpdate = jest.fn();
-  const model = { findOneAndUpdate } as unknown as Model<User>;
-  const service = new UsersService(model);
+  const model = { findOneAndUpdate, deleteMany: jest.fn() } as unknown as Model<User>;
+  const reminderModel = { deleteMany: jest.fn() } as any;
+  const firebase = {
+    getFirestore: jest.fn(),
+    getAuth: jest.fn(),
+  } as any;
+  const service = new UsersService(model, reminderModel, firebase);
 
   beforeEach(() => findOneAndUpdate.mockReset());
 

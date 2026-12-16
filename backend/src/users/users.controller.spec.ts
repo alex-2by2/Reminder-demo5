@@ -6,10 +6,12 @@ import { UsersController } from './users.controller';
 
 describe('UsersController', () => {
   const getOrCreateProfile = jest.fn();
-  const usersService = { getOrCreateProfile } as unknown as UsersService;
+  const deleteAccount = jest.fn();
+  const usersService = { getOrCreateProfile, deleteAccount } as unknown as UsersService;
   const controller = new UsersController(usersService);
 
   beforeEach(() => getOrCreateProfile.mockReset());
+  beforeEach(() => deleteAccount.mockReset());
 
   it('uses only the verified request identity to load the current profile', async () => {
     const token = {
@@ -46,5 +48,16 @@ describe('UsersController', () => {
       UnauthorizedException,
     );
     expect(getOrCreateProfile).not.toHaveBeenCalled();
+  });
+
+  it('deletes only the account identity attached by the verified guard', async () => {
+    const token = { uid: 'verified-delete-user' } as DecodedIdToken;
+    deleteAccount.mockResolvedValue({ deleted: true });
+
+    await expect(controller.deleteCurrentUser({
+      user: token,
+      body: { uid: 'attacker-controlled-user' },
+    } as unknown as AuthenticatedRequest)).resolves.toEqual({ deleted: true });
+    expect(deleteAccount).toHaveBeenCalledWith(token);
   });
 });

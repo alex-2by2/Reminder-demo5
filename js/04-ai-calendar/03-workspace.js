@@ -287,7 +287,16 @@
             if (!doc.exists) { showToast('Workspace no longer exists', 'error'); leaveWorkspace(); return; }
             const data = doc.data();
             document.getElementById('workspaceMemberCount').innerText = (data.members||[]).length;
-            renderWorkspaceTasks(data.tasks || []);
+            const tasksRef = db.collection('workspaces').doc(active.code).collection('tasks');
+            const taskSnapshot = await tasksRef.get();
+            let tasks = taskSnapshot.docs.map(taskDoc => ({ id: taskDoc.id, ...taskDoc.data() }));
+            if (!taskSnapshot.size && Array.isArray(data.tasks) && data.tasks.length) {
+                const batch = db.batch();
+                data.tasks.forEach(task => batch.set(tasksRef.doc(String(task.id)), task));
+                await batch.commit();
+                tasks = data.tasks;
+            }
+            renderWorkspaceTasks(tasks);
         } catch(e) { showToast('Sync error: ' + e.message, 'error'); }
     }
 
@@ -316,11 +325,15 @@
         try {
             const ref = db.collection('workspaces').doc(active.code);
             const doc = await ref.get();
-            const tasks = doc.data().tasks || [];
-            tasks.push({ id: Date.now().toString(), text, done: false, addedBy: userName });
-            await ref.update({ tasks });
+            const members = doc.data().members || [];
+            if (!members.includes(currentUser.email.toLowerCase())) {
+                throw new Error('You are not a member of this workspace.');
+            }
+            const id = db.collection('workspaces').doc().id;
+            const task = { id, text, done: false, addedBy: userName };
+            await ref.collection('tasks').doc(id).set(task);
             input.value = '';
-            renderWorkspaceTasks(tasks);
+            await syncWorkspace();
         } catch(e) { showToast('Error: ' + e.message, 'error'); }
     }
 
@@ -330,11 +343,14 @@
         try {
             const ref = db.collection('workspaces').doc(active.code);
             const doc = await ref.get();
-            const tasks = doc.data().tasks || [];
-            const t = tasks.find(x => x.id === id);
-            if (t) t.done = !t.done;
-            await ref.update({ tasks });
-            renderWorkspaceTasks(tasks);
+            const members = doc.data().members || [];
+            if (!members.includes(currentUser.email.toLowerCase())) {
+                throw new Error('You are not a member of this workspace.');
+            }
+            const taskRef = ref.collection('tasks').doc(id);
+            const taskDoc = await taskRef.get();
+            if (taskDoc.exists) await taskRef.update({ done: !taskDoc.data().done });
+            await syncWorkspace();
         } catch(e) { showToast('Error: ' + e.message, 'error'); }
     }
 
@@ -344,10 +360,12 @@
         try {
             const ref = db.collection('workspaces').doc(active.code);
             const doc = await ref.get();
-            let tasks = doc.data().tasks || [];
-            tasks = tasks.filter(x => x.id !== id);
-            await ref.update({ tasks });
-            renderWorkspaceTasks(tasks);
+            const members = doc.data().members || [];
+            if (!members.includes(currentUser.email.toLowerCase())) {
+                throw new Error('You are not a member of this workspace.');
+            }
+            await ref.collection('tasks').doc(id).delete();
+            await syncWorkspace();
         } catch(e) { showToast('Error: ' + e.message, 'error'); }
     }
 

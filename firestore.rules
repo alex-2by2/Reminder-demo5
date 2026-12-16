@@ -103,16 +103,8 @@ service cloud.firestore {
     // every workspace that exists. Updates require you to already be a
     // member, OR to be joining (your email appears in the NEW member list).
     //
-    // KNOWN LIMITATION: `tasks` is stored as one array field on the workspace
-    // document, not as separate documents. These rules can confirm a request
-    // comes from a legitimate member, but can't fully verify that a member's
-    // update only touched their own task and left everyone else's alone —
-    // Firestore rules can't diff individual array elements that precisely.
-    // A member could, in theory, wipe another member's task. Fixing this
-    // properly means moving tasks to a subcollection
-    // (workspaces/{code}/tasks/{taskId}), which is a real data-model change,
-    // not just a rules change — flagging it here rather than pretending
-    // these rules fully solve it.
+    // Tasks live in a member-scoped subcollection. Parent-document writes
+    // cannot replace the task array, and joining is limited to member metadata.
     // ------------------------------------------------------------------------
     match /workspaces/{code} {
       allow get: if request.auth != null;
@@ -123,19 +115,29 @@ service cloud.firestore {
                     && request.resource.data.members == [request.auth.token.email.lower()];
 
       allow update: if request.auth != null
-                    && (request.auth.token.email.lower() in resource.data.members
-                        || request.auth.token.email.lower() in request.resource.data.members);
+                    && request.auth.token.email_verified == true
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+                    && !(request.auth.token.email.lower() in resource.data.members)
+                    && request.auth.token.email.lower() in request.resource.data.members
+                    && request.resource.data.members.size() == resource.data.members.size() + 1;
 
       allow delete: if false; // not used by the app
+
+      match /tasks/{taskId} {
+        allow read: if request.auth != null
+                    && request.auth.token.email_verified == true
+                    && request.auth.token.email.lower()
+                       in get(/databases/$(database)/documents/workspaces/$(code)).data.members;
+        allow create, update, delete: if request.auth != null
+                    && request.auth.token.email_verified == true
+                    && request.auth.token.email.lower()
+                       in get(/databases/$(database)/documents/workspaces/$(code)).data.members;
+      }
     }
 
     // ------------------------------------------------------------------------
-    // family_wallets/{code} — shared expense ledger, same code-based-join
-    // pattern as workspaces/{code} above (same KNOWN LIMITATION applies:
-    // `entries` is one array field, so rules can confirm a request comes from
-    // a legitimate member but can't fully stop a member from editing another
-    // member's entry — fixing that needs a subcollection, a real data-model
-    // change, not just a rules tweak).
+    // family_wallets/{code} — shared expense ledger. Entries live in a
+    // member-scoped subcollection; parent writes are limited to join metadata.
     // ------------------------------------------------------------------------
     match /family_wallets/{code} {
       allow get: if request.auth != null;
@@ -146,10 +148,25 @@ service cloud.firestore {
                     && request.resource.data.members == [request.auth.token.email.lower()];
 
       allow update: if request.auth != null
-                    && (request.auth.token.email.lower() in resource.data.members
-                        || request.auth.token.email.lower() in request.resource.data.members);
+                    && request.auth.token.email_verified == true
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['members', 'memberNames'])
+                    && !(request.auth.token.email.lower() in resource.data.members)
+                    && request.auth.token.email.lower() in request.resource.data.members
+                    && request.resource.data.members.size() == resource.data.members.size() + 1;
 
       allow delete: if false;
+
+      match /entries/{entryId} {
+        allow read: if request.auth != null
+                    && request.auth.token.email_verified == true
+                    && request.auth.token.email.lower()
+                       in get(/databases/$(database)/documents/family_wallets/$(code)).data.members;
+        allow create, update, delete: if request.auth != null
+                    && request.auth.token.email_verified == true
+                    && request.auth.token.email.lower()
+                       in get(/databases/$(database)/documents/family_wallets/$(code)).data.members;
+      }
     }
 
     // ------------------------------------------------------------------------

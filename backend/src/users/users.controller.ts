@@ -1,5 +1,6 @@
 import {
   Controller,
+  Delete,
   Get,
   UnauthorizedException,
   UseGuards,
@@ -19,5 +20,13 @@ export class UsersController {
       throw new UnauthorizedException('Authenticated identity is missing.');
     }
     return this.usersService.getOrCreateProfile(request.user);
+  }
+
+  @Delete()
+  deleteCurrentUser(@Req() request: AuthenticatedRequest): Promise<{ deleted: true }> {
+    if (!request.user) {
+      throw new UnauthorizedException('Authenticated identity is missing.');
+    }
+    return this.usersService.deleteAccount(request.user);
   }
 }

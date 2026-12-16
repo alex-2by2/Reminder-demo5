@@ -6,6 +6,9 @@ import { InjectModel } from '@nestjs/mongoose';
 import { DecodedIdToken } from 'firebase-admin/auth';
 import { Model } from 'mongoose';
 import { User, UserDocument } from './schemas/user.schema';
+import { Reminder } from '../reminders/schemas/reminder.schema';
+import { FirebaseAdminService } from '../auth/firebase-admin';
+import { FieldValue, Firestore } from 'firebase-admin/firestore';
 
 export interface UserProfile {
   id: string;
@@ -24,6 +27,9 @@ export class UsersService {
   constructor(
     @InjectModel(User.name)
     private readonly userModel: Model<User>,
+    @InjectModel(Reminder.name)
+    private readonly reminderModel: Model<Reminder>,
+    private readonly firebaseAdmin: FirebaseAdminService,
   ) {}
 
   async getOrCreateProfile(token: DecodedIdToken): Promise<UserProfile> {
@@ -68,5 +74,59 @@ export class UsersService {
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     };
+  }
+
+  async deleteAccount(token: DecodedIdToken): Promise<{ deleted: true }> {
+    await this.reminderModel.deleteMany({ firebaseUid: token.uid }).exec();
+    await this.userModel.deleteMany({ firebaseUid: token.uid }).exec();
+
+    const db = this.firebaseAdmin.getFirestore();
+    await db.recursiveDelete(db.doc(`users/${token.uid}`));
+    await db.recursiveDelete(db.doc(`public_profiles/${token.uid}`));
+
+    const outgoingShares = await db.collection('shared_tasks')
+      .where('fromUid', '==', token.uid).get();
+    const incomingShares = typeof token.email === 'string'
+      ? await db.collection('shared_tasks')
+        .where('toEmail', '==', token.email.toLowerCase()).get()
+      : null;
+    const sharedTaskIds = new Set<string>();
+    for (const snapshot of [...outgoingShares.docs, ...(incomingShares?.docs || [])]) {
+      sharedTaskIds.add(snapshot.id);
+    }
+    if (sharedTaskIds.size) {
+      const batch = db.batch();
+      for (const id of sharedTaskIds) batch.delete(db.doc(`shared_tasks/${id}`));
+      await batch.commit();
+    }
+
+    await this.removeUserFromSharedCollections(db, token.uid, token.email);
+
+    await this.firebaseAdmin.getAuth().deleteUser(token.uid);
+    return { deleted: true };
+  }
+
+  private async removeUserFromSharedCollections(
+    db: Firestore,
+    uid: string,
+    email?: string,
+  ): Promise<void> {
+    for (const collectionName of ['workspaces', 'family_wallets']) {
+      const owned = await db.collection(collectionName).where('ownerUid', '==', uid).get();
+      for (const snapshot of owned.docs) {
+        await db.recursiveDelete(snapshot.ref);
+      }
+
+      if (typeof email !== 'string' || !email) continue;
+      const memberships = await db.collection(collectionName)
+        .where('members', 'array-contains', email.toLowerCase()).get();
+      for (const snapshot of memberships.docs) {
+        if (snapshot.data().ownerUid === uid) continue;
+        await snapshot.ref.update({
+          members: FieldValue.arrayRemove(email.toLowerCase()),
+          [`memberNames.${email.toLowerCase()}`]: FieldValue.delete(),
+        });
+      }
+    }
   }
 }

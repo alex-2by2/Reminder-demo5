@@ -23,7 +23,36 @@ concurrency:
 
 jobs:
   # Single deploy job since we're just deploying
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - name: Install root dependencies
+        run: npm ci
+      - name: Install NestJS API dependencies
+        run: npm install --prefix backend --no-package-lock
+      - name: Type-check NestJS API
+        run: npm run typecheck:backend
+      - name: Build NestJS API
+        run: npm run build:backend
+      - name: Run backend tests
+        run: npm run test:backend
+      - name: Run frontend tests
+        run: npm test
+      - name: Syntax-check JavaScript
+        shell: bash
+        run: |
+          find js functions tests backend/public/owner -type d -name node_modules -prune -o -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+
   deploy:
+    needs: verify
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -100,8 +100,18 @@
             if (!doc.exists) { showToast('Wallet no longer exists', 'error'); leaveFamilyWallet(); return; }
             const data = doc.data();
             document.getElementById('familyWalletMemberCount').innerText = (data.members || []).length;
-            renderWalletBalances(data);
-            renderWalletEntries(data);
+            const entriesRef = db.collection('family_wallets').doc(active.code).collection('entries');
+            const entrySnapshot = await entriesRef.get();
+            let entries = entrySnapshot.docs.map(entryDoc => ({ id: entryDoc.id, ...entryDoc.data() }));
+            if (!entrySnapshot.size && Array.isArray(data.entries) && data.entries.length) {
+                const batch = db.batch();
+                data.entries.forEach(entry => batch.set(entriesRef.doc(String(entry.id)), entry));
+                await batch.commit();
+                entries = data.entries;
+            }
+            const normalized = Object.assign({}, data, { entries });
+            renderWalletBalances(normalized);
+            renderWalletEntries(normalized);
         } catch (e) { showToast('Sync error: ' + e.message, 'error'); }
     }
 
@@ -157,13 +167,14 @@
             const ref = db.collection('family_wallets').doc(active.code);
             const doc = await ref.get();
             const data = doc.data();
-            const entries = data.entries || [];
-            entries.push({ id: Date.now().toString(), desc, amount, paidBy: currentUser.email.toLowerCase(), date: getTodayStr(), splitAmong: data.members || [] });
-            await ref.update({ entries });
+            const email = currentUser.email.toLowerCase();
+            if (!(data.members || []).includes(email)) throw new Error('You are not a member of this wallet.');
+            const id = db.collection('family_wallets').doc().id;
+            const entry = { id, desc, amount, paidBy: email, date: getTodayStr(), splitAmong: data.members || [] };
+            await ref.collection('entries').doc(id).set(entry);
             document.getElementById('familyWalletDescInput').value = '';
             document.getElementById('familyWalletAmtInput').value = '';
-            renderWalletBalances(data.entries ? Object.assign({}, data, { entries }) : data);
-            renderWalletEntries(Object.assign({}, data, { entries }));
+            await syncFamilyWallet();
             hapticFeedback && hapticFeedback('success');
             showToast('Expense added! 💸', 'success');
         } catch (e) { showToast('Error: ' + e.message, 'error'); }
@@ -176,10 +187,9 @@
             const ref = db.collection('family_wallets').doc(active.code);
             const doc = await ref.get();
             const data = doc.data();
-            const entries = (data.entries || []).filter(e => e.id !== id);
-            await ref.update({ entries });
-            const updated = Object.assign({}, data, { entries });
-            renderWalletBalances(updated);
-            renderWalletEntries(updated);
+            const email = currentUser.email.toLowerCase();
+            if (!(data.members || []).includes(email)) throw new Error('You are not a member of this wallet.');
+            await ref.collection('entries').doc(id).delete();
+            await syncFamilyWallet();
         } catch (e) { showToast('Error: ' + e.message, 'error'); }
     }

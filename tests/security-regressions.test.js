@@ -166,3 +166,29 @@ test("code and documentation cleanup removed stale ad-hoc app logging and build 
   assert.match(deployGuide, /Do not copy backend, functions, tests/);
 });
 
+test("production review fixes Razorpay CSP, gated Pages deploys, and account deletion", () => {
+  const html = read("index.html");
+  const pages = read(".github/workflows/static.yml");
+  const deletion = read("js/01-core/06-account-deletion.js");
+  const controller = read("backend/src/users/users.controller.ts");
+  const service = read("backend/src/users/users.service.ts");
+  assert.match(html, /script-src[^;]*https:\/\/checkout\.razorpay\.com/);
+  assert.match(pages, /needs: verify/);
+  assert.match(pages, /npm run test:backend/);
+  assert.match(deletion, /window\.API\.deleteBackendAccount/);
+  assert.match(controller, /@Delete\(\)/);
+  assert.match(service, /deleteMany\(\{ firebaseUid: token\.uid \}\)/);
+  assert.match(service, /deleteUser\(token\.uid\)/);
+});
+
+test("shared workspaces and wallets use member-scoped subcollections", () => {
+  const rules = read("firestore.rules");
+  const workspace = read("js/04-ai-calendar/03-workspace.js");
+  const wallet = read("js/09-new-features/02-family-wallet.js");
+  assert.match(rules, /match \/tasks\/\{taskId\}/);
+  assert.match(rules, /match \/entries\/\{entryId\}/);
+  assert.doesNotMatch(rules, /\|\| request\.auth\.token\.email\.lower\(\) in request\.resource\.data\.members/);
+  assert.match(workspace, /\.collection\('tasks'\)/);
+  assert.match(wallet, /\.collection\('entries'\)/);
+});
+
