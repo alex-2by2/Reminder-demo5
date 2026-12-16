@@ -3214,6 +3214,8 @@ html { scroll-behavior: auto; }
    Refractive chrome, soft depth, and restrained specular highlights. */
 :root {
   --liquid-primary: #0a84ff;
+  --primary: #0a84ff;
+  --primary-hover: #0066cc;
   --liquid-bg:
     radial-gradient(circle at 12% 8%, rgba(90, 200, 250, .20), transparent 28rem),
     radial-gradient(circle at 88% 18%, rgba(175, 82, 222, .12), transparent 24rem),
@@ -3715,4 +3717,102 @@ body.dark-mode .stat-box {
     border-left: 0;
     border-right: 0;
   }
+}
+
+/* Semantic production palette — consistent contrast across frontend surfaces */
+:root {
+  --ui-success: #248a3d;
+  --ui-success-strong: #1f7a35;
+  --ui-warning: #c77700;
+  --ui-warning-strong: #9a5a00;
+  --ui-danger: #d92d20;
+  --ui-danger-strong: #b42318;
+  --ui-purple: #6846c7;
+  --ui-muted: #69707d;
+}
+
+body.dark-mode {
+  --ui-success: #30d158;
+  --ui-success-strong: #65d87f;
+  --ui-warning: #ffcc66;
+  --ui-warning-strong: #ffdca6;
+  --ui-danger: #ff7b72;
+  --ui-danger-strong: #ffb4ad;
+  --ui-purple: #bf83ff;
+  --ui-muted: #a1a1aa;
+}
+
+#page-home .widget-card:nth-child(2) {
+  background: linear-gradient(135deg, var(--ui-success), var(--ui-success-strong)) !important;
+}
+
+#page-home .widget-card:nth-child(3) {
+  background: linear-gradient(135deg, var(--ui-warning), var(--ui-warning-strong)) !important;
+}
+
+#page-home .widget-card:nth-child(4) {
+  background: linear-gradient(135deg, var(--ui-purple), #5135a6) !important;
+}
+
+#page-home .widget-card h5,
+#page-home .widget-card span {
+  color: rgba(255,255,255,.88) !important;
+}
+
+.btn-success,
+.checkin-btn {
+  background: var(--ui-success) !important;
+  color: #fff !important;
+}
+
+.btn-danger,
+.priority-high,
+.btn-danger {
+  --ui-danger-token: var(--ui-danger);
+}
+
+.priority-high {
+  border-left-color: var(--ui-danger) !important;
+}
+
+.priority-medium {
+  border-left-color: var(--ui-warning) !important;
+}
+
+.priority-low {
+  border-left-color: var(--ui-success) !important;
+}
+
+.offline-banner,
+.toast.error,
+.btn-danger {
+  background: var(--ui-danger) !important;
+  color: #fff !important;
+}
+
+.toast.success {
+  background: var(--ui-success) !important;
+  color: #fff !important;
+}
+
+.toast.info {
+  background: var(--primary) !important;
+  color: #fff !important;
+}
+
+body.dark-mode .priority-high,
+body.dark-mode .offline-banner,
+body.dark-mode .toast.error,
+body.dark-mode .btn-danger {
+  color: #161719 !important;
+}
+
+body.dark-mode .toast.success,
+body.dark-mode .checkin-btn,
+body.dark-mode .btn-success {
+  color: #111 !important;
+}
+
+body.dark-mode .toast.info {
+  color: #111 !important;
 }

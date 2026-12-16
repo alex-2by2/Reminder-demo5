@@ -239,3 +239,15 @@ test("UI review adds auth brand, keyboard-safe navigation, and normalized dashbo
   assert.match(styles, /#bulkActionBar[\s\S]*liquid-shadow-float/);
 });
 
+test("frontend and Owner Console use cohesive semantic color palettes", () => {
+  const frontend = read("styles.css");
+  const owner = read("backend/public/owner/styles.css");
+  assert.match(frontend, /--ui-success: #248a3d/);
+  assert.match(frontend, /--ui-warning: #c77700/);
+  assert.match(frontend, /--ui-danger: #d92d20/);
+  assert.match(frontend, /body\.dark-mode \.toast\.success/);
+  assert.match(owner, /--owner-primary-start: #91aaff/);
+  assert.match(owner, /--owner-success: #74d8ad/);
+  assert.match(owner, /Owner Console semantic color refinements/);
+});
+

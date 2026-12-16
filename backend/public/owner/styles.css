@@ -99,4 +99,77 @@
     transition: none !important;
     animation: none !important;
   }
+
+  /* Owner Console semantic color refinements */
+  :root {
+    --owner-primary-start: #91aaff;
+    --owner-primary-end: #6e91ec;
+    --owner-success: #74d8ad;
+    --owner-warning: #f0c77b;
+    --owner-danger: #ff8d9a;
+    --owner-text-subtle: #aab6cc;
+  }
+
+  .button.primary {
+    background: linear-gradient(135deg,var(--owner-primary-start),var(--owner-primary-end));
+    color: #101728;
+    box-shadow: 0 10px 24px rgba(108,140,231,.24);
+  }
+
+  .nav-item.active {
+    background: linear-gradient(110deg,rgba(145,170,255,.24),rgba(112,211,218,.12));
+    border-color: rgba(164,190,255,.24);
+    color: #f1f5ff;
+  }
+
+  .environment {
+    color: var(--owner-warning);
+    border-color: rgba(240,199,123,.32);
+    background: rgba(240,199,123,.10);
+  }
+
+  .status-chip.ok,
+  .status-label {
+    color: var(--owner-success);
+    border-color: rgba(116,216,173,.38);
+    background: rgba(116,216,173,.11);
+  }
+
+  .status-chip.bad,
+  .status-label.disabled,
+  .error-text,
+  .toast.error {
+    color: var(--owner-danger);
+  }
+
+  .button.danger {
+    background: #b94b60;
+    color: #fff;
+  }
+
+  .button.danger-outline {
+    border-color: rgba(255,141,154,.48);
+    color: var(--owner-danger);
+    background: rgba(255,141,154,.06);
+  }
+
+  .table-wrap {
+    scrollbar-color: rgba(158,177,220,.42) transparent;
+    scrollbar-width: thin;
+  }
+
+  .metric-card:nth-child(2) i {
+    color: var(--owner-success);
+    background: rgba(116,216,173,.12);
+  }
+
+  .metric-card:nth-child(3) i {
+    color: var(--owner-warning);
+    background: rgba(240,199,123,.12);
+  }
+
+  .metric-card:nth-child(5) i {
+    color: var(--owner-danger);
+    background: rgba(255,141,154,.12);
+  }
 }
