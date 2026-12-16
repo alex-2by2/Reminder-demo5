@@ -2892,6 +2892,175 @@ html, body { max-width: 100%; overflow-x: clip; }
   }
 }
 
+/* Dashboard polish */
+#page-home .app-container {
+  overflow: hidden;
+}
+
+#page-home .header-actions {
+  position: relative;
+  top: auto;
+  right: auto;
+  width: 100%;
+  min-height: 64px;
+  margin: 0 0 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--liquid-line);
+  justify-content: space-between;
+}
+
+#page-home .header-actions > div:last-child {
+  margin-left: auto;
+}
+
+#page-home .user-greeting-inline {
+  letter-spacing: -.035em;
+  line-height: 1.08;
+}
+
+#page-home .widgets-dashboard {
+  grid-auto-rows: minmax(118px, auto);
+}
+
+#page-home .widget-card {
+  min-height: 118px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  border-color: rgba(255,255,255,.22);
+}
+
+#page-home .widget-card h5,
+#page-home .widget-card p,
+#page-home .widget-card span {
+  position: relative;
+  z-index: 1;
+}
+
+#page-home .widget-card h5 {
+  color: rgba(255,255,255,.82) !important;
+}
+
+#page-home .widget-card p {
+  color: #fff !important;
+  letter-spacing: -.04em;
+}
+
+#page-home #nextTaskWidget,
+#page-home #dailyChallengeWidget {
+  min-height: 96px;
+  border-radius: 20px;
+  transition: transform .22s var(--liquid-ease), box-shadow .22s var(--liquid-ease);
+}
+
+#page-home #nextTaskWidget:active,
+#page-home #dailyChallengeWidget:active {
+  transform: scale(.97);
+}
+
+.tab-bar,
+.tabs,
+.cal-view-toggle,
+.finance-tab,
+.shift-view-toggle {
+  border: 1px solid var(--liquid-line);
+  background: var(--liquid-surface);
+  border-radius: 16px;
+  box-shadow: var(--liquid-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+
+.tab-btn,
+.cal-view-btn,
+.shift-view-btn,
+.fin-tab-btn {
+  min-height: 40px;
+  border-radius: 12px;
+  font-weight: 720;
+  transition: color .18s var(--liquid-ease), background .18s var(--liquid-ease), transform .18s var(--liquid-ease);
+}
+
+.tab-btn.active,
+.cal-view-btn.active,
+.shift-view-btn.active,
+.fin-tab-btn.active {
+  box-shadow:
+    0 1px 1px var(--liquid-highlight) inset,
+    0 7px 18px rgba(10,132,255,.12);
+}
+
+.reminder-item,
+.habit-item {
+  min-height: 72px;
+  padding: 14px;
+  transition: transform .18s var(--liquid-ease), box-shadow .18s var(--liquid-ease);
+}
+
+.reminder-item:active,
+.habit-item:active {
+  transform: scale(.985);
+}
+
+.reminder-details {
+  min-width: 0;
+}
+
+.reminder-details h4,
+.habit-details h4 {
+  letter-spacing: -.018em;
+  overflow-wrap: anywhere;
+}
+
+.form-group {
+  background: var(--liquid-surface);
+  box-shadow: var(--liquid-shadow);
+}
+
+#authScreen {
+  border: 1px solid var(--liquid-border);
+  background: var(--liquid-surface-strong);
+  box-shadow: var(--liquid-shadow-float);
+  -webkit-backdrop-filter: var(--liquid-blur);
+  backdrop-filter: var(--liquid-blur);
+  border-radius: 30px;
+}
+
+body.dark-mode #authScreen {
+  background: var(--liquid-surface-strong);
+  border-color: var(--liquid-border);
+}
+
+@media (max-width: 600px) {
+  #page-home .app-container {
+    padding-top: 14px;
+  }
+
+  #page-home .header-actions {
+    min-height: 58px;
+    margin-bottom: 14px;
+  }
+
+  #page-home .widgets-dashboard {
+    grid-auto-rows: minmax(108px, auto);
+  }
+
+  #page-home .widget-card {
+    min-height: 108px;
+  }
+
+  #page-home #nextTaskWidget,
+  #page-home #dailyChallengeWidget {
+    min-height: 88px;
+  }
+
+  #authScreen {
+    border-radius: 26px;
+  }
+}
+
 @media (max-width: 340px) {
   #page-home .widgets-dashboard {
     grid-template-columns: 1fr !important;

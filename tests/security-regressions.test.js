@@ -128,6 +128,14 @@ test("latest Liquid Glass refresh provides refractive surfaces and mobile sheet 
   assert.match(styles, /@media \(max-width: 600px\)[\s\S]*border-radius: 30px 30px 0 0/);
 });
 
+test("dashboard polish improves header, cards, tabs, and auth presentation", () => {
+  const styles = read("styles.css");
+  assert.match(styles, /#page-home \.header-actions[\s\S]*justify-content: space-between/);
+  assert.match(styles, /#page-home \.widget-card[\s\S]*min-height: 118px/);
+  assert.match(styles, /\.tab-bar,[\s\S]*\.shift-view-toggle[\s\S]*backdrop-filter/);
+  assert.match(styles, /#authScreen[\s\S]*border-radius: 30px/);
+});
+
 test("code and documentation cleanup removed stale ad-hoc app logging and build guidance", () => {
   const bootstrap = read("js/01-core/01-bootstrap.js");
   const alarm = read("js/02-tasks/03-reminders-core.js");
