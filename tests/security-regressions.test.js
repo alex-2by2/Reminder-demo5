@@ -192,3 +192,14 @@ test("shared workspaces and wallets use member-scoped subcollections", () => {
   assert.match(wallet, /\.collection\('entries'\)/);
 });
 
+test("frontend API origin is centrally configurable and account deletion is idempotent", () => {
+  const config = read("js/00-foundation/01-config.js");
+  const html = read("index.html");
+  const service = read("backend/src/users/users.service.ts");
+  assert.match(html, /<meta name="easy-life-api-base" content="">/);
+  assert.match(config, /meta\[name="easy-life-api-base"\]/);
+  assert.match(config, /root\.EASY_LIFE_API_BASE_URL/);
+  assert.match(service, /auth\/user-not-found/);
+  assert.match(service, /deleteStandaloneUserRecords/);
+});
+

@@ -3,10 +3,8 @@
 // Deletes the NestJS/MongoDB profile and reminders, Firestore private profile,
 // public profile, payments and shared references, then the Firebase Auth account.
 //
-// Firebase requires a *recent* sign-in before allowing account deletion
-// (throws auth/requires-recent-login otherwise) — handled by re-authenticating
-// with whichever method the user actually signed in with (Google popup, or
-// their password) before retrying the delete.
+// Account deletion is performed only through the configured NestJS API.
+// Set the easy-life-api-base meta tag to the HTTPS Render service origin.
 
     function openAccountDeletionModal() {
         if (!currentUser) return showToast('You need to be signed in.', 'error');

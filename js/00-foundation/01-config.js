@@ -238,4 +238,14 @@
     root.APP_CONFIG = APP_CONFIG;
     root.APP_VERSION = APP_VERSION;
     root.Features = Features;
+    const apiMeta = typeof document !== 'undefined'
+        ? document.querySelector('meta[name="easy-life-api-base"]')
+        : null;
+    const configuredApiBase = apiMeta && apiMeta.content
+        ? apiMeta.content.trim()
+        : '';
+    root.EASY_LIFE_API_BASE_URL = typeof root.EASY_LIFE_API_BASE_URL === 'string'
+        && root.EASY_LIFE_API_BASE_URL.trim()
+        ? root.EASY_LIFE_API_BASE_URL.trim()
+        : configuredApiBase;
 })();

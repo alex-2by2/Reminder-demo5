@@ -101,9 +101,44 @@ export class UsersService {
     }
 
     await this.removeUserFromSharedCollections(db, token.uid, token.email);
+    await this.deleteStandaloneUserRecords(db, token.uid, token.email);
 
-    await this.firebaseAdmin.getAuth().deleteUser(token.uid);
+    try {
+      await this.firebaseAdmin.getAuth().deleteUser(token.uid);
+    } catch (error) {
+      const code = typeof error === 'object' && error !== null && 'code' in error
+        ? String(error.code)
+        : '';
+      if (!code.includes('auth/user-not-found')) throw error;
+    }
     return { deleted: true };
+  }
+
+  private async deleteStandaloneUserRecords(
+    db: Firestore,
+    uid: string,
+    email?: string,
+  ): Promise<void> {
+    await db.collection('ai_usage').doc(uid).delete();
+
+    for (const collectionName of ['crash_reports', 'processed_payments']) {
+      const snapshots = await db.collection(collectionName).where('uid', '==', uid).get();
+      if (!snapshots.empty) {
+        const batch = db.batch();
+        for (const snapshot of snapshots.docs) batch.delete(snapshot.ref);
+        await batch.commit();
+      }
+    }
+
+    if (typeof email === 'string' && email) {
+      const sharedShares = await db.collection('shared_tasks')
+        .where('toEmail', '==', email.toLowerCase()).get();
+      if (!sharedShares.empty) {
+        const batch = db.batch();
+        for (const snapshot of sharedShares.docs) batch.delete(snapshot.ref);
+        await batch.commit();
+      }
+    }
   }
 
   private async removeUserFromSharedCollections(
