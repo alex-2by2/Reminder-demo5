@@ -106,3 +106,16 @@ test("mobile styles keep checkbox controls compact and the fixed navigation corr
   assert.match(styles, /body\.dark-mode #splashScreen[\s\S]*background: #000000/);
 });
 
+test("deep mobile style pass removes excess width constraints and reserves banner space dynamically", () => {
+  const styles = read("styles.css");
+  const settings = read("js/06-lifestyle/02-settings-core.js");
+  const html = read("index.html");
+  assert.match(styles, /\*, \*::before, \*::after \{ box-sizing: border-box; \}/);
+  assert.doesNotMatch(styles, /body \{ min-width: 320px; \}/);
+  assert.match(styles, /@media \(max-width: 340px\)[\s\S]*grid-template-columns: 1fr/);
+  assert.match(styles, /body\.pwa-banner-visible[\s\S]*196px/);
+  assert.match(settings, /document\.body\.classList\.add\('pwa-banner-visible'\)/);
+  assert.match(settings, /document\.body\.classList\.remove\('pwa-banner-visible'\)/);
+  assert.match(html, /onclick="dismissPWABanner\(\)"/);
+});
+

@@ -49,12 +49,24 @@
     let deferredPrompt = null;
     window.addEventListener('beforeinstallprompt', e => {
         e.preventDefault(); deferredPrompt = e;
-        setTimeout(() => { const b = document.getElementById('pwaBanner'); if(b) b.style.display='flex'; }, 3000);
+        setTimeout(() => {
+            const b = document.getElementById('pwaBanner');
+            if (b) {
+                b.style.display='flex';
+                document.body.classList.add('pwa-banner-visible');
+            }
+        }, 3000);
     });
     function installPWA() {
         const banner = document.getElementById('pwaBanner');
-        if(banner) banner.style.display='none';
+        if (banner) banner.style.display='none';
+        document.body.classList.remove('pwa-banner-visible');
         if(deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.then(() => { deferredPrompt = null; }); }
+    }
+    function dismissPWABanner() {
+        const banner = document.getElementById('pwaBanner');
+        if (banner) banner.style.display='none';
+        document.body.classList.remove('pwa-banner-visible');
     }
 
     // ============================================================

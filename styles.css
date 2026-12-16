@@ -2643,8 +2643,20 @@ body.dark-mode #page-home .reminder-item .reminder-title {
 
 
 /* Final cross-device safeguards and theme parity. */
-body { min-width: 320px; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { width: 100%; max-width: 100%; }
+body {
+  min-width: 0;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior-x: none;
+}
 body.dark-mode { color-scheme: dark; }
+body.dark-mode #splashScreen,
+body.dark-mode #pinScreen {
+  background: #000000 !important;
+  color: #f2f2f7;
+}
 #page-settings [style*="background:#f2f2f7"],
 #page-settings [style*="background: #f2f2f7"],
 #page-settings [style*="background:white"],
@@ -2757,14 +2769,12 @@ body { padding-bottom: calc(118px + env(safe-area-inset-bottom,0px)); }
   .bottom-nav {
     bottom: max(8px,env(safe-area-inset-bottom,0px));
     min-height: 70px;
-    height: calc(70px + env(safe-area-inset-bottom,0px));
-    padding-bottom: env(safe-area-inset-bottom,0px);
     border: 1px solid var(--glass-border);
     border-radius: 24px;
     width: calc(100% - 24px);
     left: 12px;
     transform: none;
-    padding: 4px 6px max(4px,env(safe-area-inset-bottom,0px));
+    padding: 4px 6px;
   }
   .main-fab {
     right: 16px;
@@ -2773,8 +2783,8 @@ body { padding-bottom: calc(118px + env(safe-area-inset-bottom,0px)); }
   }
   .app-container { padding-bottom: 18px; }
 
-/* Reserve real scroll space for the install prompt and fixed navigation. */
-  body {
+/* Reserve extra scroll space only while the install prompt is visible. */
+  body.pwa-banner-visible {
     padding-bottom: calc(196px + env(safe-area-inset-bottom,0px));
   }
   .pwa-banner {
@@ -2817,7 +2827,8 @@ html, body { max-width: 100%; overflow-x: clip; }
   .pwa-banner > div:first-child { min-width: 0; line-height: 1.35; }
   .pwa-banner-btns button { min-height: 42px; white-space: nowrap; }
   .bottom-nav { z-index: 9000; }
-  body { padding-bottom: calc(196px + env(safe-area-inset-bottom,0px)); }
+  body { padding-bottom: calc(118px + env(safe-area-inset-bottom,0px)); }
+  body.pwa-banner-visible { padding-bottom: calc(196px + env(safe-area-inset-bottom,0px)); }
 }
 
 @media (max-width: 420px) {
@@ -2879,6 +2890,38 @@ html, body { max-width: 100%; overflow-x: clip; }
   }
   .nav-item span.icon {
     font-size: 21px;
+  }
+}
+
+@media (max-width: 340px) {
+  #page-home .widgets-dashboard {
+    grid-template-columns: 1fr !important;
+  }
+  #page-home .header-actions {
+    flex-wrap: wrap;
+  }
+  #page-home .header-actions .icon-btn-small {
+    width: 32px;
+    height: 32px;
+  }
+  .bottom-nav {
+    width: calc(100% - 16px);
+    left: 8px;
+  }
+  .nav-item {
+    margin-inline: 1px;
+  }
+  .nav-item span.icon {
+    font-size: 19px;
+  }
+  .nav-item {
+    font-size: 9px;
+  }
+  .pwa-banner-btns {
+    width: 100%;
+  }
+  .pwa-banner-btns button {
+    flex: 1;
   }
 }
 
