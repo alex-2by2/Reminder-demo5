@@ -1,5 +1,15 @@
 // Speed-dial FAB menu, page switching/navigation, app-lock PIN, Firebase auth (Google/email login, register, logout, password reset), unique ID generation, email verification.
 // Split from the original monolithic js/ files for maintainability — see CHANGELOG.md § "Project split".
+    function toggleSidebar() {
+        const collapsed = document.body.classList.toggle('sidebar-collapsed');
+        const toggle = document.querySelector('.sidebar-toggle');
+        if (toggle) {
+            toggle.setAttribute('aria-expanded', String(!collapsed));
+            toggle.setAttribute('aria-label', collapsed ? 'Expand navigation' : 'Collapse navigation');
+            toggle.setAttribute('title', collapsed ? 'Expand navigation' : 'Collapse navigation');
+        }
+    }
+
     function toggleFabMenu() {
         fabMenuOpen = !fabMenuOpen;
         const mainFabBtn = $id('mainFabBtn');
