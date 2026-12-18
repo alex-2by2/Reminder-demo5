@@ -3989,3 +3989,9 @@ body.dark-mode .bottom-nav { background:rgba(20,25,46,.92); border-color:var(--l
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
+
+
+/* Desktop layout review fix: release the original phone-width page cap. */
+@media (min-width: 900px) {
+  .page-section { max-width: none !important; }
+}
