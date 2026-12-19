@@ -28,7 +28,7 @@ Do not recreate a separate Express API or another Render backend.
 ## Firebase Cloud Functions
 
 - Source and entry: `functions/index.js`
-- Runtime: Node.js 20, Firebase Functions v2, Firebase Admin and Razorpay
+- Runtime: Node.js 22, Firebase Functions v2, Firebase Admin and Razorpay
 - Dependencies and lockfile are owned by `functions/`
 - Deploy independently through Firebase tooling
 - Secrets belong in Firebase Secret Manager, never in browser code or Git
