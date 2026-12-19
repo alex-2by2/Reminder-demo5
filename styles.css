@@ -3995,3 +3995,24 @@ body.dark-mode .bottom-nav { background:rgba(20,25,46,.92); border-color:var(--l
 @media (min-width: 900px) {
   .page-section { max-width: none !important; }
 }
+
+
+/* Desktop sidebar review fix: keep navigation entries compact and horizontal. */
+@media (min-width: 900px) {
+  .bottom-nav > .nav-item {
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    height: auto;
+    min-height: 52px;
+    font-size: 14px;
+  }
+  .bottom-nav > .nav-item .icon {
+    margin-bottom: 0;
+  }
+  body.sidebar-collapsed .bottom-nav > .nav-item {
+    justify-content: center;
+    font-size: 0;
+  }
+}
