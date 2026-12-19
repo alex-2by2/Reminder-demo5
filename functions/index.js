@@ -303,11 +303,30 @@ exports.sendDueReminderPushes = onSchedule("every 5 minutes", async () => {
 const RAZORPAY_KEY_ID = defineSecret("RAZORPAY_KEY_ID");
 const RAZORPAY_KEY_SECRET = defineSecret("RAZORPAY_KEY_SECRET");
 const PRO_PRICE_PAISE = 49900; // ₹499/year — change to whatever you're charging (amount is in paise)
+const PAYMENT_ORDER_DAILY_LIMIT = 10;
+
+async function checkPaymentOrderRateLimit(uid) {
+  const ref = db.collection("payment_order_usage").doc(uid);
+  const today = todayStr();
+  await db.runTransaction(async (tx) => {
+    const snapshot = await tx.get(ref);
+    const data = snapshot.exists ? snapshot.data() : null;
+    if (!data || data.date !== today) {
+      tx.set(ref, { date: today, count: 1 });
+      return;
+    }
+    if (!Number.isSafeInteger(data.count) || data.count >= PAYMENT_ORDER_DAILY_LIMIT) {
+      throw new HttpsError("resource-exhausted", "Daily payment order limit reached. Try again tomorrow.");
+    }
+    tx.update(ref, { count: data.count + 1 });
+  });
+}
 
 exports.createRazorpayOrder = onCall(
   { secrets: [RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET] },
   async (request) => {
     if (!request.auth) throw new HttpsError("unauthenticated", "Login required.");
+    await checkPaymentOrderRateLimit(request.auth.uid);
     const Razorpay = require("razorpay");
     const instance = new Razorpay({ key_id: RAZORPAY_KEY_ID.value(), key_secret: RAZORPAY_KEY_SECRET.value() });
     const receiptSuffix = crypto.createHash("sha256")
