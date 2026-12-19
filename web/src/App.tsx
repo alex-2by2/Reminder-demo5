@@ -175,6 +175,7 @@ function HomeScreen() {
   const navigate = useNavigate();
   const [sortBy,setSortBy] = useState<"due"|"priority"|"newest">("due");
   const [filterBy,setFilterBy] = useState<"all"|"today"|"high">("all");
+  const [actionError,setActionError] = useState("");
   const pending = reminders.filter((item) => item.status !== "completed");
   const visiblePending = pending.filter(item => filterBy === "today" ? item.time?.slice(0,10) === todayKey() : filterBy === "high" ? item.priority === "high" : true).sort((a,b) => {
     if (sortBy === "priority") {
@@ -190,32 +191,48 @@ function HomeScreen() {
   const progress = today.length ? Math.round(todayDone / today.length * 100) : 0;
 
   function completeTask(task: Reminder) {
-    const legacy = window as Window & { toggleStatus?: (id: number | string) => void };
-    if (legacy.toggleStatus) legacy.toggleStatus(task.id);
-    else saveReminders(reminders.map((item) => item.id === task.id ? { ...item, status: item.status === "completed" ? "pending" : "completed", completedAt: item.status === "completed" ? undefined : new Date().toISOString() } : item));
-    refresh();
+    setActionError("");
+    try {
+      const legacy = window as Window & { toggleStatus?: (id: number | string) => void };
+      if (legacy.toggleStatus) legacy.toggleStatus(task.id);
+      else saveReminders(reminders.map((item) => item.id === task.id ? { ...item, status: item.status === "completed" ? "pending" : "completed", completedAt: item.status === "completed" ? undefined : new Date().toISOString() } : item));
+      refresh();
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "Task could not be updated. Your saved data has been left unchanged.");
+    }
   }
   function removeTask(task: Reminder) {
-    const legacy = window as Window & { deleteReminder?: (id: number | string) => void };
-    if (legacy.deleteReminder) legacy.deleteReminder(task.id);
-    else saveReminders(reminders.filter((item) => item.id !== task.id));
-    refresh();
+    setActionError("");
+    try {
+      const legacy = window as Window & { deleteReminder?: (id: number | string) => void };
+      if (legacy.deleteReminder) legacy.deleteReminder(task.id);
+      else saveReminders(reminders.filter((item) => item.id !== task.id));
+      refresh();
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "Task could not be deleted. Your saved data has been left unchanged.");
+    }
   }
   function checkIn(habit: Habit) {
-    const legacy = window as Window & { checkInHabit?: (id: number | string) => void };
-    if (legacy.checkInHabit) legacy.checkInHabit(habit.id);
-    else {
-      const key = todayKey();
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      const yesterdayDateKey = todayKey(yesterday);
-      saveHabits(habits.map((item) => item.id === habit.id ? { ...item, streak: item.lastCheckIn === key ? item.streak : (item.lastCheckIn === yesterdayDateKey ? (item.streak || 0)+1 : 1), lastCheckIn: key, history: [...new Set([...(item.history || []), key])] } : item));
+    setActionError("");
+    try {
+      const legacy = window as Window & { checkInHabit?: (id: number | string) => void };
+      if (legacy.checkInHabit) legacy.checkInHabit(habit.id);
+      else {
+        const key = todayKey();
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterdayDateKey = todayKey(yesterday);
+        saveHabits(habits.map((item) => item.id === habit.id ? { ...item, streak: item.lastCheckIn === key ? item.streak : (item.lastCheckIn === yesterdayDateKey ? (item.streak || 0)+1 : 1), lastCheckIn: key, history: [...new Set([...(item.history || []), key])] } : item));
+      }
+      refresh();
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "Habit could not be updated. Your saved data has been left unchanged.");
     }
-    refresh();
   }
 
   return (
     <motion.div variants={reduceMotion ? undefined : stagger} initial={reduceMotion ? false : "hidden"} animate={reduceMotion ? undefined : "show"} className="space-y-5">
+      {actionError && <p role="alert" className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-600">{actionError}</p>}
       <motion.div variants={reveal} className="pt-2">
         <p className="mb-2 text-xs font-bold uppercase tracking-[.18em] muted">{new Intl.DateTimeFormat(undefined,{weekday:"long",month:"long",day:"numeric"}).format(new Date())}</p>
         <h1 className="page-heading">A little more calm.<br /><span className="text-[var(--accent)]">A lot more done.</span></h1>
