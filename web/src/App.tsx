@@ -136,11 +136,11 @@ function App() {
 function invokeLegacyAction(action: string) {
   type LegacyBridge = Window & { switchPage?: (page:string)=>void; openModal?: (id:string)=>void };
   const legacy = window as unknown as LegacyBridge & Record<string, unknown>;
-  const page = action.match(/^switchPage\\('([^']+)'\\)$/);
+  const page = action.match(/^switchPage\('([^']+)'\)$/);
   if (page) { if (legacy.switchPage) legacy.switchPage(page[1]); else window.location.assign('../index.html'); return; }
-  const modal = action.match(/^openModal\\('([^']+)'\\)$/);
+  const modal = action.match(/^openModal\('([^']+)'\)$/);
   if (modal) { if (legacy.openModal) legacy.openModal(modal[1]); else window.location.assign('../index.html'); return; }
-  const functionName = action.match(/^([A-Za-z_$][\\w$]*)\\(\\)$/)?.[1];
+  const functionName = action.match(/^([A-Za-z_$][\w$]*)\(\)$/)?.[1];
   const candidate = functionName ? legacy[functionName] : undefined;
   if (typeof candidate === 'function') { (candidate as () => void).call(window); return; }
   window.location.assign('../index.html');
