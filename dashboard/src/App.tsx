@@ -120,7 +120,7 @@ function App() {
         <section className="min-w-0 flex-1">
           <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <Button size="icon" variant="secondary" className="lg:hidden" aria-label="Open menu" aria-expanded={menuOpen} aria-controls="dashboard-sidebar" onClick={() => setMenuOpen(true)}<Menu size={18} /></Button>
+              <Button size="icon" variant="secondary" className="lg:hidden" aria-label="Open menu" aria-expanded={menuOpen} aria-controls="dashboard-sidebar" onClick={() => setMenuOpen(true)}><Menu size={18} /></Button>
               <div><div className="mb-1 flex items-center gap-2 text-xs text-slate-400"><span>Workspace</span><ChevronRight size={12} /><span className="text-slate-600">{active}</span></div><h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]">{active}</h1><p className="mt-1 text-sm text-slate-500">Illustrative dashboard preview · not connected to live business records.</p></div>
             </div>
             <div className="w-full sm:w-auto">
