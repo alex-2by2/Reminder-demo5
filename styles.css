@@ -2679,13 +2679,6 @@ body.dark-mode #page-settings .widget-toggle-row span {
   color: var(--el-ink) !important;
   border-color: var(--el-line) !important;
 }
-body.dark-mode #page-settings input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
-body.dark-mode #page-settings select,
-body.dark-mode #page-settings textarea {
-  background: var(--el-control) !important;
-  color: var(--el-ink) !important;
-  border: 1px solid var(--el-line) !important;
-}
 body.dark-mode #page-home .reminder-item,
 body.dark-mode #page-home .reminder-item :is(h3,h4,p,.task-name,.reminder-title) {
   color: var(--el-ink);
