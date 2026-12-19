@@ -4394,7 +4394,7 @@ textarea:focus-visible,[role="button"]:focus-visible {
   outline:3px solid var(--ui-focus);
   outline-offset:3px;
 }
-.page-section:not(.active),.modal-overlay:not(.active),[hidden]:not([hidden="until-found"]) {
+.page-section:not(.active),[hidden]:not([hidden="until-found"]) {
   display:none !important;
 }
 .page-section { min-width:0; box-sizing:border-box; }
