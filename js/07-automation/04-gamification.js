@@ -72,7 +72,9 @@
         if (!c) return;
         refreshCoinDisplay();
         const balance = getCoinBalance();
-        c.innerHTML = getRewards().map(r => {
+        c.innerHTML = getRewards().filter(r => r && Number.isSafeInteger(r.id) &&
+            Number.isSafeInteger(r.cost) && r.cost > 0 &&
+            (r.timesRedeemed == null || (Number.isSafeInteger(r.timesRedeemed) && r.timesRedeemed >= 0))).map(r => {
             const affordable = balance >= r.cost;
             return `<div style="display:flex; justify-content:space-between; align-items:center; background:#f2f2f7; border-radius:12px; padding:10px 12px; margin-bottom:8px;">
                 <div>
