@@ -6,7 +6,6 @@ module.exports = {
   collectCoverageFrom: ['src/**/*.ts', '!src/**/*.spec.ts', '!src/main.ts'],
   clearMocks: true,
   moduleNameMapper: {
-    '^firebase-admin/auth
-};: '<rootDir>/test/mocks/firebase-admin-auth.js',
+    '^firebase-admin/auth$': '<rootDir>/test/mocks/firebase-admin-auth.js',
   },
 };
