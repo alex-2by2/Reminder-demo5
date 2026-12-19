@@ -79,6 +79,7 @@ type AuthMode = "login" | "register" | "reset";
 export function AuthGate({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
+  const [profileReady, setProfileReady] = useState(false);
   const [mode, setMode] = useState<AuthMode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -93,10 +94,21 @@ export function AuthGate({ children }: { children: ReactNode }) {
     authPersistenceReady
       .then(() => {
         if (!active) return;
-        unsubscribe = onAuthStateChanged(firebaseAuth, (nextUser) => {
+        unsubscribe = onAuthStateChanged(firebaseAuth, async (nextUser) => {
           setUser(nextUser);
           setReady(true);
+          setProfileReady(false);
           try { localStorage.setItem("loggedIn", nextUser ? "true" : "false"); } catch { /* session remains valid */ }
+          if (!nextUser) return;
+          try {
+            const profile = await getDoc(doc(firestore, "users", nextUser.uid));
+            if (active) {
+              setProfileReady(profile.exists());
+              if (!profile.exists()) setError("Your account profile could not be found. Sign out and contact support so existing data can be checked safely.");
+            }
+          } catch {
+            if (active) setError("We could not verify your account profile. Your saved data has not been changed.");
+          }
         });
       })
       .catch(() => {
@@ -127,11 +139,15 @@ export function AuthGate({ children }: { children: ReactNode }) {
       } else if (mode === "register") {
         const credential = await createUserWithEmailAndPassword(firebaseAuth, cleanEmail, password);
         await ensureUserProfile(credential.user, true);
+        setProfileReady(true);
+        setError("");
         await sendEmailVerification(credential.user);
         setMessage("Account created. Please verify your email using the link we sent.");
       } else {
         const credential = await signInWithEmailAndPassword(firebaseAuth, cleanEmail, password);
         await ensureUserProfile(credential.user);
+        setProfileReady(true);
+        setError("");
         if (!credential.user.emailVerified) {
           setMessage("You are signed in. Please verify your email; sharing features may require verification.");
         }
@@ -167,6 +183,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
         return;
       }
       await ensureUserProfile(result.user, !existingProfile.exists());
+      setProfileReady(true);
+      setError("");
     } catch (cause) {
       const code = (cause as { code?: string })?.code;
       setError(code === "auth/popup-closed-by-user" ? "Google sign-in was cancelled." : "Google sign-in failed. Please try again.");
@@ -203,7 +221,11 @@ export function AuthGate({ children }: { children: ReactNode }) {
     return <div className="grid min-h-dvh place-items-center p-6"><Card className="w-full max-w-sm p-6 text-center"><Sparkles className="mx-auto mb-3 text-[var(--accent)]" /><p className="text-sm muted">Connecting your secure account…</p></Card></div>;
   }
 
-  if (user) {
+  if (user && !profileReady) {
+    return <main className="grid min-h-dvh place-items-center px-4 py-8"><Card className="w-full max-w-md p-6 text-center"><ShieldCheck className="mx-auto mb-3 text-[var(--accent)]" size={25} /><h1 className="text-lg font-bold">Checking your account</h1><p className="mt-2 text-sm muted">{error || "Verifying your existing account data…"}</p><Button className="mt-5 w-full" variant="glass" onClick={handleSignOut} disabled={busy}>Sign out</Button></Card></main>;
+  }
+
+  if (user && profileReady) {
     return <><div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 pt-3 text-xs"><span className="flex min-w-0 items-center gap-2 muted"><ShieldCheck size={15} className="shrink-0 text-emerald-500" /><span className="truncate">{user.email || user.displayName || "Signed in"}</span>{!user.emailVerified && user.providerData.some((item) => item.providerId === "password") && <button className="font-semibold text-[var(--accent)]" onClick={resendVerification}>Verify email</button>}</span><button className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--line)] px-3 py-2 font-semibold" onClick={handleSignOut} disabled={busy}><LogOut size={14} /> Sign out</button></div>{message && <p role="status" className="mx-auto max-w-5xl px-4 pt-2 text-xs text-emerald-600">{message}</p>}{error && <p role="alert" className="mx-auto max-w-5xl px-4 pt-2 text-xs text-red-500">{error}</p>}{children}</>;
   }
 
