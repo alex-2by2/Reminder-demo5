@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeRecords } from "./cloud-sync";
+import { mergeRecords } from "./cloud-sync-merge";
 
 type RecordItem = { id: string | number; value: string; updatedAt?: string; [key: string]: unknown };
 
