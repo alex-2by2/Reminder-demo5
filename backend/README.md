@@ -1,59 +1,69 @@
-# Easy Life Tools — Sole NestJS Backend
+# Easy Life Tools — NestJS API and Owner Console
 
-This is the only backend service for Easy Life Tools. It contains the consumer API and the Owner Console in one NestJS application and is deployed as the single Render web service. No separate Express admin backend is used.
+This is the repository's sole product backend. One NestJS application hosts the consumer API and the Owner Console and is deployed as one Render web service.
 
-## Current foundation
+## Runtime and commands
 
-- NestJS 10 + TypeScript, Node.js 20.
-- MongoDB connection is required through `MONGODB_URI`.
-- Public health endpoint: `GET /health`.
-- API prefix: `/api/v1`.
-- Protected profile and reminder endpoints verify Firebase ID tokens. User identity is derived only from the verified token.
-- Owner Console at `/owner/` uses the separate server-side Owner ID/password session; consumer Firebase login is unchanged.
-- Helmet, exact browser-origin allowlist, request rate limiting, and strict DTO validation defaults.
+- Node.js: `>=24.12.0 <25.0.0` (see `engines` in this directory's `package.json`)
+- NestJS 11 + TypeScript
+- MongoDB Atlas through Mongoose
+- Source entry: `src/main.ts`; root module: `src/app.module.ts`
+- Owner Console static assets: `public/owner/`
 
-## Reminder API
-
-All routes require `Authorization: Bearer <Firebase ID token>`. Reads, updates, deletes, and restores are scoped to the verified Firebase UID.
-
-- `POST /api/v1/reminders` — create.
-- `GET /api/v1/reminders?page=1&limit=50&status=pending` — list with bounded pagination.
-- `GET /api/v1/reminders/:id` — read one owned reminder.
-- `PATCH /api/v1/reminders/:id` — update supported fields.
-- `DELETE /api/v1/reminders/:id` — soft-delete.
-- `PATCH /api/v1/reminders/:id/restore` — restore.
-
-The PWA continues using its current Firestore/local-storage path until a separately tested cutover. No Firestore data is silently migrated.
-
-## Environment
-
-Set secrets only in the Render service environment:
-
-- `MONGODB_URI` — least-privilege MongoDB Atlas connection string.
-- `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` — Firebase Admin credentials.
-- `FRONTEND_ORIGINS` — comma-separated exact website origins.
-- `OWNER_LOGIN_ID`, `OWNER_PASSWORD` — Owner Console credentials.
-- `OWNER_UIDS`, `OWNER_EMAILS` — allowlists protecting Firebase product-owner accounts for admin operations.
-- `PORT` — supplied by Render.
-
-Never commit secrets or paste them into chat.
-
-## Local development
+Run from this directory:
 
 ```sh
 npm install
+npm run typecheck
+npm run build
+npm test
 npm run start:dev
 ```
 
-A valid `MONGODB_URI` is required. Firebase credentials are needed when a protected consumer route uses Firebase Admin.
+A valid `MONGODB_URI` is required to start the application. Firebase Admin credentials are required for protected routes that verify Firebase ID tokens.
 
-## Render
+## HTTP surfaces
 
-The repository Blueprint defines one web service with rootDir `backend`, build `npm install --include=dev && npm run build`, start `npm run start:prod`, and health check `/health`. Existing production service environment variables are managed separately in Render and must not be overwritten with blank Blueprint values.
+- `GET /health`: health check (outside the API prefix)
+- `/api/v1`: consumer and owner-session API
+- `/owner/`: Owner Console served by this same NestJS process
+- `/__ /auth`: Firebase Auth helper proxy is mounted at `/__ /auth` (remove the spaces in the path when using it: `/__/auth`)
 
-## Security and rollout
+Consumer routes verify the Firebase ID token and derive user identity from that verified token. User-owned MongoDB reads and writes must remain scoped to the verified UID.
 
-- Consumer Firebase authentication and Owner Console session authentication are separate.
-- Owner session cookie is Secure, HttpOnly, SameSite=Strict, and expires after eight hours.
-- Never trust client-supplied identity or privileges.
-- Do not migrate Firestore data until backups, parity tests, cross-user isolation tests, and rollback are verified.
+Reminder endpoints currently include create, paginated list, read, update, soft-delete and restore operations under `/api/v1/reminders`. Check the controllers and DTOs for the current exact contract before adding clients.
+
+The production PWA continues using its existing Firestore/local-storage path. The presence of this API does not mean that consumer records have been migrated to MongoDB.
+
+## Render configuration
+
+The repository Blueprint (`../render.yaml`) defines one free-plan web service with:
+
+- Root directory: `backend`
+- Build: `npm install --include=dev && npm run build`
+- Start: `npm run start:prod`
+- Health check: `/health`
+
+Render supplies `PORT`. Existing service environment values are managed in Render; do not overwrite them with blank Blueprint values.
+
+## Environment variables
+
+Configure values in the Render service environment, never in committed files:
+
+- `MONGODB_URI`: least-privilege MongoDB connection string
+- `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`: Firebase Admin credentials
+- `FRONTEND_ORIGINS`: comma-separated exact allowed browser origins
+- `OWNER_LOGIN_ID`, `OWNER_PASSWORD`: dedicated Owner Console credentials
+- `OWNER_UIDS`, `OWNER_EMAILS`: configured owner allowlists for privileged operations
+- `PORT`: supplied by Render
+
+Never commit secrets, service-account files, tokens or production data.
+
+## Security and compatibility boundaries
+
+- Consumer Firebase authentication and Owner Console password/session authentication are separate.
+- Owner session cookies are HttpOnly, Secure and SameSite=Strict; sessions expire after eight hours.
+- Never trust client-supplied UID, role, owner status, payment status or subscription entitlement.
+- Keep every user-owned database operation scoped to the verified UID.
+- Preserve the existing Firestore/local-storage consumer data contract until a separately reviewed migration is approved.
+- Do not change production configuration, migrate data or deploy from a documentation/code-cleanup branch.
