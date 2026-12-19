@@ -51,6 +51,18 @@ from the `EASY_LIFE_API_BASE_URL` repository variable.
 - Firebase Hosting config: `firebase.json`.
 
 
+## React consumer app migration
+
+A new React + TypeScript consumer app is being built in `web/` using Vite, Tailwind CSS v4, Radix/shadcn-style UI primitives and Framer Motion. It establishes the mobile-first glassmorphic Light/Dark design system and the first Home/Add/More/Settings UI slice.
+
+```sh
+npm install --prefix web
+npm run dev --prefix web
+npm run build --prefix web
+```
+
+**Migration safety:** the React app is not the production entry point yet. The existing root PWA remains active while Firebase Authentication/Firestore sync, offline/PWA behavior, notifications, billing, every secondary route and all feature workflows are migrated and verified. See [REACT-MIGRATION-PLAN.md](REACT-MIGRATION-PLAN.md) for the full feature inventory and commercial release gates. Do not remove the existing root app or switch production traffic before the release gate is complete.
+
 ## Standalone glass business dashboard
 
 A separate React + TypeScript dashboard is available in `dashboard/`. It uses Vite, Tailwind CSS v4, shadcn/ui-compatible primitives, Lucide icons, and Recharts. It is intentionally isolated from the existing PWA and backend so the current Firebase data flows and production build remain unchanged.

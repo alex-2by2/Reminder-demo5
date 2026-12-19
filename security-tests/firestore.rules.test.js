@@ -1,0 +1,168 @@
+import { after, before, beforeEach, test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
+import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+
+const rules = readFileSync(new URL("../firestore.rules", import.meta.url), "utf8");
+let testEnv;
+
+before(async () => {
+  testEnv = await initializeTestEnvironment({
+    projectId: "demo-easy-life-tools-security",
+    firestore: { rules },
+  });
+});
+
+beforeEach(async () => {
+  await testEnv.clearFirestore();
+});
+
+after(async () => {
+  await testEnv.cleanup();
+});
+
+function user(uid, email = uid + "@example.com", verified = true) {
+  return testEnv.authenticatedContext(uid, {
+    email,
+    email_verified: verified,
+  }).firestore();
+}
+
+test("private user documents are owner-only and client cannot grant Pro", async () => {
+  const alice = user("alice");
+  const bob = user("bob");
+
+  await assertSucceeds(setDoc(doc(alice, "users/alice"), { userName: "Alice" }));
+  await assertSucceeds(getDoc(doc(alice, "users/alice")));
+  await assertFails(getDoc(doc(bob, "users/alice")));
+  await assertFails(setDoc(doc(alice, "users/alice"), {
+    userName: "Alice",
+    isProUser: true,
+  }));
+  await assertFails(updateDoc(doc(alice, "users/alice"), { proExpiresAt: "2099-01-01" }));
+  await assertFails(setDoc(doc(bob, "users/alice"), { userName: "Attacker" }));
+});
+
+test("public profiles expose only the explicit public allowlist", async () => {
+  const alice = user("alice");
+  const bob = user("bob");
+  const anonymous = testEnv.unauthenticatedContext().firestore();
+
+  await assertSucceeds(setDoc(doc(alice, "public_profiles/alice"), {
+    userName: "Alice",
+    habitXP_tasks: 12,
+    uniqueId: "ELT-ALICE",
+  }));
+  await assertSucceeds(getDoc(doc(bob, "public_profiles/alice")));
+  await assertFails(setDoc(doc(alice, "public_profiles/alice"), {
+    userName: "Alice",
+    habitXP_tasks: 12,
+    uniqueId: "ELT-ALICE",
+    email: "alice@example.com",
+  }));
+  await assertFails(updateDoc(doc(alice, "public_profiles/alice"), {
+    privateNotes: "must never be public",
+  }));
+  await assertFails(setDoc(doc(bob, "public_profiles/alice"), {
+    userName: "Changed by another user",
+    habitXP_tasks: 999,
+    uniqueId: "ELT-ALICE",
+  }));
+  await assertFails(getDoc(doc(anonymous, "public_profiles/alice")));
+});
+
+test("shared tasks require the recipient's verified email", async () => {
+  const sender = user("sender");
+  const verifiedRecipient = user("recipient", "recipient@example.com", true);
+  const unverifiedRecipient = user("recipient-unverified", "recipient@example.com", false);
+  const otherUser = user("other");
+
+  await assertSucceeds(setDoc(doc(sender, "shared_tasks/task-1"), {
+    fromUid: "sender",
+    toEmail: "recipient@example.com",
+    status: "pending",
+    task: { title: "Shared task" },
+  }));
+  await assertSucceeds(getDoc(doc(verifiedRecipient, "shared_tasks/task-1")));
+  await assertFails(getDoc(doc(unverifiedRecipient, "shared_tasks/task-1")));
+  await assertFails(getDoc(doc(otherUser, "shared_tasks/task-1")));
+});
+
+test("workspace tasks require verified membership and matching creator UID", async () => {
+  const owner = user("owner");
+  const member = user("member");
+  const outsider = user("outsider");
+
+  await assertSucceeds(setDoc(doc(owner, "workspaces/invite-code"), {
+    ownerUid: "owner",
+    members: ["owner@example.com"],
+  }));
+  await assertFails(updateDoc(doc(member, "workspaces/invite-code"), {
+    members: ["member@example.com"],
+  }));
+  await assertSucceeds(updateDoc(doc(member, "workspaces/invite-code"), {
+    members: ["owner@example.com", "member@example.com"],
+  }));
+  await assertSucceeds(setDoc(doc(member, "workspaces/invite-code/tasks/task-1"), {
+    addedByUid: "member",
+    title: "Member task",
+  }));
+  await assertFails(setDoc(doc(member, "workspaces/invite-code/tasks/forged"), {
+    addedByUid: "owner",
+    title: "Forged creator",
+  }));
+  await assertFails(setDoc(doc(outsider, "workspaces/invite-code/tasks/outsider"), {
+    addedByUid: "outsider",
+    title: "Outsider task",
+  }));
+});
+
+test("family wallet entries require verified membership and matching payer UID", async () => {
+  const owner = user("wallet-owner");
+  const member = user("wallet-member");
+  const outsider = user("wallet-outsider");
+
+  await assertSucceeds(setDoc(doc(owner, "family_wallets/wallet-code"), {
+    ownerUid: "wallet-owner",
+    members: ["wallet-owner@example.com"],
+    memberNames: { "wallet-owner@example.com": "Owner" },
+  }));
+  await assertFails(updateDoc(doc(member, "family_wallets/wallet-code"), {
+    members: ["wallet-member@example.com"],
+    memberNames: { "wallet-member@example.com": "Member" },
+  }));
+  await assertFails(updateDoc(doc(member, "family_wallets/wallet-code"), {
+    members: ["wallet-owner@example.com", "wallet-member@example.com"],
+    memberNames: {
+      "wallet-owner@example.com": "Impersonated owner",
+      "wallet-member@example.com": "Member",
+    },
+  }));
+  await assertSucceeds(updateDoc(doc(member, "family_wallets/wallet-code"), {
+    members: ["wallet-owner@example.com", "wallet-member@example.com"],
+    memberNames: {
+      "wallet-owner@example.com": "Owner",
+      "wallet-member@example.com": "Member",
+    },
+  }));
+  await assertSucceeds(setDoc(doc(member, "family_wallets/wallet-code/entries/entry-1"), {
+    paidByUid: "wallet-member",
+    amount: 25,
+  }));
+  await assertFails(setDoc(doc(member, "family_wallets/wallet-code/entries/forged"), {
+    paidByUid: "wallet-owner",
+    amount: 25,
+  }));
+  await assertFails(setDoc(doc(outsider, "family_wallets/wallet-code/entries/outsider"), {
+    paidByUid: "wallet-outsider",
+    amount: 25,
+  }));
+});
+
+test("payment controls and unlisted collections remain server-only", async () => {
+  const alice = user("alice");
+  await assertFails(setDoc(doc(alice, "payment_order_usage/alice"), { date: "2099-01-01", count: 0 }));
+  await assertFails(setDoc(doc(alice, "processed_payments/fake-payment"), { uid: "alice", status: "success" }));
+  await assertFails(setDoc(doc(alice, "unexpected/private"), { value: "no access" }));
+});

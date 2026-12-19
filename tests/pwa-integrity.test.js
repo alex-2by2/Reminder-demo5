@@ -1,0 +1,37 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.resolve(__dirname, "..");
+const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+const hosting = JSON.parse(fs.readFileSync(path.join(root, "firebase.json"), "utf8"));
+
+test("the production app remains installable as a standalone PWA", () => {
+  assert.equal(manifest.name, "Easy Life Tools");
+  assert.ok(["standalone", "fullscreen", "minimal-ui"].includes(manifest.display));
+  assert.ok(manifest.start_url);
+  assert.ok(manifest.scope);
+  assert.ok(manifest.icons.some((icon) => icon.sizes === "192x192"));
+  assert.ok(manifest.icons.some((icon) => icon.sizes === "512x512"));
+  assert.match(html, /rel=["']manifest["']/i);
+  assert.match(html, /serviceWorker\.register/);
+});
+
+test("the production service worker keeps offline and notification capabilities", () => {
+  for (const event of ["install", "activate", "fetch", "sync", "notificationclick"]) {
+    assert.match(serviceWorker, new RegExp("addEventListener\\(['\"]" + event + "['\"]"));
+  }
+  assert.match(html, /sw\.js/);
+});
+
+test("hosting does not cache the service worker indefinitely", () => {
+  const headers = hosting.hosting.headers || [];
+  const serviceWorkerHeaders = headers.find((entry) => entry.source === "/sw.js");
+  assert.ok(serviceWorkerHeaders, "a dedicated service-worker header rule is required");
+  assert.ok(serviceWorkerHeaders.headers.some((header) =>
+    header.key.toLowerCase() === "cache-control" && /no-cache/i.test(header.value)
+  ));
+});

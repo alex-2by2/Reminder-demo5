@@ -31,6 +31,7 @@ const { setGlobalOptions } = require("firebase-functions/v2");
 const admin = require("firebase-admin");
 const crypto = require("crypto");
 const { CLAIM_LEASE_MS, deliveryDocumentId, canClaimDelivery, buildReminderPush } = require("./push-delivery");
+const { isRazorpayOrderId, isRazorpayPaymentId, isValidRazorpaySignature } = require("./payment-security");
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -302,11 +303,30 @@ exports.sendDueReminderPushes = onSchedule("every 5 minutes", async () => {
 const RAZORPAY_KEY_ID = defineSecret("RAZORPAY_KEY_ID");
 const RAZORPAY_KEY_SECRET = defineSecret("RAZORPAY_KEY_SECRET");
 const PRO_PRICE_PAISE = 49900; // ₹499/year — change to whatever you're charging (amount is in paise)
+const PAYMENT_ORDER_DAILY_LIMIT = 10;
+
+async function checkPaymentOrderRateLimit(uid) {
+  const ref = db.collection("payment_order_usage").doc(uid);
+  const today = todayStr();
+  await db.runTransaction(async (tx) => {
+    const snapshot = await tx.get(ref);
+    const data = snapshot.exists ? snapshot.data() : null;
+    if (!data || data.date !== today) {
+      tx.set(ref, { date: today, count: 1 });
+      return;
+    }
+    if (!Number.isSafeInteger(data.count) || data.count >= PAYMENT_ORDER_DAILY_LIMIT) {
+      throw new HttpsError("resource-exhausted", "Daily payment order limit reached. Try again tomorrow.");
+    }
+    tx.update(ref, { count: data.count + 1 });
+  });
+}
 
 exports.createRazorpayOrder = onCall(
   { secrets: [RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET] },
   async (request) => {
     if (!request.auth) throw new HttpsError("unauthenticated", "Login required.");
+    await checkPaymentOrderRateLimit(request.auth.uid);
     const Razorpay = require("razorpay");
     const instance = new Razorpay({ key_id: RAZORPAY_KEY_ID.value(), key_secret: RAZORPAY_KEY_SECRET.value() });
     const receiptSuffix = crypto.createHash("sha256")
@@ -329,22 +349,17 @@ exports.verifyRazorpayPayment = onCall(
     if (!request.auth) throw new HttpsError("unauthenticated", "Login required.");
     const { orderId, paymentId, signature } = request.data || {};
     if (
-      typeof orderId !== "string" || !orderId ||
-      typeof paymentId !== "string" || !paymentId ||
-      typeof signature !== "string" || !signature
+      !isRazorpayOrderId(orderId) ||
+      !isRazorpayPaymentId(paymentId) ||
+      !isValidRazorpaySignature(signature)
     ) {
-      throw new HttpsError("invalid-argument", "Missing payment details.");
+      throw new HttpsError("invalid-argument", "Invalid payment details.");
     }
 
     const expected = crypto.createHmac("sha256", RAZORPAY_KEY_SECRET.value())
       .update(orderId + "|" + paymentId)
       .digest();
-    let supplied;
-    try {
-      supplied = Buffer.from(signature, "hex");
-    } catch (_error) {
-      throw new HttpsError("permission-denied", "Invalid payment signature.");
-    }
+    const supplied = Buffer.from(signature, "hex");
     if (supplied.length !== expected.length || !crypto.timingSafeEqual(expected, supplied)) {
       throw new HttpsError("permission-denied", "Payment signature mismatch — cannot verify.");
     }

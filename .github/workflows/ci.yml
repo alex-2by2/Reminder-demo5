@@ -37,12 +37,18 @@ jobs:
         run: npm test --prefix backend
       - name: Run existing application tests
         run: npm test
+      - name: Run Cloud Function security unit tests
+        run: node --test functions/*.test.js
       - name: Install glass dashboard dependencies
         run: npm install --prefix dashboard
-      - name: Audit backend and dashboard dependencies
+      - name: Install React consumer app dependencies
+        run: npm install --prefix web
+      - name: Install Firestore security test dependencies
+        run: npm install --prefix security-tests
+      - name: Audit backend and frontend dependencies
         shell: bash
         run: |
-          for app in backend dashboard; do
+          for app in backend dashboard web security-tests; do
             npm install --prefix "$app" --package-lock-only --ignore-scripts --no-audit
             npm audit --prefix "$app" --json > "/tmp/${app}-audit.json" || true
             node -e '
@@ -67,6 +73,17 @@ jobs:
           '
       - name: Type-check and build glass dashboard
         run: npm run build --prefix dashboard
+      - name: Run React consumer app unit tests
+        run: npm test --prefix web
+      - name: Set up Java for Firebase emulators
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Verify Firestore security rules in emulator
+        run: ./security-tests/node_modules/.bin/firebase emulators:exec --only firestore --project demo-easy-life-tools-security "npm test --prefix security-tests"
+      - name: Type-check and build React consumer app
+        run: npm run build --prefix web
       - name: Syntax-check JavaScript
         shell: bash
         run: |
