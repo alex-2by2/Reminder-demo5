@@ -5011,7 +5011,7 @@ body.pwa-banner-visible #fabItemVoice { bottom: calc(412px + env(safe-area-inset
     z-index: 9000;
   }
   .pwa-banner {
-    bottom: calc(var(--elt-nav-height) + 8px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--elt-nav-height) + 16px + env(safe-area-inset-bottom, 0px));
     min-height: var(--elt-install-height);
     padding: 10px 12px;
     gap: 8px;
