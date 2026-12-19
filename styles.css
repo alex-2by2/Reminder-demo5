@@ -4258,3 +4258,109 @@ body.dark-mode #pinScreen {
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
 }
+
+
+/* Commercial finish pass — shared interaction, readability and touch states. */
+:root {
+  --ui-accent: #765bc7;
+  --ui-accent-strong: #6047b0;
+  --ui-focus-ring: rgba(118,91,199,.34);
+  --ui-control-height: 46px;
+}
+body {
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+}
+::selection { background: rgba(118,91,199,.22); color: inherit; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button:disabled, [aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: .58;
+}
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible, [role="button"]:focus-visible {
+  outline: 3px solid var(--ui-focus-ring);
+  outline-offset: 3px;
+}
+body:not(.dark-mode) {
+  --primary: #765bc7;
+  --primary-hover: #6047b0;
+  --ink: #29263b;
+  --muted: #706d83;
+}
+body.dark-mode {
+  --primary: #b7a8ff;
+  --primary-hover: #c9beff;
+  --ink: #f4f1ff;
+  --muted: #b9b2cf;
+  --ui-focus-ring: rgba(183,168,255,.42);
+}
+body:not(.dark-mode) .add-btn,
+body:not(.dark-mode) .habit-add-btn,
+body:not(.dark-mode) .btn-primary,
+body:not(.dark-mode) .custom-action-btn {
+  background: linear-gradient(135deg,#806bd5 0%,#6252bd 100%);
+  border: 1px solid rgba(255,255,255,.58);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(98,82,189,.2), inset 0 1px rgba(255,255,255,.2);
+}
+body.dark-mode .add-btn,
+body.dark-mode .habit-add-btn,
+body.dark-mode .btn-primary,
+body.dark-mode .custom-action-btn {
+  background: linear-gradient(135deg,#9b8ae9 0%,#7568cb 100%);
+  color: #17142a;
+  box-shadow: 0 8px 22px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.22);
+}
+body:not(.dark-mode) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),
+body:not(.dark-mode) textarea,
+body:not(.dark-mode) select,
+body:not(.dark-mode) .search-box {
+  min-height: var(--ui-control-height);
+  border-color: rgba(112,94,164,.2);
+}
+body.dark-mode input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),
+body.dark-mode textarea,
+body.dark-mode select,
+body.dark-mode .search-box {
+  min-height: var(--ui-control-height);
+  border: 1px solid rgba(205,194,255,.2);
+  background: rgba(19,18,34,.72);
+  color: #f4f1ff;
+}
+body.dark-mode input::placeholder,
+body.dark-mode textarea::placeholder { color: #aaa3c2; opacity: 1; }
+body.dark-mode .nav-item.active {
+  color: #e3dcff;
+  background: linear-gradient(110deg,rgba(139,116,218,.28),rgba(112,139,214,.15));
+  box-shadow: inset 3px 0 #b7a8ff, 0 8px 20px rgba(0,0,0,.14);
+}
+body:not(.dark-mode) .nav-item.active {
+  color: #5d489f;
+  background: linear-gradient(110deg,rgba(222,213,249,.94),rgba(255,255,255,.86));
+  box-shadow: inset 3px 0 #806bd5, 0 8px 20px rgba(104,82,165,.08);
+}
+.widget-card, .reminder-item, .habit-item, .feature-tile,
+.fin-stat-card, .fin-chart-wrap, .home-calendar-card {
+  transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s ease,
+    border-color .22s ease, background-color .22s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+  .widget-card:hover, .reminder-item:hover, .habit-item:hover, .feature-tile:hover {
+    transform: translateY(-2px);
+  }
+}
+@media (max-width:600px) {
+  .bottom-nav { min-height: 68px; }
+  .nav-item { min-width: 0; touch-action: manipulation; }
+  .header-actions { gap: 6px; }
+  .icon-btn-small { width: 40px; height: 40px; }
+  .add-btn { min-height: 50px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .widget-card, .reminder-item, .habit-item, .feature-tile,
+  .fin-stat-card, .fin-chart-wrap, .home-calendar-card {
+    transition: none !important;
+    transform: none !important;
+  }
+}
