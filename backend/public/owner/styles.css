@@ -429,3 +429,18 @@ td .subline { color:#918ba1; }
 @media (max-width:390px) {
   .nav-item { font-size:9px; }
 }
+
+/* Console layout: prevent grid overflow and keep navigation clear of content. */
+.app-shell > *, .content, .panel, .metric-card, .settings-grid > * { min-width:0; }
+.table-wrap { max-width:100%; overflow-x:auto; }
+@media (max-width:720px) {
+  .content { padding-bottom:calc(94px + env(safe-area-inset-bottom,0px)); }
+  .sidebar { bottom:max(8px,env(safe-area-inset-bottom,0px)); }
+  .nav-item { min-height:48px; font-size:11px; overflow-wrap:normal; }
+  .metric-grid { gap:10px; }
+  .metric-card { min-height:112px; }
+  .page-heading { margin-bottom:14px; }
+}
+@media (max-width:380px) {
+  .nav-item { font-size:10px; }
+}
