@@ -6,8 +6,9 @@
     // ============================================================
     // BACKUP & RESTORE
     // ============================================================
+    const BACKUP_KEYS = ['reminders','habits','finData','moodLog','sleepLog','projects','shiftConfig','shiftOvertime','studentData','journalEntries','medicines','vehicleReminders','vehicleLogs','warranties','shopData','travelData','attData','lifeEvents','subscriptions','birthdays','homeManagement','quickNotes','pomodoroHistory','savingsGoals','recurringExps','taskDeps','appFontSize','darkMode','pushNotif','webhookUrl','gcalClientId','activeWorkspace','recycleBin','coinBalance','rewards','weeklyMissions','emergencyContacts','analyticsConsent'];
     function exportAllData() {
-        const keys = ['reminders','habits','finData','moodLog','sleepLog','projects','shiftConfig','shiftOvertime','studentData','journalEntries','medicines','vehicleReminders','vehicleLogs','warranties','shopData','travelData','attData','lifeEvents','subscriptions','birthdays','homeManagement','quickNotes','pomodoroHistory','savingsGoals','recurringExps','taskDeps','appFontSize','darkMode','geminiKey','pushNotif','webhookUrl','gcalClientId','activeWorkspace','recycleBin','coinBalance','rewards','weeklyMissions','emergencyContacts','analyticsConsent'];
+        const keys = BACKUP_KEYS;
         const backup = { version:'2.0', exportedAt:new Date().toISOString() };
         keys.forEach(k => { const v = localStorage.getItem(k); if(v) backup[k] = v; });
         const blob = new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'});
@@ -24,8 +25,11 @@
             try {
                 const backup = JSON.parse(e.target.result);
                 if(!backup.version) return showToast('Invalid backup file!', 'error');
-                const skip = ['version','exportedAt'];
-                Object.entries(backup).forEach(([k,v]) => { if(!skip.includes(k)) localStorage.setItem(k, v); });
+                // Only restore known app data; never accept arbitrary storage keys or secrets.
+                if (!backup || typeof backup !== 'object' || Array.isArray(backup)) return showToast('Invalid backup file!', 'error');
+                const allowed = BACKUP_KEYS.filter(k => !['coinBalance','activeWorkspace','webhookUrl'].includes(k));
+                const entries = allowed.filter(k => Object.prototype.hasOwnProperty.call(backup, k) && typeof backup[k] === 'string');
+                entries.forEach(k => localStorage.setItem(k, backup[k]));
                 showToast('✅ Restore successful! Reloading...', 'success');
                 setTimeout(() => location.reload(), 1500);
             } catch(err) { showToast('Error reading backup!', 'error'); }
