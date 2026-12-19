@@ -8,6 +8,7 @@ const labels: Record<CloudSyncStatus, string> = {
   synced: "All changes synced",
   offline: "Offline · changes saved on this device",
   error: "Sync paused · local data is safe",
+  "account-mismatch": "Sync paused · verify this device's saved account",
 };
 
 export function CloudSyncBridge() {
