@@ -97,6 +97,21 @@ export function mergeRecords<T extends SyncRecord>(local: T[], remote: T[]): T[]
   return Array.from(result.values());
 }
 
+export function mergeDeletedIds(local: string[], remote: string[]): string[] {
+  return Array.from(new Set([...remote, ...local]));
+}
+
+export function filterDeletedRecords<T extends SyncRecord>(records: T[], deletedIds: string[]): T[] {
+  const deleted = new Set(deletedIds);
+  return records.filter((record) => {
+    if (deleted.has(String(record.id))) return false;
+    const originalId = record.syncConflictOf;
+    return typeof originalId !== "string" && typeof originalId !== "number"
+      ? true
+      : !deleted.has(String(originalId));
+  });
+}
+
 export function stableSyncValue(value: unknown): string {
   return stableValue(value);
 }
