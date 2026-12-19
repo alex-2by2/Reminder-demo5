@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import { mergeRecords } from "./cloud-sync";
+
+type RecordItem = { id: string | number; value: string; updatedAt?: string; [key: string]: unknown };
+
+describe("local-first cloud record merging", () => {
+  it("unions records with different IDs", () => {
+    const result = mergeRecords<RecordItem>(
+      [{ id: 1, value: "local" }],
+      [{ id: 2, value: "cloud" }],
+    );
+    expect(result).toHaveLength(2);
+    expect(result.map((item) => item.id)).toEqual([2, 1]);
+  });
+
+  it("does not duplicate identical records", () => {
+    const item = { id: "same", value: "unchanged" };
+    expect(mergeRecords<RecordItem>([item], [item])).toEqual([item]);
+  });
+
+  it("keeps both divergent versions when neither has a timestamp", () => {
+    const result = mergeRecords<RecordItem>(
+      [{ id: "task-1", value: "local edit" }],
+      [{ id: "task-1", value: "cloud edit" }],
+    );
+    expect(result).toHaveLength(2);
+    expect(result.some((item) => item.id === "task-1" && item.value === "cloud edit")).toBe(true);
+    expect(result.some((item) => String(item.id).includes("__local_conflict_") && item.value === "local edit")).toBe(true);
+  });
+
+  it("chooses the newest version when both have valid update timestamps", () => {
+    const result = mergeRecords<RecordItem>(
+      [{ id: 7, value: "new local", updatedAt: "2026-12-19T08:00:00.000Z" }],
+      [{ id: 7, value: "old cloud", updatedAt: "2026-12-18T08:00:00.000Z" }],
+    );
+    expect(result).toEqual([{ id: 7, value: "new local", updatedAt: "2026-12-19T08:00:00.000Z" }]);
+  });
+});
