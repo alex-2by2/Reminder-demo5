@@ -201,7 +201,12 @@
     }
     rows.forEach((user) => {
       const tr = node('tr');
-      const account = node('td'); account.appendChild(node('strong', '', user.displayName || 'Unnamed user')); account.appendChild(node('span', 'subline', user.email || 'No email'));
+      const account = node('td');
+      const profileButton = node('button', 'user-profile-link', user.displayName || 'Unnamed user');
+      profileButton.type = 'button';
+      profileButton.addEventListener('click', () => openUserProfile(user));
+      account.appendChild(profileButton);
+      account.appendChild(node('span', 'subline', user.email || 'No email'));
       const uid = node('td'); uid.appendChild(node('span', 'subline', user.uid));
       const joined = node('td', '', dateText(user.joinedAt || user.createdAt));
       const plan = node('td', '', user.isProUser ? 'Pro' : 'Free');
@@ -212,6 +217,17 @@
       [account, uid, joined, plan, verified, status, action].forEach((cell) => tr.appendChild(cell));
       body.appendChild(tr);
     });
+  }
+  function openUserProfile(user) {
+    setText('profileName', user.displayName || 'Unnamed user');
+    setText('profileEmail', user.email || 'No email address');
+    setText('profileUid', user.uid || '—');
+    setText('profileJoined', dateText(user.joinedAt || user.createdAt));
+    setText('profilePlan', user.isProUser ? 'Pro' : 'Free');
+    setText('profileVerified', user.emailVerified ? 'Verified' : 'Not verified');
+    setText('profileReferrals', Number(user.referralCount || 0).toLocaleString('en-IN'));
+    setText('profileStatus', user.disabled ? 'Disabled' : 'Active');
+    $('userProfileDialog').showModal();
   }
   function confirmUserChange(user) {
     const nextDisabled = !user.disabled;
