@@ -483,10 +483,15 @@ exports.applyReferral = onCall(async (request) => {
     }
     const referrerRef = db.collection("users").doc(referrerUid);
     const referrerDoc = await tx.get(referrerRef);
-    const referrerCoins = (referrerDoc.data() && referrerDoc.data().coinBalance) || 0;
-    const newUserCoins = (newUserDoc.data() && newUserDoc.data().coinBalance) || 0;
-
     if (!referrerDoc.exists) throw new HttpsError('not-found', 'Referrer profile not found.');
+    const referrerCoins = referrerDoc.data().coinBalance ?? 0;
+    const newUserCoins = newUserDoc.data().coinBalance ?? 0;
+    if (!Number.isSafeInteger(referrerCoins) || referrerCoins < 0 ||
+        !Number.isSafeInteger(newUserCoins) || newUserCoins < 0 ||
+        !Number.isSafeInteger(referrerCoins + REFERRER_BONUS) ||
+        !Number.isSafeInteger(newUserCoins + NEW_USER_BONUS)) {
+      throw new HttpsError('failed-precondition', 'Invalid coin balance. Contact support.');
+    }
     tx.create(claimRef, { referrerUid, createdAt: admin.firestore.FieldValue.serverTimestamp() });
     tx.update(referrerRef, {
       coinBalance: referrerCoins + REFERRER_BONUS,
