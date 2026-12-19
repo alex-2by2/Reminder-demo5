@@ -68,7 +68,7 @@
     }
 
     function renderHabitCalendar(habit) {
-        const grid = document.getElementById('habitCalGrid');
+        const grid = document.getElementById('habitTrackerCalGrid');
         const now = new Date();
         const year = now.getFullYear(), month = now.getMonth();
         let firstDay = new Date(year, month, 1).getDay();

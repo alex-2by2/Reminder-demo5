@@ -7,10 +7,8 @@
         if (newName === null) return;
         if (newName.trim().length < 1) return showToast('Name cannot be empty!', 'error');
         userName = newName.trim().slice(0, 40);
-        const el1 = document.getElementById('displayUserName');
         const el2 = document.getElementById('profileNameInput');
         const el3 = document.getElementById('profileCardName');
-        if (el1) el1.innerText = userName;
         if (el2) el2.value = userName;
         if (el3) el3.innerText = userName;
         saveProfileSettings();

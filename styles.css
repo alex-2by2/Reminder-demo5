@@ -2207,11 +2207,11 @@ button:disabled {
 }
 .home-calendar-card .cal-grid,
 #fullCalendarGrid,
-#habitDetailModal #habitCalGrid {
+#habitDetailModal #habitTrackerCalGrid {
   gap: 5px;
 }
 .home-calendar-card .cal-day,
-#habitDetailModal #habitCalGrid .cal-day {
+#habitDetailModal #habitTrackerCalGrid .cal-day {
   min-width: 0;
   min-height: 36px;
   border: 1px solid transparent;
