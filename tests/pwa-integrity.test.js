@@ -46,4 +46,5 @@ test("short landscape viewports hide off-screen speed-dial actions when the inst
   const styles = fs.readFileSync(path.join(root, "styles.css"), "utf8");
   assert.match(styles, /@media \(max-height: 620px\) and \(max-width: 600px\)[\s\S]*#fabItemVoice,[\s\S]*#fabItemRecommend,[\s\S]*#fabItemSearch \{ display: none; \}/);
   assert.match(styles, /body\.pwa-banner-visible #fabItemChat[\s\S]*bottom: calc\(var\(--elt-nav-height\)/);
+  assert.match(styles, /@media \(max-height: 400px\) and \(max-width: 600px\)[\s\S]*#fabItemChat[\s\S]*bottom: calc\(var\(--elt-nav-height\) \+ var\(--elt-install-height\) \+ 98px/);
 });
