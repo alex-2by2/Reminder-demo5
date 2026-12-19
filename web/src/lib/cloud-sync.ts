@@ -1,12 +1,13 @@
 import { doc, onSnapshot, updateDoc } from "firebase/firestore";
 import { firestore } from "./firebase";
-import { mergeRecords, stableSyncValue } from "./cloud-sync-merge";
+import { isLocalDataOwnedBy, mergeRecords, stableSyncValue } from "./cloud-sync-merge";
 
 type SyncRecord = { id: string | number; [key: string]: unknown };
 type SyncArrays = { reminders: SyncRecord[]; habits: SyncRecord[] };
-export type CloudSyncStatus = "connecting" | "syncing" | "synced" | "offline" | "error";
+export type CloudSyncStatus = "connecting" | "syncing" | "synced" | "offline" | "error" | "account-mismatch";
 
 const CHANGE_EVENT = "easy-life:data-change";
+const LOCAL_OWNER_KEY = "easy-life:cloud-sync-owner";
 
 function readLocalArrays(): SyncArrays {
   const parse = (key: string): SyncRecord[] => {
@@ -26,14 +27,12 @@ function writeLocalArrays(arrays: SyncArrays) {
     localStorage.setItem("reminders", JSON.stringify(arrays.reminders));
     localStorage.setItem("habits", JSON.stringify(arrays.habits));
   } catch (error) {
-    // Best-effort rollback prevents a quota failure from leaving half the
-    // local data set updated. The original values are retained when possible.
     try {
       if (oldReminders === null) localStorage.removeItem("reminders");
       else localStorage.setItem("reminders", oldReminders);
       if (oldHabits === null) localStorage.removeItem("habits");
       else localStorage.setItem("habits", oldHabits);
-    } catch { /* keep the original storage exception as the reported failure */ }
+    } catch { /* retain the original storage exception */ }
     throw error;
   }
   window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: { key: "cloud-sync" } }));
@@ -76,8 +75,6 @@ export function startCloudSync(uid: string, onStatus: (status: CloudSyncStatus) 
     }
     setStatus("syncing");
     try {
-      // Only React-owned fields are written; all other profile fields,
-      // including server-owned subscription entitlements, remain untouched.
       await updateDoc(doc(firestore, "users", uid), {
         reminders: removeUndefined(arrays.reminders),
         habits: removeUndefined(arrays.habits),
@@ -129,6 +126,33 @@ export function startCloudSync(uid: string, onStatus: (status: CloudSyncStatus) 
     if (snapshot.metadata.hasPendingWrites) return;
 
     const data = snapshot.data();
+    let local: SyncArrays;
+    try {
+      local = readLocalArrays();
+    } catch (error) {
+      console.warn("Cloud sync paused to protect unreadable local data.", error);
+      setStatus("error");
+      return;
+    }
+
+    const localUniqueId = localStorage.getItem("uniqueId");
+    const remoteUniqueId = typeof data.uniqueId === "string" ? data.uniqueId : null;
+    const hasLocalData = local.reminders.length > 0 || local.habits.length > 0;
+    if (!isLocalDataOwnedBy(
+      uid,
+      localStorage.getItem(LOCAL_OWNER_KEY),
+      localUniqueId,
+      remoteUniqueId,
+      hasLocalData,
+    )) {
+      // Local storage is shared by apps and may still contain another
+      // account's records. Never upload or overwrite it without a match.
+      setStatus("account-mismatch");
+      return;
+    }
+
+    localStorage.setItem(LOCAL_OWNER_KEY, uid);
+    if (!localUniqueId && remoteUniqueId) localStorage.setItem("uniqueId", remoteUniqueId);
     latestRemote = {
       reminders: Array.isArray(data.reminders) ? data.reminders as SyncRecord[] : [],
       habits: Array.isArray(data.habits) ? data.habits as SyncRecord[] : [],
