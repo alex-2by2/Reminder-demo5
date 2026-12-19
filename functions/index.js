@@ -40,6 +40,7 @@ setGlobalOptions({ maxInstances: 10, region: "us-central1" });
 
 const GEMINI_API_KEY = defineSecret("GEMINI_API_KEY");
 
+const GLOBAL_DAILY_LIMIT = 500; // Shared safety budget; adjust deliberately for production traffic.
 const DAILY_LIMIT = 50; // calls per user per day — generous for real use, cheap to raise/lower later
 const MAX_PROMPT_CHARS = 8000; // defensive cap so nobody can send a huge prompt and inflate cost
 
@@ -54,9 +55,14 @@ function todayStr() {
 async function checkAndIncrementUsage(uid) {
   const ref = db.collection("ai_usage").doc(uid);
   const today = todayStr();
+  const globalRef = db.collection("ai_global_usage").doc(today);
 
   await db.runTransaction(async (tx) => {
     const doc = await tx.get(ref);
+    const globalDoc = await tx.get(globalRef);
+    const globalCount = globalDoc.exists ? globalDoc.data().count : 0;
+    if (globalCount >= GLOBAL_DAILY_LIMIT) throw new HttpsError("resource-exhausted", "Daily AI capacity reached. Try again tomorrow.");
+    tx.set(globalRef, { count: globalCount + 1 });
     const data = doc.exists ? doc.data() : null;
 
     if (!data || data.date !== today) {
