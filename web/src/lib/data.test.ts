@@ -64,7 +64,7 @@ describe("storage failure handling", () => {
 describe("legacy storage integrity", () => {
   it("reads existing reminder arrays without changing legacy fields", () => {
     const legacyRecord = { id: 7, task: "Old task", time: "2026-12-20T09:00", customField: { keep: true }, image: "data:image/png;base64,abc" };
-    expect(parseStoredArray([legacyRecord] as unknown as string, "reminders")).toEqual([legacyRecord]);
+    expect(parseStoredArray(JSON.stringify([legacyRecord]), "reminders")).toEqual([legacyRecord]);
   });
 
   it("returns an empty list only when the key does not yet exist", () => {
