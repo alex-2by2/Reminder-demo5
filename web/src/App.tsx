@@ -302,29 +302,125 @@ const toolColors: Record<string, string> = {
   pink: "bg-pink-500/10 text-pink-500",
   indigo: "bg-indigo-500/10 text-indigo-500",
 };
-const tools = [
-  { title:"Calendar", subtitle:"See your schedule", icon:CalendarDays, page:"calendar", color:"violet" },
-  { title:"Pomodoro", subtitle:"Focus in sessions", icon:Clock3, page:"pomodoro", color:"rose" },
-  { title:"Finance", subtitle:"Track money", icon:Wallet, page:"finance", color:"emerald" },
-  { title:"Student mode", subtitle:"Study and plan", icon:BookOpen, page:"student", color:"sky" },
-  { title:"Health & fitness", subtitle:"Care for yourself", icon:Dumbbell, page:"health", color:"amber" },
-  { title:"Wellbeing", subtitle:"Mood and sleep", icon:Heart, page:"wellbeing", color:"pink" },
-  { title:"Analytics", subtitle:"Review progress", icon:Activity, page:"analytics", color:"indigo" },
-  { title:"Notifications", subtitle:"Manage alerts", icon:Bell, page:"notifications", color:"violet" },
+type MoreTool = { id: string; title: string; subtitle: string; emoji: string; action: string; color: string };
+type MorePin = { id: string; icon: string; label: string; action: string };
+
+const tools: MoreTool[] = [
+  { id:"finance", title:"Finance", subtitle:"Money, budgets and ledger", emoji:"💰", action:"switchPage('finance')", color:"emerald" },
+  { id:"student", title:"Student Mode", subtitle:"Study and learning", emoji:"📚", action:"switchPage('student')", color:"sky" },
+  { id:"journal", title:"Daily Journal", subtitle:"Capture your thoughts", emoji:"📓", action:"switchPage('journal')", color:"violet" },
+  { id:"medicine", title:"Medicine", subtitle:"Medication reminders", emoji:"💊", action:"openMedicineModal()", color:"rose" },
+  { id:"vehicle", title:"Vehicle", subtitle:"Car, fuel and service log", emoji:"🚗", action:"openVehicleModal()", color:"sky" },
+  { id:"shopping", title:"Shopping", subtitle:"Lists and essentials", emoji:"🛒", action:"openShoppingModal()", color:"emerald" },
+  { id:"travel", title:"Travel", subtitle:"Trips and plans", emoji:"✈️", action:"openTravelModal()", color:"sky" },
+  { id:"lifeevents", title:"Life Events", subtitle:"Important milestones", emoji:"🌟", action:"openLifeEventsModal()", color:"amber" },
+  { id:"subscriptions", title:"Subscriptions", subtitle:"Recurring services", emoji:"🔄", action:"openSubModal()", color:"indigo" },
+  { id:"secret", title:"Secret Space", subtitle:"Private notes and items", emoji:"🔐", action:"openSecretModal()", color:"violet" },
+  { id:"birthdays", title:"Birthdays", subtitle:"Remember special days", emoji:"🎂", action:"openBirthdayModal()", color:"pink" },
+  { id:"home-management", title:"Home Management", subtitle:"Household tasks", emoji:"🏠", action:"openHomeManagementModal()", color:"sky" },
+  { id:"quick-notes", title:"Quick Notes", subtitle:"Save a thought fast", emoji:"📝", action:"openQuickNotesModal()", color:"amber" },
+  { id:"backup", title:"Backup", subtitle:"Export your app data", emoji:"📦", action:"exportAllData()", color:"indigo" },
+  { id:"restore", title:"Restore", subtitle:"Restore a saved backup", emoji:"♻️", action:"restore", color:"emerald" },
+  { id:"qr-share", title:"QR Share", subtitle:"Share with a QR code", emoji:"📱", action:"openQRModal()", color:"violet" },
+  { id:"voice-add", title:"Voice Add", subtitle:"Capture tasks by voice", emoji:"🎤", action:"startVoiceCommand()", color:"rose" },
+  { id:"ai-coach", title:"AI Coach", subtitle:"Guidance and planning", emoji:"🧠", action:"openAICoachModal()", color:"indigo" },
+  { id:"app-stats", title:"App Stats", subtitle:"Your usage overview", emoji:"📈", action:"openAppStatsModal()", color:"sky" },
+  { id:"achievements", title:"Achievements", subtitle:"Missions and rewards", emoji:"🏆", action:"openLeaderboard()", color:"amber" },
+  { id:"health", title:"Health Dashboard", subtitle:"Your wellbeing overview", emoji:"❤️", action:"openHealthDashboard()", color:"rose" },
+  { id:"rewards", title:"Rewards", subtitle:"Points and rewards", emoji:"🎁", action:"openRewardsModal()", color:"pink" },
+  { id:"emergency", title:"Emergency Contacts", subtitle:"Important contacts", emoji:"🚨", action:"openEmergencyContactsModal()", color:"rose" },
+  { id:"automation", title:"Automation", subtitle:"Smart rules and actions", emoji:"⚙️", action:"openAutomationModal()", color:"indigo" },
+  { id:"notifications", title:"Notifications", subtitle:"Manage your alerts", emoji:"🔔", action:"openNotifCentreModal()", color:"amber" },
+  { id:"savings", title:"Savings Goal", subtitle:"Plan future savings", emoji:"🎯", action:"openSavingsGoalModal()", color:"emerald" },
+  { id:"global-search", title:"Search All", subtitle:"Find anything quickly", emoji:"🔍", action:"openGlobalSearch()", color:"sky" },
+  { id:"task-deps", title:"Task Dependencies", subtitle:"Connect related tasks", emoji:"🔗", action:"openTaskDepsModal()", color:"violet" },
+  { id:"smart-import", title:"Smart Import", subtitle:"Turn text into tasks", emoji:"📥", action:"openModal('smartImportModal')", color:"indigo" },
+  { id:"weekly-plan", title:"Weekly Plan", subtitle:"Plan your week", emoji:"🗓️", action:"openWeeklyPlanner()", color:"sky" },
+  { id:"habit-calendar", title:"Habit Calendar", subtitle:"Track habit history", emoji:"🔥", action:"openHabitCalendarModal()", color:"rose" },
+  { id:"full-calendar", title:"Full Calendar", subtitle:"See the whole month", emoji:"📆", action:"openFullCalendarModal()", color:"violet" },
+  { id:"task-stats", title:"Task Stats", subtitle:"Productivity reports", emoji:"📊", action:"openTaskStatsModal()", color:"indigo" },
+  { id:"ai-ideas", title:"AI Ideas", subtitle:"Get helpful suggestions", emoji:"✨", action:"openModal('aiRecommendModal')", color:"amber" },
+  { id:"health-tips", title:"Health Tips", subtitle:"Wellness suggestions", emoji:"💪", action:"openHealthTipsModal()", color:"emerald" },
+  { id:"family", title:"Family", subtitle:"Shared family workspace", emoji:"👨‍👩‍👧", action:"openFamilyModal()", color:"pink" },
+  { id:"smart-alerts", title:"Smart Alerts", subtitle:"Context-aware reminders", emoji:"🧠", action:"openModal('smartReminderModal')", color:"indigo" },
+  { id:"warranty", title:"Warranty", subtitle:"Track product coverage", emoji:"🛡️", action:"openWarrantyModal()", color:"sky" },
+  { id:"emi", title:"EMI Calculator", subtitle:"Estimate monthly payments", emoji:"🧮", action:"openEMICalcModal()", color:"emerald" },
+  { id:"shifts", title:"Shifts & Attendance", subtitle:"Work schedules", emoji:"🔄", action:"openShiftModal()", color:"violet" },
+  { id:"focus", title:"Focus Mode", subtitle:"Deep work sessions", emoji:"🎯", action:"openFocusModeFromHome()", color:"rose" },
+  { id:"cycle", title:"Cycle Tracker", subtitle:"Personal cycle tracking", emoji:"🌸", action:"openCycleModal()", color:"pink" },
+  { id:"fitness", title:"Fitness Log", subtitle:"Movement and activity", emoji:"🏃", action:"openFitnessModal()", color:"emerald" },
+  { id:"widgets", title:"Widgets", subtitle:"Customize your dashboard", emoji:"🧩", action:"openModal('widgetPageModal')", color:"sky" },
+  { id:"meal-planner", title:"Meal Planner", subtitle:"Recipes and meal plans", emoji:"🍲", action:"openRecipePlannerModal()", color:"amber" },
+  { id:"webhooks", title:"Webhooks", subtitle:"Connect other services", emoji:"🔗", action:"openWebhooksModal()", color:"indigo" },
+  { id:"my-plan", title:"My Plan", subtitle:"Subscription and billing", emoji:"👑", action:"openSubscriptionModal()", color:"amber" },
+  { id:"push-alerts", title:"Push Alerts", subtitle:"Background notifications", emoji:"🔔", action:"openModal('webPushModal')", color:"rose" },
 ];
+
+function readMorePins(): MorePin[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem("morePinnedFeatures") || "[]");
+    return Array.isArray(parsed) ? (parsed as MorePin[]).slice(0, 6) : [];
+  } catch {
+    return [];
+  }
+}
+
 function MoreScreen() {
   const [query,setQuery] = useState("");
+  const [pins,setPins] = useState<MorePin[]>(readMorePins);
   const filtered = useMemo(()=>tools.filter(item=>(item.title+" "+item.subtitle).toLowerCase().includes(query.toLowerCase())),[query]);
-  function openTool(page:string) {
-    const legacy = window as Window & { switchPage?: (id:string)=>void };
-    if (legacy.switchPage) legacy.switchPage(page);
-    else window.location.assign("../index.html");
+
+  function runLegacyAction(action: string) {
+    type LegacyBridge = Window & { switchPage?: (page:string)=>void; openModal?: (id:string)=>void };
+    const legacy = window as LegacyBridge & Record<string, unknown>;
+    const page = action.match(/^switchPage\('([^']+)'\)$/);
+    if (page) {
+      if (legacy.switchPage) legacy.switchPage(page[1]);
+      else window.location.assign("../index.html");
+      return;
+    }
+    const modal = action.match(/^openModal\('([^']+)'\)$/);
+    if (modal) {
+      if (legacy.openModal) legacy.openModal(modal[1]);
+      else window.location.assign("../index.html");
+      return;
+    }
+    if (action === "restore") {
+      const fileInput = document.getElementById("restoreFileInput") as HTMLInputElement | null;
+      if (fileInput) fileInput.click();
+      else window.location.assign("../index.html");
+      return;
+    }
+    const functionName = action.match(/^([A-Za-z_$][\w$]*)\(\)$/)?.[1];
+    const candidate = functionName ? legacy[functionName] : undefined;
+    if (typeof candidate === "function") {
+      (candidate as () => void).call(window);
+      return;
+    }
+    window.location.assign("../index.html");
   }
+
+  function togglePin(tool: MoreTool) {
+    const legacy = window as Window & { toggleMorePin?: (id:string,icon:string,label:string,action:string)=>void; syncToCloud?: ()=>void };
+    if (legacy.toggleMorePin) {
+      legacy.toggleMorePin(tool.id,tool.emoji,tool.title,tool.action);
+      setPins(readMorePins());
+      return;
+    }
+    const exists = pins.some(pin=>pin.id===tool.id);
+    if (!exists && pins.length >= 6) return;
+    const next = exists ? pins.filter(pin=>pin.id!==tool.id) : [...pins,{id:tool.id,icon:tool.emoji,label:tool.title,action:tool.action}];
+    localStorage.setItem("morePinnedFeatures",JSON.stringify(next));
+    legacy.syncToCloud?.();
+    setPins(next);
+  }
+
   return <div className="space-y-5 pt-2">
-    <div><p className="text-xs font-bold uppercase tracking-[.18em] muted">Everything in one place</p><h1 className="page-heading mt-2">Explore tools</h1><p className="mt-2 text-sm muted">A little help for every part of your day.</p></div>
+    <div><p className="text-xs font-bold uppercase tracking-[.18em] muted">Everything in one place</p><h1 className="page-heading mt-2">Explore tools</h1><p className="mt-2 text-sm muted">Your everyday tools, ready when you need them.</p></div>
     <div className="relative"><Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 muted"/><Input value={query} onChange={e=>setQuery(e.target.value)} className="pl-11" placeholder="Search tools and features…"/></div>
+    {pins.length>0 && <section><div className="mb-2 flex items-center justify-between"><h2 className="text-sm font-extrabold">Quick Access</h2><span className="text-[10px] muted">{pins.length}/6 pinned</span></div><div className="flex gap-2 overflow-x-auto pb-2">{pins.map(pin=><button key={pin.id} onClick={()=>runLegacyAction(pin.action)} className="glass-control flex min-w-[104px] shrink-0 flex-col items-center gap-1 rounded-2xl px-3 py-3 text-center"><span className="text-xl">{pin.icon}</span><span className="max-w-[100px] truncate text-[11px] font-bold">{pin.label}</span></button>)}</div></section>}
     <motion.div variants={stagger} initial="hidden" animate="show" className="grid grid-cols-2 gap-3">
-      {filtered.map(({title,subtitle,icon:Icon,page,color})=><motion.button variants={reveal} key={title} onClick={()=>openTool(page)} className="glass-card min-w-0 p-4 text-left transition-transform active:scale-[.97]"><span className={`grid size-11 place-items-center rounded-2xl ${toolColors[color]}`}><Icon size={20}/></span><span className="mt-4 block break-words text-sm font-extrabold">{title}</span><span className="mt-1 block text-[10px] muted">{subtitle}</span><span className="mt-3 flex items-center justify-end text-[var(--accent)]"><ArrowRight size={15}/></span></motion.button>)}
+      {filtered.map(tool=><motion.div variants={reveal} key={tool.id} role="button" tabIndex={0} onClick={()=>runLegacyAction(tool.action)} onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();runLegacyAction(tool.action);}}} className="glass-card relative min-w-0 cursor-pointer p-4 text-left transition-transform active:scale-[.97]"><span className={`grid size-11 place-items-center rounded-2xl ${toolColors[tool.color]}`}><span className="text-xl" aria-hidden="true">{tool.emoji}</span></span><button type="button" onClick={event=>{event.stopPropagation();togglePin(tool);}} aria-label={pins.some(pin=>pin.id===tool.id)?"Unpin "+tool.title:"Pin "+tool.title} className="absolute right-3 top-3 grid size-8 place-items-center rounded-full text-base muted hover:bg-violet-500/10 hover:text-[var(--accent)]">{pins.some(pin=>pin.id===tool.id)?"★":"☆"}</button><span className="mt-4 block break-words pr-5 text-sm font-extrabold">{tool.title}</span><span className="mt-1 block text-[10px] muted">{tool.subtitle}</span><span className="mt-3 flex items-center justify-end text-[var(--accent)]"><ArrowRight size={15}/></span></motion.div>)}
     </motion.div>
     {filtered.length===0 && <Card className="p-6 text-center text-sm muted">No tools match that search.</Card>}
   </div>;
