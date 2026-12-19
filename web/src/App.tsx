@@ -19,7 +19,7 @@ const pageMotion = {
   animate: { opacity: 1, y: 0 },
   exit: { opacity: 0, y: -5 },
 };
-const easeOut = [0.22, 1, 0.36, 1] as const;
+const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.055 } } };
 const reveal = { hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { duration: 0.24, ease: easeOut } } };
 
@@ -159,7 +159,10 @@ function HomeScreen() {
     if (legacy.checkInHabit) legacy.checkInHabit(habit.id);
     else {
       const key = todayKey();
-      saveHabits(habits.map((item) => item.id === habit.id ? { ...item, streak: item.lastCheckIn === key ? item.streak : (item.lastCheckIn === new Date(Date.now()-86400000).toISOString().slice(0,10) ? (item.streak || 0)+1 : 1), lastCheckIn: key, history: [...new Set([...(item.history || []), key])] } : item));
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yesterdayDateKey = todayKey(yesterday);
+      saveHabits(habits.map((item) => item.id === habit.id ? { ...item, streak: item.lastCheckIn === key ? item.streak : (item.lastCheckIn === yesterdayDateKey ? (item.streak || 0)+1 : 1), lastCheckIn: key, history: [...new Set([...(item.history || []), key])] } : item));
     }
     refresh();
   }
