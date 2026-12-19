@@ -29,6 +29,8 @@ A valid `MONGODB_URI` is required to start the application. Firebase Admin crede
 - `/owner/`: Owner Console served by this same NestJS process
 - `/__/auth`: same-origin Firebase Auth helper proxy.
 
+Every API request receives a server-generated `x-request-id` response header. The ID is attached to the Express request as `requestId` for consistent correlation in future logs and diagnostics; client-supplied IDs are ignored. The NestJS application also enables graceful shutdown hooks so Render termination signals can close managed connections cleanly.
+
 Consumer routes verify the Firebase ID token and derive user identity from that verified token. User-owned MongoDB reads and writes must remain scoped to the verified UID.
 
 Reminder endpoints currently include create, paginated list, read, update, soft-delete and restore operations under `/api/v1/reminders`. Check the controllers and DTOs for the current exact contract before adding clients.
