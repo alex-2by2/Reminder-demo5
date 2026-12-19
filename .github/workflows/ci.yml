@@ -7,8 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  actions: write
-  contents: write
+  contents: read
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -29,13 +28,7 @@ jobs:
       - name: Install root dependencies
         run: npm ci
       - name: Install NestJS API dependencies
-        shell: bash
-        run: |
-          if [ -f backend/package-lock.json ]; then
-            npm ci --prefix backend
-          else
-            npm install --prefix backend --no-package-lock
-          fi
+        run: npm ci --prefix backend
       - name: Type-check NestJS API
         run: npm run typecheck --prefix backend
       - name: Build NestJS API
@@ -48,10 +41,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Refresh Firebase Cloud Functions lockfile
-        run: npm install --prefix functions --package-lock-only --ignore-scripts --no-audit
-      - name: Patch Firebase Cloud Functions dependency lockfile
-        run: npm audit fix --prefix functions --audit-level=high
       - name: Install Firebase Cloud Functions dependencies
         run: npm ci --prefix functions
       - name: Run Cloud Function security unit tests
@@ -61,29 +50,11 @@ jobs:
         with:
           node-version: "24"
       - name: Install glass dashboard dependencies
-        shell: bash
-        run: |
-          if [ -f dashboard/package-lock.json ]; then
-            npm ci --prefix dashboard
-          else
-            npm install --prefix dashboard
-          fi
+        run: npm ci --prefix dashboard
       - name: Install React consumer app dependencies
-        shell: bash
-        run: |
-          if [ -f web/package-lock.json ]; then
-            npm ci --prefix web
-          else
-            npm install --prefix web
-          fi
+        run: npm ci --prefix web
       - name: Install Firestore security test dependencies
-        shell: bash
-        run: |
-          if [ -f security-tests/package-lock.json ]; then
-            npm ci --prefix security-tests
-          else
-            npm install --prefix security-tests
-          fi
+        run: npm ci --prefix security-tests
       - name: Audit backend and frontend dependencies
         shell: bash
         run: |
@@ -169,51 +140,3 @@ jobs:
           find js functions tests backend/public/owner -type d -name node_modules -prune -o -type f -name '*.js' -print0 | xargs -0 -n1 node --check
       - name: Verify production bundle build
         run: node build.js
-      - name: Commit refreshed dependency lockfiles to the PR branch
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          HEAD_REF: ${{ github.head_ref }}
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          mkdir -p /tmp/elt-lockfiles/backend /tmp/elt-lockfiles/dashboard /tmp/elt-lockfiles/web /tmp/elt-lockfiles/security-tests /tmp/elt-lockfiles/functions
-          cp backend/package-lock.json /tmp/elt-lockfiles/backend/
-          cp dashboard/package-lock.json /tmp/elt-lockfiles/dashboard/
-          cp web/package-lock.json /tmp/elt-lockfiles/web/
-          cp security-tests/package-lock.json /tmp/elt-lockfiles/security-tests/
-          cp functions/package-lock.json /tmp/elt-lockfiles/functions/
-          git fetch origin "refs/heads/$HEAD_REF:refs/remotes/origin/$HEAD_REF"
-          git checkout -B "$HEAD_REF" "origin/$HEAD_REF"
-          cp /tmp/elt-lockfiles/backend/package-lock.json backend/
-          cp /tmp/elt-lockfiles/dashboard/package-lock.json dashboard/
-          cp /tmp/elt-lockfiles/web/package-lock.json web/
-          cp /tmp/elt-lockfiles/security-tests/package-lock.json security-tests/
-          cp /tmp/elt-lockfiles/functions/package-lock.json functions/
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add backend/package-lock.json dashboard/package-lock.json web/package-lock.json security-tests/package-lock.json functions/package-lock.json
-          if git diff --cached --quiet; then
-            echo "Dependency lockfiles are already current."
-            exit 0
-          fi
-          git commit -m "chore: add reproducible dependency lockfiles"
-          git push origin "HEAD:$HEAD_REF"
-          curl --fail-with-body --silent --show-error -X POST \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/dispatches" \
-            -d "{\"ref\":\"$HEAD_REF\"}"
-      - name: Upload generated dependency lockfiles
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: dependency-lockfiles
-          path: |
-            backend/package-lock.json
-            dashboard/package-lock.json
-            web/package-lock.json
-            security-tests/package-lock.json
-            functions/package-lock.json
-          if-no-files-found: error
-          retention-days: 7
