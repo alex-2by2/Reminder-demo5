@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
 import {
-  Activity, ArrowDownLeft, ArrowDownRight, ArrowUpRight, Bell, BriefcaseBusiness,
-  ChevronRight, CreditCard, Ellipsis, FileText, Gauge, LayoutDashboard, Menu, Search,
-  Sparkles, TrendingUp, Wallet, X,
+  Activity, ArrowDownLeft, ArrowUpRight, ChevronRight, CreditCard, Gauge,
+  LayoutDashboard, Menu, Search, Sparkles, TrendingUp, Wallet, X,
 } from "lucide-react";
 import {
   Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer,
