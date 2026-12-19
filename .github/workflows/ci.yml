@@ -55,6 +55,16 @@ jobs:
               }
             ' "/tmp/${app}-audit.json" "$app"
           done
+          npm audit --prefix backend --omit=dev --json > /tmp/backend-production-audit.json || true
+          node -e '
+            const fs = require("node:fs");
+            const report = JSON.parse(fs.readFileSync("/tmp/backend-production-audit.json", "utf8"));
+            console.log("\\nBackend production-only dependency audit:");
+            console.log(JSON.stringify(report.metadata?.vulnerabilities ?? {}, null, 2));
+            for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+              console.log(JSON.stringify({name, severity:item.severity, direct:item.isDirect, range:item.range, fixAvailable:item.fixAvailable, via:item.via.map(v => typeof v === "string" ? v : {title:v.title, url:v.url, range:v.range})}));
+            }
+          '
       - name: Type-check and build glass dashboard
         run: npm run build --prefix dashboard
       - name: Syntax-check JavaScript
