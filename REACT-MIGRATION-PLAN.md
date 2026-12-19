@@ -6,13 +6,14 @@ Move the existing consumer PWA to a maintainable React + TypeScript + Vite appli
 
 ## Non-negotiable preservation rules
 
-1. The root PWA remains the production fallback until the React app passes feature parity and release verification.
-2. Keep existing Firebase Authentication, Firestore user documents, localStorage keys, reminder/habit shapes, service-worker behavior and subscription entitlements compatible.
-3. Never reset, rewrite, bulk-migrate or delete production user data as part of a UI migration.
-4. Keep the NestJS API and Owner Console as the only backend runtime. Do not add a second backend.
-5. Preserve recurring reminders, alarms, notification actions, recycle-bin recovery, habit streaks, rewards, family sharing, privacy consent, payments and owner/admin boundaries.
-6. Every feature must have a working React route and tested data/action path before its legacy implementation is retired.
-7. No production deployment or traffic cutover until explicit release approval.
+1. The existing root PWA stays live and remains the production fallback until the React app passes feature parity and release verification.
+2. EASY LIFE TOOLS must remain a fully installable, offline-capable PWA after migration; do not turn the product into a browser-only website or remove its manifest, service worker, push, background sync, or install experience.
+3. Keep existing Firebase Authentication, Firestore user documents, localStorage keys, reminder/habit shapes, service-worker behavior and subscription entitlements compatible.
+4. Never reset, rewrite, bulk-migrate or delete production user data as part of a UI migration.
+5. Keep the NestJS API and Owner Console as the only backend runtime. Do not add a second backend.
+6. Preserve recurring reminders, alarms, notification actions, recycle-bin recovery, habit streaks, rewards, family sharing, privacy consent, payments and owner/admin boundaries.
+7. Every feature must have a working React route and tested data/action path before its legacy implementation is retired.
+8. No production deployment or traffic cutover until explicit release approval.
 
 ## Existing application inventory
 
@@ -71,18 +72,23 @@ The feature inventory is derived from the current root index.html, numbered js/ 
 - Port finance, student, journal, family, khata, wellbeing, health, planning and lifestyle modules.
 - Keep all existing API contracts and Firestore field names stable.
 
-### Stage 4 — PWA and commercial readiness
+### Stage 4 — PWA, security and commercial readiness
 
-- Service worker, offline cache, background sync, push notifications, install experience and update recovery.
+- Keep the product a first-class PWA: manifest, installability, offline cache, background sync, push notifications, scoped service worker and safe update/rollback recovery.
+- Preserve the current root PWA service worker and production install experience until the React PWA has passed real-device install, offline, push, background-sync and update tests.
 - Privacy consent, terms, account deletion, security controls and accessibility.
+- Verify Firestore rules with emulator tests: owner-only private user data, strict public-profile field allowlists, verified-email sharing, membership checks, server-owned subscription entitlements and deny-by-default behavior.
+- Keep privileged credentials and payment/entitlement decisions server-side; never trust client-side Pro flags, role claims or rate limits.
+- Validate inputs and authorization at API/Cloud Function boundaries; rate-limit abuse-prone operations; review CORS, CSP, security headers, webhook signatures and dependency advisories.
 - Subscription entitlement, payment verification and free-tier limits.
 - Performance budgets, error monitoring, dependency/security review and operational runbooks.
 
 ### Stage 5 — Release gate
 
-- Automated tests for critical workflows and data compatibility.
-- Typecheck, production build, regression suite, backend tests and security checks all green.
-- Manual mobile/tablet/desktop verification, dark/light contrast, keyboard/screen-reader checks and real-device PWA checks.
+- Automated tests for critical workflows and data compatibility, including Firebase Auth lifecycle and Firestore rules emulator tests.
+- Typecheck, production build, regression suite, backend tests, dependency audit and security checks all green.
+- Manual mobile/tablet/desktop verification, dark/light contrast, keyboard/screen-reader checks and real-device PWA install/offline/push/update checks.
+- Confirm private user records and payment entitlements cannot be read or modified by another account or by client-side privilege escalation.
 - Staging acceptance, backup/rollback rehearsal and explicit production release approval.
 
 ## Current implementation status
