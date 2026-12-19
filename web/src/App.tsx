@@ -140,6 +140,7 @@ function invokeLegacyAction(action: string) {
   if (page && allowedLegacyPages.has(page[1])) { if (legacy.switchPage) legacy.switchPage(page[1]); else window.location.assign('../index.html'); return; }
   const modal = action.match(/^openModal\('([^']+)'\)$/);
   if (modal && allowedLegacyModals.has(modal[1])) { if (legacy.openModal) legacy.openModal(modal[1]); else window.location.assign('../index.html'); return; }
+  if (action === "restore") { const fileInput = document.getElementById("restoreFileInput") as HTMLInputElement | null; if (fileInput) fileInput.click(); else window.location.assign("../index.html"); return; }
   const functionName = action.match(/^([A-Za-z_$][\w$]*)\(\)$/)?.[1];
   const candidate = functionName ? legacy[functionName] : undefined;
   if (functionName && allowedLegacyActions.has(functionName) && typeof candidate === 'function') { (candidate as () => void).call(window); return; }
