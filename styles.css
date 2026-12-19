@@ -5063,3 +5063,14 @@ body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; 
     transition-duration: .01ms !important;
   }
 }
+
+
+/* UI AUDIT FIX 03 — install prompt enters from its own bottom-sheet motion. */
+.pwa-banner {
+  transform-origin: 50% 100%;
+  animation: elt-install-banner-enter .32s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes elt-install-banner-enter {
+  from { opacity: 0; transform: translateY(16px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
