@@ -76,16 +76,19 @@
         refreshCoinDisplay();
         const balance = getCoinBalance();
         c.innerHTML = getRewards().filter(r => r && Number.isSafeInteger(r.id) &&
-            Number.isSafeInteger(r.cost) && r.cost > 0 &&
+            typeof r.cost === 'number' && Number.isFinite(r.cost) && r.cost > 0 &&
             (r.timesRedeemed == null || (Number.isSafeInteger(r.timesRedeemed) && r.timesRedeemed >= 0))).map(r => {
-            const affordable = balance >= r.cost;
+            // Legacy fractional-cost rewards remain visible and removable.
+            // Only newly-created whole-number rewards can be redeemed.
+            const redeemable = Number.isSafeInteger(r.cost);
+            const affordable = redeemable && balance >= r.cost;
             return `<div style="display:flex; justify-content:space-between; align-items:center; background:#f2f2f7; border-radius:12px; padding:10px 12px; margin-bottom:8px;">
                 <div>
                     <b style="font-size:13px;">${sanitizeHTML(r.name)}</b>
-                    <br><span style="font-size:11px; color:#8e8e93;">🪙 ${r.cost}${r.timesRedeemed ? ' · redeemed ' + r.timesRedeemed + 'x' : ''}</span>
+                    <br><span style="font-size:11px; color:#8e8e93;">🪙 ${r.cost}${r.timesRedeemed ? ' · redeemed ' + r.timesRedeemed + 'x' : ''}${redeemable ? '' : ' · legacy cost'}</span>
                 </div>
                 <div style="display:flex; gap:6px; align-items:center;">
-                    <button onclick="redeemReward(${r.id})" ${affordable ? '' : 'disabled'} style="background:${affordable ? '#34c759' : '#e5e5ea'}; color:${affordable ? 'white' : '#8e8e93'}; border:none; border-radius:8px; padding:6px 12px; font-weight:700; cursor:${affordable ? 'pointer' : 'not-allowed'}; font-size:11px;">Redeem</button>
+                    <button onclick="redeemReward(${r.id})" ${affordable ? '' : 'disabled'} style="background:${affordable ? '#34c759' : '#e5e5ea'}; color:${affordable ? 'white' : '#8e8e93'}; border:none; border-radius:8px; padding:6px 12px; font-weight:700; cursor:${affordable ? 'pointer' : 'not-allowed'}; font-size:11px;">${redeemable ? 'Redeem' : 'Legacy'}</button>
                     <button onclick="deleteReward(${r.id})" style="background:none; border:none; color:#ff3b30; cursor:pointer; font-size:15px;">✖</button>
                 </div>
             </div>`;
