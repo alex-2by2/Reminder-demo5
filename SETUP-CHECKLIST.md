@@ -5,7 +5,7 @@ Use this as a verification checklist, not as an instruction to redeploy every se
 ## Firebase Cloud Functions
 
 - [ ] Confirm the Firebase project selected by the CLI is the intended project before any deployment.
-- [ ] Confirm the Functions runtime in `functions/package.json` is Node.js 22 and matches the Firebase project runtime configuration.
+- [ ] Confirm `functions/package.json` and `firebase.json` both select Node.js 22. Node.js 20 was decommissioned for Cloud Functions on 2026-10-30; see the [runtime support schedule](https://docs.cloud.google.com/functions/docs/runtime-support).
 - [ ] Confirm required secrets exist in Firebase Secret Manager:
   - `GEMINI_API_KEY` for the Gemini proxy
   - `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` for payment order/signature verification
