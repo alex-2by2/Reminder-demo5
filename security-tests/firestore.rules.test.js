@@ -166,3 +166,21 @@ test("payment controls and unlisted collections remain server-only", async () =>
   await assertFails(setDoc(doc(alice, "processed_payments/fake-payment"), { uid: "alice", status: "success" }));
   await assertFails(setDoc(doc(alice, "unexpected/private"), { value: "no access" }));
 });
+
+test("referral attribution and counts are server-owned", async () => {
+  const alice = user("alice");
+  const profile = doc(alice, "users/alice");
+  await assertFails(setDoc(profile, { userName: "Alice", referredBy: "bob" }));
+  await assertFails(setDoc(profile, { userName: "Alice", referralCount: 50 }));
+  await assertSucceeds(setDoc(profile, { userName: "Alice" }));
+  await assertFails(updateDoc(profile, { referredBy: "bob" }));
+  await assertFails(updateDoc(profile, { referralCount: 50 }));
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await updateDoc(doc(context.firestore(), "users/alice"), {
+      referredBy: "bob", referralCount: 1,
+    });
+  });
+  await assertFails(updateDoc(profile, { referredBy: "charlie" }));
+  await assertFails(updateDoc(profile, { referralCount: 0 }));
+  await assertSucceeds(updateDoc(profile, { userName: "Alice Updated" }));
+});
