@@ -4210,3 +4210,51 @@ body.dark-mode .modal-content { background:rgba(31,29,50,.96); color:var(--ink);
   body:not(.dark-mode) .widget-card,
   body:not(.dark-mode) .nav-item { transition:none !important; }
 }
+
+
+/* Final palette consistency: soften legacy home-widget overrides in both themes. */
+body:not(.dark-mode) #page-home .widget-card:nth-child(2) {
+  background: linear-gradient(135deg, rgba(255,255,255,.76), rgba(224,245,235,.82)) !important;
+  color: #29263b !important;
+}
+body:not(.dark-mode) #page-home .widget-card:nth-child(3) {
+  background: linear-gradient(135deg, rgba(255,255,255,.76), rgba(255,241,218,.84)) !important;
+  color: #29263b !important;
+}
+body:not(.dark-mode) #page-home .widget-card:nth-child(4) {
+  background: linear-gradient(135deg, rgba(255,255,255,.76), rgba(231,224,250,.86)) !important;
+  color: #29263b !important;
+}
+body:not(.dark-mode) #page-home .widget-card:nth-child(n+2) h5,
+body:not(.dark-mode) #page-home .widget-card:nth-child(n+2) span {
+  color: #77758c !important;
+}
+body:not(.dark-mode) #page-home .widget-card:nth-child(n+2) p {
+  color: #684eb7 !important;
+}
+body.dark-mode #page-home .widget-card:nth-child(2),
+body.dark-mode #page-home .widget-card:nth-child(3),
+body.dark-mode #page-home .widget-card:nth-child(4) {
+  background: rgba(37,34,58,.82) !important;
+  color: #f4f0ff !important;
+  border-color: rgba(205,194,255,.17) !important;
+}
+body.dark-mode #page-home .widget-card:nth-child(n+2) h5,
+body.dark-mode #page-home .widget-card:nth-child(n+2) span {
+  color: #b5aecb !important;
+}
+body.dark-mode #page-home .widget-card:nth-child(n+2) p {
+  color: #d8cdfd !important;
+}
+body:not(.dark-mode) #pinScreen {
+  color: #29263b;
+  background: rgba(248,245,252,.96) !important;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+body.dark-mode #pinScreen {
+  color: #f4f0ff;
+  background: rgba(23,22,41,.97) !important;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
