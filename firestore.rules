@@ -28,11 +28,11 @@ service cloud.firestore {
       // its expiry by editing its own profile document.
       allow create: if request.auth != null
                     && request.auth.uid == uid
-                    && !request.resource.data.keys().hasAny(['isProUser', 'proExpiresAt']);
+                    && !request.resource.data.keys().hasAny(['isProUser', 'proExpiresAt', 'referredBy', 'referralCount']);
       allow update: if request.auth != null
                     && request.auth.uid == uid
                     && !request.resource.data.diff(resource.data).affectedKeys()
-                         .hasAny(['isProUser', 'proExpiresAt']);
+                         .hasAny(['isProUser', 'proExpiresAt', 'referredBy', 'referralCount']);
       allow delete: if request.auth != null && request.auth.uid == uid;
 
       // payments/{paymentId} — billing history, written ONLY by the
