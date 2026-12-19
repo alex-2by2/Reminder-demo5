@@ -471,7 +471,7 @@ td { line-height:1.45; }
     gap:3px;
   }
   .nav-item {
-    min-width:0; min-height:58px; padding:6px 2px;
+    min-width:0; min-height:64px; padding:6px 2px;
     display:flex; flex-direction:column; justify-content:center; align-items:center;
     gap:4px; border-radius:12px; text-align:center;
     font-size:9px; line-height:1.18; overflow-wrap:anywhere;
