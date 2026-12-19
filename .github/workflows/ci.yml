@@ -37,8 +37,18 @@ jobs:
         run: npm test --prefix backend
       - name: Run existing application tests
         run: npm test
+      - name: Set up Node.js 22 for Firebase Cloud Functions
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Firebase Cloud Functions dependencies
+        run: npm ci --prefix functions
       - name: Run Cloud Function security unit tests
         run: node --test functions/*.test.js
+      - name: Restore Node.js 24 for React applications
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
       - name: Install glass dashboard dependencies
         run: npm install --prefix dashboard
       - name: Install React consumer app dependencies
@@ -66,6 +76,19 @@ jobs:
             const fs = require("node:fs");
             const report = JSON.parse(fs.readFileSync("/tmp/backend-production-audit.json", "utf8"));
             console.log("\\nBackend production-only dependency audit:");
+            console.log(JSON.stringify(report.metadata?.vulnerabilities ?? {}, null, 2));
+            for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+              console.log(JSON.stringify({name, severity:item.severity, direct:item.isDirect, range:item.range, fixAvailable:item.fixAvailable, via:item.via.map(v => typeof v === "string" ? v : {title:v.title, url:v.url, range:v.range})}));
+            }
+          '
+      - name: Audit Firebase Cloud Functions production dependencies
+        shell: bash
+        run: |
+          npm audit --prefix functions --omit=dev --json > /tmp/functions-audit.json || true
+          node -e '
+            const fs = require("node:fs");
+            const report = JSON.parse(fs.readFileSync("/tmp/functions-audit.json", "utf8"));
+            console.log("\\nFirebase Cloud Functions production dependency audit:");
             console.log(JSON.stringify(report.metadata?.vulnerabilities ?? {}, null, 2));
             for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
               console.log(JSON.stringify({name, severity:item.severity, direct:item.isDirect, range:item.range, fixAvailable:item.fixAvailable, via:item.via.map(v => typeof v === "string" ? v : {title:v.title, url:v.url, range:v.range})}));
