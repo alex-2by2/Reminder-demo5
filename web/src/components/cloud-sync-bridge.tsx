@@ -20,7 +20,11 @@ export function CloudSyncBridge() {
   }, []);
 
   return (
-    <span className="shrink-0 text-[10px] font-medium muted" role="status" aria-live="polite">
+    <span
+      className="fixed bottom-24 right-4 z-50 max-w-[calc(100vw-2rem)] rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-[10px] font-medium muted shadow-lg"
+      role="status"
+      aria-live="polite"
+    >
       {labels[status]}
     </span>
   );
