@@ -4016,3 +4016,197 @@ body.dark-mode .bottom-nav { background:rgba(20,25,46,.92); border-color:var(--l
     font-size: 0;
   }
 }
+
+
+/* ==========================================================
+   Easy Life — unified pastel glass design system
+   Visual-only layer: keeps existing page IDs, controls, events,
+   forms, and data flows intact.
+   ========================================================== */
+:root {
+  --primary: #765bc7;
+  --primary-hover: #6047b0;
+  --bg-grad-1: #f5f1fc;
+  --bg-grad-2: #f0f2f8;
+  --surface: rgba(255,255,255,.62);
+  --surface-solid: rgba(255,255,255,.88);
+  --surface-muted: rgba(248,246,252,.82);
+  --line: rgba(255,255,255,.9);
+  --ink: #29263b;
+  --muted: #77758c;
+  --glass-bg: rgba(255,255,255,.62);
+  --glass-bg-strong: rgba(255,255,255,.82);
+  --glass-border: rgba(255,255,255,.88);
+  --glass-shadow: 0 16px 44px rgba(75,61,118,.085), inset 0 1px 0 rgba(255,255,255,.9);
+  --glass-blur: blur(24px) saturate(160%);
+}
+body:not(.dark-mode) {
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 7% 4%, rgba(205,190,247,.66), transparent 34%),
+    radial-gradient(ellipse at 93% 8%, rgba(249,205,221,.58), transparent 31%),
+    radial-gradient(ellipse at 78% 94%, rgba(192,211,239,.58), transparent 35%),
+    linear-gradient(135deg,#f8f5fc 0%,#f0f1f8 54%,#f8f1f5 100%);
+  background-attachment: fixed;
+}
+body:not(.dark-mode) .app-container {
+  background: rgba(255,255,255,.56);
+  border: 1px solid rgba(255,255,255,.9);
+  box-shadow: 0 18px 52px rgba(74,61,117,.09), inset 0 1px 0 rgba(255,255,255,.95);
+  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+}
+body:not(.dark-mode) .widget-card,
+body:not(.dark-mode) .ai-tip-card,
+body:not(.dark-mode) .analytics-section,
+body:not(.dark-mode) .mood-tracker-card,
+body:not(.dark-mode) .home-calendar-card,
+body:not(.dark-mode) .fin-stat-card,
+body:not(.dark-mode) .fin-chart-wrap,
+body:not(.dark-mode) .feature-tile,
+body:not(.dark-mode) .form-group,
+body:not(.dark-mode) .kanban-column,
+body:not(.dark-mode) .kanban-card,
+body:not(.dark-mode) .reminder-item,
+body:not(.dark-mode) .habit-item {
+  background: rgba(255,255,255,.58) !important;
+  color: var(--ink);
+  border: 1px solid rgba(255,255,255,.92);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(75,61,118,.055), inset 0 1px 0 rgba(255,255,255,.9);
+}
+body:not(.dark-mode) .analytics-section {
+  background: rgba(255,255,255,.48) !important;
+}
+body:not(.dark-mode) .bottom-nav {
+  background: rgba(250,248,255,.78);
+  border: 1px solid rgba(255,255,255,.94);
+  box-shadow: 0 18px 50px rgba(74,61,117,.12), inset 0 1px 0 #fff;
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+}
+body:not(.dark-mode) .bottom-nav::before { color: #302a49; }
+body:not(.dark-mode) .nav-item { color: #77748b; }
+body:not(.dark-mode) .nav-item.active {
+  color: #684eb7;
+  background: linear-gradient(110deg,rgba(222,213,249,.9),rgba(255,255,255,.78));
+  box-shadow: inset 3px 0 #896ed1, 0 5px 16px rgba(104,82,165,.07);
+}
+body:not(.dark-mode) h1,
+body:not(.dark-mode) h2,
+body:not(.dark-mode) h3,
+body:not(.dark-mode) h4,
+body:not(.dark-mode) h5,
+body:not(.dark-mode) .user-greeting,
+body:not(.dark-mode) .section-title,
+body:not(.dark-mode) .stats-header { color: #29263b; }
+body:not(.dark-mode) p,
+body:not(.dark-mode) label,
+body:not(.dark-mode) .widget-card h5 { color: #77758c; }
+body:not(.dark-mode) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),
+body:not(.dark-mode) textarea,
+body:not(.dark-mode) select,
+body:not(.dark-mode) .search-box {
+  background: rgba(255,255,255,.7);
+  color: #302d43;
+  border: 1px solid rgba(222,216,238,.9);
+  border-radius: 14px;
+}
+body:not(.dark-mode) input:focus,
+body:not(.dark-mode) textarea:focus,
+body:not(.dark-mode) select:focus,
+body:not(.dark-mode) .search-box:focus {
+  border-color: rgba(118,91,199,.55);
+  box-shadow: 0 0 0 4px rgba(118,91,199,.11);
+  background: #fff;
+}
+body:not(.dark-mode) .add-btn,
+body:not(.dark-mode) .habit-add-btn,
+body:not(.dark-mode) .btn-primary,
+body:not(.dark-mode) .custom-action-btn {
+  background: linear-gradient(135deg,#866bd2,#6b5ac2);
+  color: #fff;
+  box-shadow: 0 9px 22px rgba(112,88,190,.2);
+}
+body:not(.dark-mode) .icon-btn-small,
+body:not(.dark-mode) .print-btn,
+body:not(.dark-mode) .view-report-btn {
+  color: #6853aa;
+  background: rgba(255,255,255,.78);
+  border: 1px solid rgba(255,255,255,.95);
+}
+body:not(.dark-mode) .modal-content {
+  color: #29263b;
+  background: rgba(250,248,255,.94);
+  border: 1px solid rgba(255,255,255,.95);
+  box-shadow: 0 24px 70px rgba(57,45,91,.2);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+}
+body:not(.dark-mode) .modal-overlay { background: rgba(50,42,75,.32); backdrop-filter: blur(7px); }
+body:not(.dark-mode) .progress-bar-bg { background: rgba(110,91,156,.12); }
+body:not(.dark-mode) .progress-fill { background: linear-gradient(90deg,#8a70d4,#a68be7); }
+body:not(.dark-mode) .pomodoro-btn { background: linear-gradient(135deg,#e9829e,#d96c8d); box-shadow: 0 6px 16px rgba(217,108,141,.2); }
+body:not(.dark-mode) .pro-badge,
+body:not(.dark-mode) .level-chip { background: linear-gradient(135deg,#a68be7,#8069ce); color:#fff; box-shadow:0 6px 16px rgba(112,88,190,.18); }
+body:not(.dark-mode) .toast,
+body:not(.dark-mode) .offline-banner,
+body:not(.dark-mode) .pwa-banner { border:1px solid rgba(255,255,255,.9); box-shadow:0 12px 36px rgba(63,50,100,.15); }
+body:not(.dark-mode) button:focus-visible,
+body:not(.dark-mode) a:focus-visible,
+body:not(.dark-mode) input:focus-visible,
+body:not(.dark-mode) select:focus-visible,
+body:not(.dark-mode) textarea:focus-visible { outline-color:rgba(118,91,199,.55); }
+body.dark-mode {
+  --primary:#a995f0;
+  --primary-hover:#c0b2fa;
+  --bg-grad-1:#171629;
+  --bg-grad-2:#202039;
+  --surface:rgba(37,34,58,.76);
+  --surface-solid:rgba(42,39,65,.94);
+  --surface-muted:rgba(31,29,50,.88);
+  --line:rgba(205,194,255,.16);
+  --ink:#f4f0ff;
+  --muted:#b5aecb;
+  --glass-bg:rgba(31,29,50,.8);
+  --glass-bg-strong:rgba(31,29,50,.92);
+  --glass-border:rgba(205,194,255,.17);
+  --glass-shadow:0 20px 60px rgba(0,0,0,.32);
+  background:
+    radial-gradient(ellipse at 8% 4%,rgba(112,88,190,.2),transparent 34%),
+    radial-gradient(ellipse at 92% 10%,rgba(180,105,145,.12),transparent 30%),
+    linear-gradient(135deg,#171629,#202039 58%,#211c2d);
+}
+body.dark-mode .app-container,
+body.dark-mode .widget-card,
+body.dark-mode .ai-tip-card,
+body.dark-mode .analytics-section,
+body.dark-mode .mood-tracker-card,
+body.dark-mode .home-calendar-card,
+body.dark-mode .fin-stat-card,
+body.dark-mode .fin-chart-wrap,
+body.dark-mode .feature-tile,
+body.dark-mode .form-group,
+body.dark-mode .kanban-column,
+body.dark-mode .kanban-card,
+body.dark-mode .reminder-item,
+body.dark-mode .habit-item,
+body.dark-mode .bottom-nav {
+  border-color:var(--glass-border);
+  box-shadow:var(--glass-shadow);
+}
+body.dark-mode .bottom-nav { background:rgba(31,29,50,.92); }
+body.dark-mode .nav-item.active { color:#d8cdfd; background:linear-gradient(110deg,rgba(141,116,218,.24),rgba(190,127,160,.12)); }
+body.dark-mode .modal-content { background:rgba(31,29,50,.96); color:var(--ink); }
+@media (min-width:900px) {
+  body:not(.dark-mode) .bottom-nav { background:rgba(250,248,255,.82); }
+  body:not(.dark-mode) .nav-item.active { box-shadow:inset 3px 0 #896ed1,0 5px 16px rgba(104,82,165,.07); }
+}
+@media (max-width:899px) {
+  body:not(.dark-mode) .bottom-nav { background:rgba(250,248,255,.88); }
+}
+@media (prefers-reduced-motion:reduce) {
+  body:not(.dark-mode) .app-container,
+  body:not(.dark-mode) .widget-card,
+  body:not(.dark-mode) .nav-item { transition:none !important; }
+}
