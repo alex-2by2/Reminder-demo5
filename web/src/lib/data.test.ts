@@ -75,6 +75,10 @@ describe("legacy storage integrity", () => {
     expect(() => parseStoredArray("{broken", "reminders")).toThrow(StorageDataIntegrityError);
   });
 
+  it("rejects an empty but existing value as corrupt", () => {
+    expect(() => parseStoredArray("", "reminders")).toThrow(StorageDataIntegrityError);
+  });
+
   it("rejects a non-array shape instead of silently normalizing it to empty", () => {
     expect(() => parseStoredArray('{"task":"keep me"}', "reminders")).toThrow(StorageDataIntegrityError);
   });
