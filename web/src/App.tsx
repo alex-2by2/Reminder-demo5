@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "framer-motion";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Accordion from "@radix-ui/react-accordion";
 import * as RadioGroup from "@radix-ui/react-radio-group";
@@ -66,6 +66,7 @@ function App() {
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="app-frame">
       <header className="flex items-center justify-between gap-3 py-5">
         <Link to="/home" className="flex min-w-0 items-center gap-3 no-underline">
@@ -130,6 +131,7 @@ function App() {
         </Dialog.Portal>
       </Dialog.Root>
     </div>
+    </MotionConfig>
   );
 }
 
@@ -168,6 +170,7 @@ const homeQuickTools = [
   { label:'Health', emoji:'❤️', action:'openHealthDashboard()' },
 ];
 function HomeScreen() {
+  const reduceMotion = useReducedMotion();
   const { reminders, habits, refresh } = useAppData();
   const navigate = useNavigate();
   const [sortBy,setSortBy] = useState<"due"|"priority"|"newest">("due");
@@ -212,7 +215,7 @@ function HomeScreen() {
   }
 
   return (
-    <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-5">
+    <motion.div variants={reduceMotion ? undefined : stagger} initial={reduceMotion ? false : "hidden"} animate={reduceMotion ? undefined : "show"} className="space-y-5">
       <motion.div variants={reveal} className="pt-2">
         <p className="mb-2 text-xs font-bold uppercase tracking-[.18em] muted">{new Intl.DateTimeFormat(undefined,{weekday:"long",month:"long",day:"numeric"}).format(new Date())}</p>
         <h1 className="page-heading">A little more calm.<br /><span className="text-[var(--accent)]">A lot more done.</span></h1>
@@ -220,7 +223,7 @@ function HomeScreen() {
       </motion.div>
 
       <motion.div variants={reveal} className="grid grid-cols-2 gap-3">
-        <Card className="p-4"><div className="flex items-center justify-between"><span className="text-xs font-semibold muted">Today's progress</span><Target size={17} className="text-[var(--accent)]" /></div><p className="mt-3 text-3xl font-extrabold tracking-tight">{progress}%</p><div className="mt-3 h-2 overflow-hidden rounded-full bg-violet-500/10"><motion.div className="progress-striped h-full rounded-full" initial={{width:0}} animate={{width:progress+"%"}} transition={{duration:.7,ease:easeOut}} /></div><p className="mt-2 text-[10px] muted">{todayDone} of {today.length} tasks complete</p></Card>
+        <Card className="p-4"><div className="flex items-center justify-between"><span className="text-xs font-semibold muted">Today's progress</span><Target size={17} className="text-[var(--accent)]" /></div><p className="mt-3 text-3xl font-extrabold tracking-tight">{progress}%</p><div className="mt-3 h-2 overflow-hidden rounded-full bg-violet-500/10"><motion.div className="progress-striped h-full rounded-full" initial={reduceMotion ? false : {width:0}} animate={{width:progress+"%"}} transition={reduceMotion ? {duration:0} : {duration:.7,ease:easeOut}} /></div><p className="mt-2 text-[10px] muted">{todayDone} of {today.length} tasks complete</p></Card>
         <Card className="p-4"><div className="flex items-center justify-between"><span className="text-xs font-semibold muted">Open tasks</span><ListChecks size={17} className="text-[var(--accent)]" /></div><p className="mt-3 text-3xl font-extrabold tracking-tight">{pending.length}</p><p className="mt-2 text-[10px] muted">{completed} completed overall</p><button onClick={()=>navigate("/add")} className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[var(--accent)]">Add a task <ArrowRight size={13}/></button></Card>
       </motion.div>
 
@@ -416,6 +419,7 @@ function readMorePins(): MorePin[] {
 }
 
 function MoreScreen() {
+  const reduceMotion = useReducedMotion();
   const [query,setQuery] = useState("");
   const [pins,setPins] = useState<MorePin[]>(readMorePins);
   const filtered = useMemo(()=>tools.filter(item=>(item.title+" "+item.subtitle).toLowerCase().includes(query.toLowerCase())),[query]);
@@ -441,7 +445,7 @@ function MoreScreen() {
     <div><p className="text-xs font-bold uppercase tracking-[.18em] muted">Everything in one place</p><h1 className="page-heading mt-2">Explore tools</h1><p className="mt-2 text-sm muted">Your everyday tools, ready when you need them.</p></div>
     <div className="relative"><Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 muted"/><Input value={query} onChange={e=>setQuery(e.target.value)} className="pl-11" placeholder="Search tools and features…"/></div>
     {pins.length>0 && <section><div className="mb-2 flex items-center justify-between"><h2 className="text-sm font-extrabold">Quick Access</h2><span className="text-[10px] muted">{pins.length}/6 pinned</span></div><div className="flex gap-2 overflow-x-auto pb-2">{pins.map(pin=><button key={pin.id} onClick={()=>runLegacyAction(pin.action)} className="glass-control flex min-w-[104px] shrink-0 flex-col items-center gap-1 rounded-2xl px-3 py-3 text-center"><span className="text-xl">{pin.icon}</span><span className="max-w-[100px] truncate text-[11px] font-bold">{pin.label}</span></button>)}</div></section>}
-    <motion.div variants={stagger} initial="hidden" animate="show" className="grid grid-cols-2 gap-3">
+    <motion.div variants={reduceMotion ? undefined : stagger} initial={reduceMotion ? false : "hidden"} animate={reduceMotion ? undefined : "show"} className="grid grid-cols-2 gap-3">
       {filtered.map(tool=><motion.div variants={reveal} key={tool.id} role="button" tabIndex={0} onClick={()=>runLegacyAction(tool.action)} onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();runLegacyAction(tool.action);}}} className="glass-card relative min-w-0 cursor-pointer p-4 text-left transition-transform active:scale-[.97]"><span className={`grid size-11 place-items-center rounded-2xl ${toolColors[tool.color]}`}><span className="text-xl" aria-hidden="true">{tool.emoji}</span></span><button type="button" onClick={event=>{event.stopPropagation();togglePin(tool);}} aria-label={pins.some(pin=>pin.id===tool.id)?"Unpin "+tool.title:"Pin "+tool.title} className="absolute right-3 top-3 grid size-8 place-items-center rounded-full text-base muted hover:bg-violet-500/10 hover:text-[var(--accent)]">{pins.some(pin=>pin.id===tool.id)?"★":"☆"}</button><span className="mt-4 block break-words pr-5 text-sm font-extrabold">{tool.title}</span><span className="mt-1 block text-[10px] muted">{tool.subtitle}</span><span className="mt-3 flex items-center justify-end text-[var(--accent)]"><ArrowRight size={15}/></span></motion.div>)}
     </motion.div>
     {filtered.length===0 && <Card className="p-6 text-center text-sm muted">No tools match that search.</Card>}
