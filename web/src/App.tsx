@@ -4,10 +4,10 @@ import * as Dialog from "@radix-ui/react-dialog";
 import * as Accordion from "@radix-ui/react-accordion";
 import * as RadioGroup from "@radix-ui/react-radio-group";
 import {
-  Activity, ArrowRight, Bell, BookOpen, CalendarDays, Check,
-  CheckCircle2, ChevronDown, ChevronRight, Circle, Clock3, Cloud, Dumbbell,
+  ArrowRight, BookOpen, CalendarDays, Check,
+  CheckCircle2, ChevronDown, ChevronRight, Circle, Clock3, Cloud,
   Heart, Home, ListChecks, Moon, MoreHorizontal, Plus, Search, Settings,
-  ShieldCheck, Sparkles, Sun, Target, Trash2, Wallet, X,
+  ShieldCheck, Sparkles, Sun, Target, Trash2, X,
 } from "lucide-react";
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Button, Card, FieldLabel, Input } from "./components/ui";
@@ -372,7 +372,7 @@ function MoreScreen() {
 
   function runLegacyAction(action: string) {
     type LegacyBridge = Window & { switchPage?: (page:string)=>void; openModal?: (id:string)=>void };
-    const legacy = window as LegacyBridge & Record<string, unknown>;
+    const legacy = window as unknown as LegacyBridge & Record<string, unknown>;
     const page = action.match(/^switchPage\('([^']+)'\)$/);
     if (page) {
       if (legacy.switchPage) legacy.switchPage(page[1]);
