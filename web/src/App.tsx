@@ -273,6 +273,7 @@ function AddScreen() {
   const [templateOpen, setTemplateOpen] = useState(false);
   const [template, setTemplate] = useState("");
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   function applyTemplate(value: string) {
     setTemplate(value);
@@ -292,15 +293,22 @@ function AddScreen() {
     event.preventDefault();
     if (!title.trim() || !time) return;
     setSaving(true);
-    const reminder = createReminder({ task:title.trim(), notes:notes.trim(), time, priority, repeat, tags:tags.trim(), assignee:assignee.trim(), project:project.trim() });
-    saveReminders([...getReminders(), reminder]);
-    setSaving(false);
-    navigate("/home");
+    setSaveError("");
+    try {
+      const reminder = createReminder({ task:title.trim(), notes:notes.trim(), time, priority, repeat, tags:tags.trim(), assignee:assignee.trim(), project:project.trim() });
+      saveReminders([...getReminders(), reminder]);
+      navigate("/home");
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "Task could not be saved. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return <div className="space-y-5 pt-2">
     <div><p className="text-xs font-bold uppercase tracking-[.18em] muted">Plan it, then let it go</p><h1 className="page-heading mt-2">Add a task</h1><p className="mt-2 text-sm muted">Capture the details. We'll help you keep track.</p></div>
     <form onSubmit={saveTask} className="space-y-4">
+      {saveError && <p role="alert" className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-600">{saveError}</p>}
       <Card className="space-y-4 p-4 sm:p-5">
         <div><FieldLabel htmlFor="task-title">Task title *</FieldLabel><Input id="task-title" value={title} onChange={e=>setTitle(e.target.value)} placeholder="What needs to get done?" maxLength={200} required autoFocus /></div>
         <div className="grid grid-cols-1 gap-3">
