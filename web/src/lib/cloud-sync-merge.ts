@@ -45,7 +45,10 @@ export function isLocalDataOwnedBy(
   remoteUniqueId: string | null,
   hasLocalData: boolean,
 ): boolean {
-  if (localUniqueId && remoteUniqueId) return localUniqueId === remoteUniqueId;
+  if (localUniqueId && remoteUniqueId) {
+    if (localUniqueId === remoteUniqueId) return true;
+    return !hasLocalData;
+  }
   if (localUniqueId && !remoteUniqueId && hasLocalData) return false;
   if (localOwnerUid === uid) return true;
   return !hasLocalData;
