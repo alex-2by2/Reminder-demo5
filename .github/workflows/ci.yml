@@ -39,6 +39,22 @@ jobs:
         run: npm test
       - name: Install glass dashboard dependencies
         run: npm install --prefix dashboard
+      - name: Audit backend and dashboard dependencies
+        shell: bash
+        run: |
+          for app in backend dashboard; do
+            npm install --prefix "$app" --package-lock-only --ignore-scripts --no-audit
+            npm audit --prefix "$app" --json > "/tmp/${app}-audit.json" || true
+            node -e '
+              const fs = require("node:fs");
+              const report = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+              console.log("\\n" + process.argv[2] + " dependency audit:");
+              console.log(JSON.stringify(report.metadata?.vulnerabilities ?? {}, null, 2));
+              for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+                console.log(JSON.stringify({name, severity:item.severity, direct:item.isDirect, range:item.range, fixAvailable:item.fixAvailable, via:item.via.map(v => typeof v === "string" ? v : {title:v.title, url:v.url, range:v.range})}));
+              }
+            ' "/tmp/${app}-audit.json" "$app"
+          done
       - name: Type-check and build glass dashboard
         run: npm run build --prefix dashboard
       - name: Syntax-check JavaScript
