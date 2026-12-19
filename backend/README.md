@@ -24,7 +24,9 @@ A valid `MONGODB_URI` is required to start the application. Firebase Admin crede
 
 ## HTTP surfaces
 
-- `GET /health`: health check (outside the API prefix)
+- `GET /health`: backward-compatible MongoDB readiness check (outside the API prefix)
+- `GET /health/live`: process liveness check that remains healthy during a database outage
+- `GET /health/ready`: explicit dependency readiness check (MongoDB must be connected)
 - `/api/v1`: consumer and owner-session API
 - `/owner/`: Owner Console served by this same NestJS process
 - `/__/auth`: same-origin Firebase Auth helper proxy.
