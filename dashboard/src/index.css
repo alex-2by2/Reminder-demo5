@@ -1,0 +1,47 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+@import "tailwindcss";
+
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #263044;
+  background: #f3f1f8;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+}
+* { box-sizing: border-box; }
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 8% 5%, rgba(210, 195, 250, .72), transparent 34%),
+    radial-gradient(ellipse at 92% 10%, rgba(250, 208, 222, .65), transparent 30%),
+    radial-gradient(ellipse at 75% 92%, rgba(194, 211, 238, .62), transparent 34%),
+    linear-gradient(135deg, #f7f4fb 0%, #f0f1f7 52%, #f7f1f5 100%);
+  background-attachment: fixed;
+}
+button, input { font: inherit; }
+button { cursor: pointer; }
+h1, h2, h3 { font-family: "Manrope", sans-serif; }
+.glass-card {
+  border: 1px solid rgba(255,255,255,.82);
+  border-radius: 24px;
+  background: rgba(255,255,255,.52);
+  box-shadow: 0 12px 38px rgba(70, 58, 105, .055), inset 0 1px 0 rgba(255,255,255,.85);
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+}
+.brand-mark { background: linear-gradient(145deg, #a48be9, #6e58bd); box-shadow: 0 8px 18px rgba(112,88,190,.24); }
+.nav-link-active { color: #694fb8; background: linear-gradient(100deg, rgba(226,218,250,.9), rgba(255,255,255,.65)); box-shadow: inset 3px 0 #876bd2, 0 4px 14px rgba(104,82,165,.06); }
+.metric-card { transition: transform .22s ease, box-shadow .22s ease; }
+.metric-card:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(70,58,105,.09), inset 0 1px 0 rgba(255,255,255,.9); }
+@media (max-width: 1023px) {
+  .dashboard-shell { display: block; }
+  .sidebar { position: fixed; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

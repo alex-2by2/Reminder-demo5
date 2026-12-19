@@ -49,3 +49,16 @@ from the `EASY_LIFE_API_BASE_URL` repository variable.
 - Firebase setup and feature prerequisites: see `SETUP-CHECKLIST.md`.
 - Firestore security rules and indexes: `firestore.rules` and `firestore.indexes.json`.
 - Firebase Hosting config: `firebase.json`.
+
+
+## Standalone glass business dashboard
+
+A separate React + TypeScript dashboard is available in `dashboard/`. It uses Vite, Tailwind CSS v4, shadcn/ui-compatible primitives, Lucide icons, and Recharts. It is intentionally isolated from the existing PWA and backend so the current Firebase data flows and production build remain unchanged.
+
+```sh
+npm install --prefix dashboard
+npm run dev --prefix dashboard
+npm run build --prefix dashboard
+```
+
+The dashboard currently displays illustrative sample financial data. It is a UI foundation, not yet connected to live account, transaction, or invoice records. Its production publishing route is intentionally not enabled by this change.
