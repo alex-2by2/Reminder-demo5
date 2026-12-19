@@ -1,94 +1,12 @@
 import { doc, onSnapshot, updateDoc } from "firebase/firestore";
 import { firestore } from "./firebase";
+import { mergeRecords, stableSyncValue } from "./cloud-sync-merge";
 
-type SyncRecord = {
-  id: string | number;
-  updatedAt?: unknown;
-  modifiedAt?: unknown;
-  lastUpdated?: unknown;
-  [key: string]: unknown;
-};
-
+type SyncRecord = { id: string | number; [key: string]: unknown };
 type SyncArrays = { reminders: SyncRecord[]; habits: SyncRecord[] };
 export type CloudSyncStatus = "connecting" | "syncing" | "synced" | "offline" | "error";
 
 const CHANGE_EVENT = "easy-life:data-change";
-
-function stableValue(value: unknown): string {
-  if (Array.isArray(value)) return "[" + value.map(stableValue).join(",") + "]";
-  if (value && typeof value === "object") {
-    const record = value as Record<string, unknown>;
-    return "{" + Object.keys(record).sort().map((key) => JSON.stringify(key) + ":" + stableValue(record[key])).join(",") + "}";
-  }
-  return JSON.stringify(value) ?? "undefined";
-}
-
-function recordTime(record: SyncRecord): number | null {
-  const value = record.updatedAt ?? record.modifiedAt ?? record.lastUpdated;
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (typeof value === "string") {
-    const parsed = Date.parse(value);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
-  return null;
-}
-
-function hash(value: string): string {
-  let result = 2166136261;
-  for (let index = 0; index < value.length; index += 1) {
-    result ^= value.charCodeAt(index);
-    result = Math.imul(result, 16777619);
-  }
-  return (result >>> 0).toString(36);
-}
-
-/**
- * Merge without silently discarding records. Distinct IDs are unioned.
- * When the same ID has divergent content, an explicit timestamp wins; if
- * neither record has a trustworthy timestamp, both versions are retained
- * with a deterministic ID for the local conflict copy.
- */
-export function mergeRecords<T extends SyncRecord>(local: T[], remote: T[]): T[] {
-  const result = new Map<string, T>();
-  for (const record of remote) result.set(String(record.id), record);
-
-  for (const localRecord of local) {
-    const key = String(localRecord.id);
-    const remoteRecord = result.get(key);
-    if (!remoteRecord) {
-      result.set(key, localRecord);
-      continue;
-    }
-    if (stableValue(localRecord) === stableValue(remoteRecord)) continue;
-
-    const localTime = recordTime(localRecord);
-    const remoteTime = recordTime(remoteRecord);
-    if (localTime !== null && remoteTime !== null && localTime !== remoteTime) {
-      if (localTime > remoteTime) result.set(key, localRecord);
-      continue;
-    }
-    if (localTime !== null && remoteTime === null) {
-      result.set(key, localRecord);
-      continue;
-    }
-    if (remoteTime !== null && localTime === null) continue;
-
-    const fingerprint = hash(stableValue(localRecord));
-    let conflictId = key + "__local_conflict_" + fingerprint;
-    let suffix = 1;
-    while (result.has(conflictId)) {
-      conflictId = key + "__local_conflict_" + fingerprint + "_" + suffix;
-      suffix += 1;
-    }
-    result.set(conflictId, {
-      ...localRecord,
-      id: conflictId,
-      syncConflictOf: localRecord.id,
-    } as T);
-  }
-
-  return Array.from(result.values());
-}
 
 function readLocalArrays(): SyncArrays {
   const parse = (key: string): SyncRecord[] => {
@@ -102,14 +20,41 @@ function readLocalArrays(): SyncArrays {
 }
 
 function writeLocalArrays(arrays: SyncArrays) {
-  localStorage.setItem("reminders", JSON.stringify(arrays.reminders));
-  localStorage.setItem("habits", JSON.stringify(arrays.habits));
+  const oldReminders = localStorage.getItem("reminders");
+  const oldHabits = localStorage.getItem("habits");
+  try {
+    localStorage.setItem("reminders", JSON.stringify(arrays.reminders));
+    localStorage.setItem("habits", JSON.stringify(arrays.habits));
+  } catch (error) {
+    // Best-effort rollback prevents a quota failure from leaving half the
+    // local data set updated. The original values are retained when possible.
+    try {
+      if (oldReminders === null) localStorage.removeItem("reminders");
+      else localStorage.setItem("reminders", oldReminders);
+      if (oldHabits === null) localStorage.removeItem("habits");
+      else localStorage.setItem("habits", oldHabits);
+    } catch { /* keep the original storage exception as the reported failure */ }
+    throw error;
+  }
   window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: { key: "cloud-sync" } }));
 }
 
 function sameArrays(left: SyncArrays, right: SyncArrays): boolean {
-  return stableValue(left.reminders) === stableValue(right.reminders)
-    && stableValue(left.habits) === stableValue(right.habits);
+  return stableSyncValue(left.reminders) === stableSyncValue(right.reminders)
+    && stableSyncValue(left.habits) === stableSyncValue(right.habits);
+}
+
+function removeUndefined(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map((item) => item === undefined ? null : removeUndefined(item));
+  if (value && typeof value === "object") {
+    if (value instanceof Date) return value;
+    const result: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+      if (item !== undefined) result[key] = removeUndefined(item);
+    }
+    return result;
+  }
+  return value;
 }
 
 export function startCloudSync(uid: string, onStatus: (status: CloudSyncStatus) => void): () => void {
@@ -131,11 +76,11 @@ export function startCloudSync(uid: string, onStatus: (status: CloudSyncStatus) 
     }
     setStatus("syncing");
     try {
-      // updateDoc changes only the two React-owned fields. All legacy profile
-      // data and server-owned subscription entitlements remain untouched.
+      // Only React-owned fields are written; all other profile fields,
+      // including server-owned subscription entitlements, remain untouched.
       await updateDoc(doc(firestore, "users", uid), {
-        reminders: arrays.reminders,
-        habits: arrays.habits,
+        reminders: removeUndefined(arrays.reminders),
+        habits: removeUndefined(arrays.habits),
       });
       setStatus("synced");
     } catch (error) {
@@ -208,7 +153,6 @@ export function startCloudSync(uid: string, onStatus: (status: CloudSyncStatus) 
   window.addEventListener("storage", onLocalChange);
   window.addEventListener("online", onOnline);
   window.addEventListener("offline", onOffline);
-
   setStatus(navigator.onLine ? "connecting" : "offline");
 
   return () => {
