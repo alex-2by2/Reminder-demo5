@@ -35,9 +35,8 @@ function hash(value: string): string {
 }
 
 /**
- * Refuse to upload local records if the browser may still hold another
- * account's data. A matching legacy uniqueId or an empty local dataset is
- * enough to safely associate the local cache with this signed-in UID.
+ * Do not trust a previous UID marker if the legacy profile ID now identifies
+ * another account. If there is local data but no matching identity, pause sync.
  */
 export function isLocalDataOwnedBy(
   uid: string,
@@ -46,8 +45,9 @@ export function isLocalDataOwnedBy(
   remoteUniqueId: string | null,
   hasLocalData: boolean,
 ): boolean {
+  if (localUniqueId && remoteUniqueId) return localUniqueId === remoteUniqueId;
+  if (localUniqueId && !remoteUniqueId && hasLocalData) return false;
   if (localOwnerUid === uid) return true;
-  if (localUniqueId && remoteUniqueId && localUniqueId === remoteUniqueId) return true;
   return !hasLocalData;
 }
 
