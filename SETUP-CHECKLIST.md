@@ -1,53 +1,58 @@
-# Setup Checklist — things only you can do
+# Environment and release readiness checklist
 
-Everything else is done in code. These are the manual steps across the 17
-features that need your own accounts/keys — nothing here works until you do
-these.
+Use this as a verification checklist, not as an instruction to redeploy every service. Check the existing Firebase and Render configuration first; do not replace working values with blanks or create duplicate resources.
 
-## 1. Deploy the updated Cloud Functions & rules
-```
-firebase deploy --only firestore:rules
-firebase deploy --only functions
-```
+## Firebase Cloud Functions
 
-## 2. Web Push Notifications (#11)
-1. Firebase Console → Project Settings → Cloud Messaging → generate a
-   "Web Push certificate" (VAPID key).
-2. Paste it into `FCM_VAPID_KEY` in `js/09-new-features/11-web-push.js`.
-3. Redeploy functions (step 1) — this is what runs `sendDueReminderPushes`
-   every 5 minutes.
+- [ ] Confirm the Firebase project selected by the CLI is the intended project before any deployment.
+- [ ] Confirm the Functions runtime in `functions/package.json` (Node.js 20) is supported by the selected Firebase deployment environment.
+- [ ] Confirm required secrets exist in Firebase Secret Manager:
+  - `GEMINI_API_KEY` for the Gemini proxy
+  - `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` for payment order/signature verification
+- [ ] Confirm the scheduled `sendDueReminderPushes` function is deployed and its logs show successful delivery attempts.
+- [ ] Review Firebase billing, scheduled-function usage and Firestore read volume before enabling the scheduler for a larger user base.
 
-## 3. Payment Gateway (#13) + Subscription (#14) + Free Tier (#15)
-1. Create a Razorpay account: https://dashboard.razorpay.com/signup
-2. Get your **Key ID** and **Key Secret** from Settings → API Keys.
-3. ```
-   firebase functions:secrets:set RAZORPAY_KEY_ID
-   firebase functions:secrets:set RAZORPAY_KEY_SECRET
-   ```
-4. The authenticated `createRazorpayOrder` Cloud Function returns the
-   public Key ID to the client. Never put the Key Secret in browser code or
-   commit secrets to GitHub.
-5. ```
-   cd functions && npm install razorpay --save
-   ```
-6. Redeploy functions (step 1).
-7. Price is ₹499/year, set in `functions/index.js`'s `PRO_PRICE_PAISE` —
-   change that one constant if you want a different price.
+## Web push
 
-## 4. App Store Listing (#12)
-See `store-listing-copy.md` — packaging (TWA/Capacitor), listing copy, and
-the two placeholder store links to fill in once you're actually listed
-(`js/09-new-features/17-rating-prompt.js`).
+The public VAPID key is already configured in `js/09-new-features/11-web-push.js`. It is a browser-facing public key, not a server secret. Do not replace it unless the Firebase Cloud Messaging configuration is intentionally rotated.
 
-## 5. Everything else (#1–10, 16, 17)
-No external accounts needed — works as soon as you paste the files in and
-deploy rules/functions (step 1).
+- [ ] Confirm the Firebase Cloud Messaging Web Push certificate matches the configured public VAPID key.
+- [ ] Test permission request, token registration, notification delivery with the app closed, notification tap/actions and token removal on a dedicated test account/device.
+- [ ] Confirm `sw.js` is served with revalidation and the current service-worker version activates successfully.
 
-## What to verify after deploying
-- Sign up a fresh test account → confirm the ToS checkbox is required
-- Create a family wallet on one account, join it from another (or a second
-  browser profile) using the code
-- Try the free-tier limits: add 3 family wallets, 3 webhooks, 16 recipes —
-  each should block at its cap with an upgrade prompt
-- Once Razorpay is live, do one real ₹499 test payment and confirm the Pro
-  badge appears and `users/{uid}/payments` gets a record
+## Payments
+
+- [ ] Confirm Razorpay credentials are stored as Firebase secrets; never place the Key Secret in browser code or repository files.
+- [ ] Confirm the public Key ID returned to the client is the intended account's key.
+- [ ] Verify checkout and signature validation in Razorpay test mode before enabling live credentials.
+- [ ] Verify that a payment cannot grant Pro access unless the server verifies the payment signature and authoritative payment state.
+- [ ] Confirm pricing and entitlement rules in the current Functions source before communicating a price to customers.
+
+The Razorpay SDK is already declared in `functions/package.json`; do not install a duplicate copy or edit the lockfile as a setup step.
+
+## NestJS / Render
+
+- [ ] Confirm the single Render service uses root directory `backend` and Node.js `>=24.12.0 <25`.
+- [ ] Confirm `MONGODB_URI`, Firebase Admin credentials, `FRONTEND_ORIGINS`, `OWNER_LOGIN_ID` and `OWNER_PASSWORD` are configured in Render.
+- [ ] Confirm Owner Console login, logout, session expiry and unauthorized access behavior.
+- [ ] Confirm consumer API requests reject missing/invalid Firebase tokens and enforce per-user data isolation.
+- [ ] Confirm `/health` is healthy and inspect logs for restarts or database connection failures.
+
+## Firestore security and data compatibility
+
+- [ ] Run the Firestore rules emulator suite before changing or deploying rules.
+- [ ] Verify private user data is inaccessible across accounts.
+- [ ] Verify sharing/member access and server-owned subscription fields cannot be escalated by clients.
+- [ ] Preserve existing user documents, localStorage keys and the root PWA's current Firestore sync behavior.
+- [ ] Back up and rehearse restore before any future data migration.
+
+## React migration release gate
+
+- [ ] Complete every route and feature parity item in `REACT-MIGRATION-PLAN.md`.
+- [ ] Verify Firebase Auth lifecycle, full Firestore sync, offline recovery, reminders, recurring schedules, notifications, PWA install/update and billing.
+- [ ] Complete mobile/tablet/desktop, accessibility, security and performance checks.
+- [ ] Obtain explicit release approval before changing the production entry point or retiring the root PWA.
+
+## Deployment rule
+
+A passing build or CI run is not by itself permission to deploy Firebase Functions, Firestore rules, Render services or production traffic. Deploy each runtime only through its reviewed release process.
