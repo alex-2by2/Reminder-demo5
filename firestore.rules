@@ -62,8 +62,27 @@ service cloud.firestore {
     // every other logged-in user).
     // ------------------------------------------------------------------------
     match /public_profiles/{uid} {
+      // These documents are readable by signed-in users, so the client may
+      // write ONLY the three explicitly public fields. Never let private
+      // profile or account data be smuggled into this collection.
       allow get, list: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null
+                    && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(['userName', 'habitXP_tasks', 'uniqueId'])
+                    && request.resource.data.userName is string
+                    && request.resource.data.habitXP_tasks is number
+                    && (request.resource.data.uniqueId == null
+                        || request.resource.data.uniqueId is string);
+      allow update: if request.auth != null
+                    && request.auth.uid == uid
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['userName', 'habitXP_tasks', 'uniqueId'])
+                    && request.resource.data.keys().hasOnly(['userName', 'habitXP_tasks', 'uniqueId'])
+                    && request.resource.data.userName is string
+                    && request.resource.data.habitXP_tasks is number
+                    && (request.resource.data.uniqueId == null
+                        || request.resource.data.uniqueId is string);
+      allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
     // ------------------------------------------------------------------------
@@ -131,7 +150,7 @@ service cloud.firestore {
         allow create: if request.auth != null
                     && request.auth.token.email_verified == true
                     && request.auth.token.email.lower()
-                       in get(/databases/$(database)/documents/workspaces/$(code)).data.members;
+                       in get(/databases/$(database)/documents/workspaces/$(code)).data.members
                     && request.resource.data.addedByUid == request.auth.uid;
         allow update, delete: if request.auth != null
                     && request.auth.token.email_verified == true
@@ -172,7 +191,7 @@ service cloud.firestore {
         allow create: if request.auth != null
                     && request.auth.token.email_verified == true
                     && request.auth.token.email.lower()
-                       in get(/databases/$(database)/documents/family_wallets/$(code)).data.members;
+                       in get(/databases/$(database)/documents/family_wallets/$(code)).data.members
                     && request.resource.data.paidByUid == request.auth.uid;
         allow update, delete: if request.auth != null
                     && request.auth.token.email_verified == true
