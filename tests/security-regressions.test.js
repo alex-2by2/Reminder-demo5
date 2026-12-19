@@ -266,3 +266,11 @@ test("mobile floating action menu stays clear of the PWA install banner and safe
   assert.match(styles, /\.pwa-banner[\s\S]*z-index: 9008/);
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.main-fab/);
 });
+
+test("typography loads Inter with system fallbacks and respects reduced-motion preferences", () => {
+  const html = read("index.html");
+  const styles = read("styles.css");
+  assert.match(html, /fonts\.googleapis\.com\/css2\?family=Inter/);
+  assert.match(styles, /font-family: Inter, -apple-system, BlinkMacSystemFont/);
+  assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*animation-duration: \.01ms/);
+});
