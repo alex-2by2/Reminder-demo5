@@ -39,10 +39,12 @@ jobs:
         run: npm test
       - name: Install glass dashboard dependencies
         run: npm install --prefix dashboard
+      - name: Install React consumer app dependencies
+        run: npm install --prefix web
       - name: Audit backend and dashboard dependencies
         shell: bash
         run: |
-          for app in backend dashboard; do
+          for app in backend dashboard web; do
             npm install --prefix "$app" --package-lock-only --ignore-scripts --no-audit
             npm audit --prefix "$app" --json > "/tmp/${app}-audit.json" || true
             node -e '
@@ -67,6 +69,8 @@ jobs:
           '
       - name: Type-check and build glass dashboard
         run: npm run build --prefix dashboard
+      - name: Type-check and build React consumer app
+        run: npm run build --prefix web
       - name: Syntax-check JavaScript
         shell: bash
         run: |
