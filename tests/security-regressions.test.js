@@ -274,3 +274,9 @@ test("typography loads Inter with system fallbacks and respects reduced-motion p
   assert.match(styles, /font-family: Inter, -apple-system, BlinkMacSystemFont/);
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*animation-duration: \.01ms/);
 });
+
+test("install banner uses a dedicated entrance animation rather than the offline banner motion", () => {
+  const styles = read("styles.css");
+  assert.match(styles, /\.pwa-banner \{[\s\S]*animation: elt-install-banner-enter/);
+  assert.match(styles, /@keyframes elt-install-banner-enter[\s\S]*translateY\(16px\)[\s\S]*translateY\(0\)/);
+});
