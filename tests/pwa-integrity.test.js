@@ -38,7 +38,7 @@ test("hosting does not cache the service worker indefinitely", () => {
 
 
 test("the production app does not contain duplicate HTML IDs", () => {
-  const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map((match) => match[1]);
+  const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
   const seen = new Set();
   const duplicates = new Set();
 
@@ -51,5 +51,5 @@ test("the production app does not contain duplicate HTML IDs", () => {
 });
 
 test("both user greeting locations share one update class", () => {
-  assert.equal((html.match(/class=["'][^"']*\\buser-display-name\\b[^"']*["']/g) || []).length, 2);
+  assert.equal((html.match(/class=["'][^"']*\buser-display-name\b[^"']*["']/g) || []).length, 2);
 });
