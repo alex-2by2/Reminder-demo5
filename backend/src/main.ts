@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { requestIdMiddleware } from './common/request-id.middleware';
 import { join } from 'node:path';
 import { request as httpsRequest } from 'node:https';
 import { isIP } from 'node:net';
@@ -66,8 +67,10 @@ function proxyFirebaseAuth(request: Request, response: Response): void {
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true, bodyParser: false });
+  app.enableShutdownHooks();
+  app.use(requestIdMiddleware);
 
-  app.setGlobalPrefix('api/v1', { exclude: ['health'] });
+  app.setGlobalPrefix('api/v1', { exclude: ['health', 'health/live', 'health/ready'] });
 
   // Firebase's redirect helper must be served transparently from this origin.
   // A browser redirect (302) is not sufficient for Firebase's cross-origin storage flow.
@@ -161,6 +164,7 @@ async function bootstrap(): Promise<void> {
     },
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Authorization', 'Content-Type'],
+    exposedHeaders: ['x-request-id'],
     credentials: false,
   });
 
