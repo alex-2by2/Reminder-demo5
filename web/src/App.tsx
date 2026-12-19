@@ -487,11 +487,24 @@ function readMorePins(): MorePin[] {
   }
 }
 
+const toolGroups = {
+  "Productivity": new Set(["achievements","automation","focus","global-search","habitcal","fullcal","task-deps","taskstats","weekly","smart","notifications","widgets","voice-add","ai-coach","ai-ideas","app-stats"]),
+  "Money & work": new Set(["finance","student","savings","emi","shift","subscriptions"]),
+  "Health & lifestyle": new Set(["medicine","vehicle","shopping","travel","health-dashboard","health","cycle","fitness","meals","warranty"]),
+  "Family & personal": new Set(["journal","lifeevents","secret","birthdays","home-management","quick-notes","family","emergency"]),
+  "Tools & integrations": new Set(["backup","restore","qr-share","webhooks2","myplan","webpush","import"]),
+};
+const toolGroupNames = ["All tools", ...Object.keys(toolGroups)];
+function getToolGroup(id: string) {
+  return toolGroupNames.slice(1).find(group => (toolGroups as Record<string, Set<string>>)[group].has(id)) || "Tools & integrations";
+}
+
 function MoreScreen() {
   const reduceMotion = useReducedMotion();
   const [query,setQuery] = useState("");
+  const [group,setGroup] = useState("All tools");
   const [pins,setPins] = useState<MorePin[]>(readMorePins);
-  const filtered = useMemo(()=>tools.filter(item=>(item.title+" "+item.subtitle).toLowerCase().includes(query.toLowerCase())),[query]);
+  const filtered = useMemo(()=>tools.filter(item=>(group === "All tools" || getToolGroup(item.id) === group) && (item.title+" "+item.subtitle).toLowerCase().includes(query.toLowerCase())),[query,group]);
 
   function runLegacyAction(action: string) { invokeLegacyAction(action); }
 
@@ -512,7 +525,9 @@ function MoreScreen() {
 
   return <div className="space-y-5 pt-2">
     <div><p className="text-xs font-bold uppercase tracking-[.18em] muted">Everything in one place</p><h1 className="page-heading mt-2">Explore tools</h1><p className="mt-2 text-sm muted">Your everyday tools, ready when you need them.</p></div>
-    <div className="relative"><Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 muted"/><Input value={query} onChange={e=>setQuery(e.target.value)} className="pl-11" placeholder="Search tools and features…"/></div>
+    <div className="relative"><Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 muted"/><Input value={query} onChange={e=>setQuery(e.target.value)} className="pl-11" placeholder="Search tools and features…" aria-label="Search tools and features"/></div>
+    <div className="flex gap-2 overflow-x-auto pb-1" aria-label="Filter tools by category">{toolGroupNames.map(name=><button key={name} type="button" aria-pressed={group===name} onClick={()=>setGroup(name)} className={group===name ? "shrink-0 rounded-full border border-violet-400/40 bg-violet-500/10 px-3 py-2 text-[11px] font-bold text-[var(--accent)]" : "shrink-0 rounded-full border border-[var(--surface-border)] bg-[var(--surface-soft)] px-3 py-2 text-[11px] font-bold muted"}>{name}</button>)}</div>
+    <div className="flex items-center justify-between"><p className="text-[11px] font-semibold muted">{filtered.length} tools</p>{group!=="All tools" && <button type="button" onClick={()=>setGroup("All tools")} className="text-[11px] font-bold text-[var(--accent)]">Clear category</button>}</div>
     {pins.length>0 && <section><div className="mb-2 flex items-center justify-between"><h2 className="text-sm font-extrabold">Quick Access</h2><span className="text-[10px] muted">{pins.length}/6 pinned</span></div><div className="flex gap-2 overflow-x-auto pb-2">{pins.map(pin=><button key={pin.id} onClick={()=>runLegacyAction(pin.action)} className="glass-control flex min-w-[104px] shrink-0 flex-col items-center gap-1 rounded-2xl px-3 py-3 text-center"><span className="text-xl">{pin.icon}</span><span className="max-w-[100px] truncate text-[11px] font-bold">{pin.label}</span></button>)}</div></section>}
     <motion.div variants={reduceMotion ? undefined : stagger} initial={reduceMotion ? false : "hidden"} animate={reduceMotion ? undefined : "show"} className="grid grid-cols-2 gap-3">
       {filtered.map(tool=><motion.div variants={reveal} key={tool.id} role="button" tabIndex={0} onClick={()=>runLegacyAction(tool.action)} onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();runLegacyAction(tool.action);}}} className="glass-card relative min-w-0 cursor-pointer p-4 text-left transition-transform active:scale-[.97]"><span className={`grid size-11 place-items-center rounded-2xl ${toolColors[tool.color]}`}><span className="text-xl" aria-hidden="true">{tool.emoji}</span></span><button type="button" onClick={event=>{event.stopPropagation();togglePin(tool);}} aria-label={pins.some(pin=>pin.id===tool.id)?"Unpin "+tool.title:"Pin "+tool.title} className="absolute right-3 top-3 grid size-8 place-items-center rounded-full text-base muted hover:bg-violet-500/10 hover:text-[var(--accent)]">{pins.some(pin=>pin.id===tool.id)?"★":"☆"}</button><span className="mt-4 block break-words pr-5 text-sm font-extrabold">{tool.title}</span><span className="mt-1 block text-[10px] muted">{tool.subtitle}</span><span className="mt-3 flex items-center justify-end text-[var(--accent)]"><ArrowRight size={15}/></span></motion.div>)}
