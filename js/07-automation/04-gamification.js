@@ -141,9 +141,11 @@
 
         const todayStr = formatDateLocal(new Date());
         const inCurrentWeek = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= weekStartStr && d <= todayStr;
-        const completedThisWeek = Array.isArray(reminders) ? reminders.filter(r =>
-            r && r.status === 'completed' && typeof r.completedAt === 'string' &&
-            inCurrentWeek(r.completedAt.split('T')[0])).length : 0;
+        const completedThisWeek = Array.isArray(reminders) ? reminders.filter(r => {
+            if (!r || r.status !== 'completed' || typeof r.completedAt !== 'string') return false;
+            const completedAt = new Date(r.completedAt);
+            return Number.isFinite(completedAt.getTime()) && inCurrentWeek(formatDateLocal(completedAt));
+        }).length : 0;
         const bestStreak = Array.isArray(habits) ? habits.reduce((best, h) =>
             h && Number.isSafeInteger(h.streak) && h.streak >= 0 ? Math.max(best, h.streak) : best, 0) : 0;
         const moodDaysThisWeek = moodLog && typeof moodLog === 'object' && !Array.isArray(moodLog)
