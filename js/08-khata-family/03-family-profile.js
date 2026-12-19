@@ -106,10 +106,13 @@
             <div style="display:flex; justify-content:space-between; align-items:center; background:#f2f2f7; border-radius:12px; padding:12px 14px; margin-bottom:8px;">
                 <div>
                     <b style="font-size:13px;">${sanitizeHTML(m.name||'')}</b>
-                    <br><span style="font-size:11px; color:#8e8e93;">${m.id} · ${m.status === 'connected' ? '🟢 Connected' : '⏳ Pending'}</span>
+                    <br><span style="font-size:11px; color:#8e8e93;">${sanitizeHTML(String(m.id))} · ${m.status === 'connected' ? '🟢 Connected' : '⏳ Pending'}</span>
                 </div>
-                <button onclick="removeFamilyMember('${m.id}')" style="background:none; border:none; color:#ff3b30; cursor:pointer; font-size:15px;">✖</button>
+                <button data-member-index="${members.indexOf(m)}" style="background:none; border:none; color:#ff3b30; cursor:pointer; font-size:15px;">✖</button>
             </div>`).join('') || emptyStateHTML('👨‍👩‍👧‍👦', 'No family members yet. Add someone using their Unique ID!');
+        c.querySelectorAll('[data-member-index]').forEach(button => {
+            button.addEventListener('click', () => removeFamilyMember(members[Number(button.dataset.memberIndex)].id));
+        });
     }
 
     function removeFamilyMember(id) {
