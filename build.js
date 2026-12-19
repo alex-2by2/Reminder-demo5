@@ -1,25 +1,15 @@
 #!/usr/bin/env node
 "use strict";
 /**
- * build.js — optional bundling step. Zero dependencies (no npm install, no
- * network access needed), safe by construction: it only concatenates files
- * in load order and syntax-checks the result — it does NOT minify.
- *
- * Why not minify too: a hand-rolled minifier (regex-stripping comments/
- * whitespace) is a real risk in a codebase this size — a `//` inside a
- * string literal (this app has plenty, e.g. "https://...") or inside a
- * regex is enough to silently corrupt the file, and there's no headless
- * browser in this environment to catch that before it ships. Real
- * minifiers (terser, esbuild) parse a proper AST and don't have this
- * problem, but installing one requires npm/network access this build
- * environment doesn't have. See BUILD.md for the one-line command to run
- * terser yourself once you're somewhere with npm access — this script reduces
- * request count safely through ordered concatenation, without minification.
+ * build.js — dependency-free production bundler for the root consumer PWA.
+ * It validates the source manifest, concatenates browser modules in their
+ * required load order, syntax-checks generated JavaScript and creates a
+ * complete static deployment directory. It deliberately does not minify:
+ * do not replace this with regex-based source rewriting.
  *
  * Usage:  node build.js
- * Output: dist/app.bundle.js, dist/index.html (dist/ mirrors everything
- *         else index.html needs — styles.css, manifest.json, sw.js, icons —
- *         so dist/ is a complete, deployable copy).
+ * Output: dist/app.bundle.js, dist/index.html and the static assets/legal
+ *         documents required by the generated PWA.
  */
 
 const fs = require("node:fs");
@@ -32,8 +22,7 @@ const DIST_DIR = path.join(ROOT, "dist");
 
 // Exact load order matters (00-foundation must run before 01-core, etc.,
 // since later files reference earlier ones' top-level functions/variables
-// at call time). Kept in sync with index.html's actual <script> tag order —
-// Keep this manifest aligned with the local script tags in index.html and
+// at call time). Keep this manifest aligned with the local script tags in index.html and
 // the source worker's PRECACHE_URLS. The checks below fail closed on drift.
 const FILES_IN_ORDER = [
   "00-foundation/01-config.js",
