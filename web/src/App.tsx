@@ -212,7 +212,7 @@ function HomeScreen() {
     if (!editingTask || !editingTask.task.trim() || !editingTask.time) return;
     setActionError("");
     try {
-      saveReminders(getReminders().map(item => item.id === editingTask.id ? { ...editingTask, task: editingTask.task.trim(), notes: editingTask.notes?.trim() || "" } : item));
+      saveReminders(getReminders().map(item => item.id === editingTask.id ? { ...item, task: editingTask.task.trim(), time: editingTask.time, priority: editingTask.priority, notes: editingTask.notes?.trim() || "" } : item));
       setEditingTask(null);
       refresh();
     } catch (error) {
