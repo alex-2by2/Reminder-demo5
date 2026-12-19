@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isLocalDataOwnedBy, mergeRecords } from "./cloud-sync-merge";
+import { filterDeletedRecords, isLocalDataOwnedBy, mergeDeletedIds, mergeRecords } from "./cloud-sync-merge";
 
 type RecordItem = { id: string | number; value: string; updatedAt?: string; [key: string]: unknown };
 
@@ -26,6 +26,19 @@ describe("local-first cloud record merging", () => {
     expect(result).toHaveLength(2);
     expect(result.some((item) => item.id === "task-1" && item.value === "cloud edit")).toBe(true);
     expect(result.some((item) => String(item.id).includes("__local_conflict_") && item.value === "local edit")).toBe(true);
+  });
+
+  it("applies deletion tombstones to originals and their conflict copies", () => {
+    const records = [
+      { id: "task-1", value: "cloud" },
+      { id: "task-1__local_conflict_x", value: "local", syncConflictOf: "task-1" },
+      { id: "task-2", value: "keep" },
+    ];
+    expect(filterDeletedRecords(records, ["task-1"])).toEqual([{ id: "task-2", value: "keep" }]);
+  });
+
+  it("unions deletion tombstones from local and cloud", () => {
+    expect(mergeDeletedIds(["1", "2"], ["2", "3"])).toEqual(["2", "3", "1"]);
   });
 
   it("chooses the newest version when both have valid update timestamps", () => {
