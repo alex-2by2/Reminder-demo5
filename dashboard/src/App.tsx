@@ -89,7 +89,7 @@ function App() {
   return (
     <main className="min-h-screen text-slate-800">
       <div className="dashboard-shell mx-auto flex min-h-screen max-w-[1600px] gap-5 p-3 sm:p-5 lg:p-7">
-        <aside className={`sidebar glass-card fixed inset-y-3 left-3 z-40 flex w-[258px] flex-col p-5 transition-transform duration-300 lg:sticky lg:top-7 lg:inset-y-auto lg:left-auto lg:h-[calc(100vh-3.5rem)] lg:translate-x-0 ${menuOpen ? "translate-x-0" : "-translate-x-[115%]"}`}>
+        <aside id="dashboard-sidebar" className={`sidebar glass-card fixed inset-y-3 left-3 z-40 flex w-[258px] flex-col p-5 transition-transform duration-300 lg:sticky lg:top-7 lg:inset-y-auto lg:left-auto lg:h-[calc(100vh-3.5rem)] lg:translate-x-0 ${menuOpen ? "translate-x-0 visible" : "-translate-x-[115%] invisible lg:visible"}`}>
           <div className="mb-9 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="brand-mark grid size-10 place-items-center rounded-2xl text-white"><Sparkles size={20} /></div>
@@ -100,8 +100,8 @@ function App() {
           <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-slate-400">Workspace</p>
           <nav className="space-y-1" aria-label="Main navigation">
             {navigation.map(({ label, icon: Icon, target }) => (
-              <button key={label} type="button" aria-current={active === label ? "page" : undefined} onClick={() => { setActive(label); setMenuOpen(false); document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className={`nav-link flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium transition ${active === label ? "nav-link-active" : "text-slate-500 hover:bg-white/65 hover:text-slate-800"}`}>
-                <Icon size={18} strokeWidth={1.8} /><span>{label}</span>{label === "Invoices" && <span className="ml-auto rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-bold text-violet-700">4</span>}
+              <button key={label} type="button" aria-current={active === label ? "page" : undefined} onClick={() => { setActive(label); setMenuOpen(false); document.getElementById(target)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); }} className={`nav-link flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium transition ${active === label ? "nav-link-active" : "text-slate-500 hover:bg-white/65 hover:text-slate-800"}`}>
+                <Icon size={18} strokeWidth={1.8} /><span>{label}</span>
               </button>
             ))}
           </nav>
@@ -115,12 +115,12 @@ function App() {
           </div>
         </aside>
 
-        {menuOpen && <button className="fixed inset-0 z-30 bg-slate-900/20 backdrop-blur-sm lg:hidden" aria-label="Close navigation overlay" onClick={() => setMenuOpen(false)} />}
+        {menuOpen && <button type="button" className="fixed inset-0 z-30 bg-slate-900/20 backdrop-blur-sm lg:hidden" aria-label="Close navigation overlay" onClick={() => setMenuOpen(false)} />}
 
         <section className="min-w-0 flex-1">
           <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <Button size="icon" variant="secondary" className="lg:hidden" aria-label="Open menu" onClick={() => setMenuOpen(true)}><Menu size={18} /></Button>
+              <Button size="icon" variant="secondary" className="lg:hidden" aria-label="Open menu" aria-expanded={menuOpen} aria-controls="dashboard-sidebar" onClick={() => setMenuOpen(true)}<Menu size={18} /></Button>
               <div><div className="mb-1 flex items-center gap-2 text-xs text-slate-400"><span>Workspace</span><ChevronRight size={12} /><span className="text-slate-600">{active}</span></div><h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]">{active}</h1><p className="mt-1 text-sm text-slate-500">Illustrative dashboard preview · not connected to live business records.</p></div>
             </div>
             <div className="w-full sm:w-auto">
@@ -144,7 +144,7 @@ function App() {
             <Card id="analytics" className="scroll-mt-6 p-5 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div><h3 className="font-semibold text-slate-800">Cash flow</h3><p className="mt-1 text-xs text-slate-400">Income vs expenses over time</p></div>
-                <div className="flex rounded-xl bg-slate-100/70 p-1">{["3 months", "6 months", "12 months"].map((item) => <button key={item} onClick={() => setPeriod(item)} className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${period === item ? "bg-white text-violet-700 shadow-sm" : "text-slate-400 hover:text-slate-700"}`}>{item}</button>)}</div>
+                <div className="flex rounded-xl bg-slate-100/70 p-1">{["3 months", "6 months", "12 months"].map((item) => <button key={item} type="button" aria-pressed={period === item} onClick={() => setPeriod(item)} className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${period === item ? "bg-white text-violet-700 shadow-sm" : "text-slate-400 hover:text-slate-700"}`}>{item}</button>)}</div>
               </div>
               <div className="mt-5 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs text-slate-400">Net cash flow</p><p className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">₹5,23,550 <span className="align-middle text-xs font-semibold text-emerald-600">↗ 16.4%</span></p></div><div className="flex gap-4 text-[11px] text-slate-500"><span className="flex items-center gap-1.5"><i className="size-2 rounded-full bg-violet-500" />Income</span><span className="flex items-center gap-1.5"><i className="size-2 rounded-full bg-rose-300" />Expenses</span></div></div>
               <div className="mt-3 h-[245px] w-full">
@@ -185,9 +185,9 @@ function App() {
                   { label: "Cash flow", icon: Activity, color: "bg-violet-100 text-violet-700", target: "analytics" },
                   { label: "Transactions", icon: ArrowDownLeft, color: "bg-rose-100 text-rose-700", target: "transactions" },
                   { label: "Overview", icon: Gauge, color: "bg-sky-100 text-sky-700", target: "overview" },
-                ].map(({ label, icon: Icon, color, target }) => <button key={label} onClick={() => document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" })} className="group rounded-2xl border border-white/90 bg-white/45 p-4 text-left transition hover:-translate-y-0.5 hover:bg-white/85 hover:shadow-lg hover:shadow-violet-900/5"><span className={`mb-3 grid size-9 place-items-center rounded-xl ${color}`}><Icon size={17} /></span><span className="block text-xs font-semibold text-slate-700">{label}</span><span className="mt-1 block text-[10px] text-slate-400">View section <ArrowUpRight size={11} className="ml-1 inline" /></span></button>)}
+                ].map(({ label, icon: Icon, color, target }) => <button key={label} type="button" onClick={() => document.getElementById(target)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })} className="group rounded-2xl border border-white/90 bg-white/45 p-4 text-left transition hover:-translate-y-0.5 hover:bg-white/85 hover:shadow-lg hover:shadow-violet-900/5"><span className={`mb-3 grid size-9 place-items-center rounded-xl ${color}`}><Icon size={17} /></span><span className="block text-xs font-semibold text-slate-700">{label}</span><span className="mt-1 block text-[10px] text-slate-400">View section <ArrowUpRight size={11} className="ml-1 inline" /></span></button>)}
               </div>
-              <div className="mt-4 rounded-2xl border border-violet-100/80 bg-gradient-to-r from-violet-50/90 to-rose-50/80 p-4"><div className="flex items-center gap-2 text-violet-700"><Sparkles size={15} /><span className="text-xs font-semibold">Business insight</span></div><p className="mt-2 text-xs leading-5 text-slate-600">Your net profit is trending upward. Keep an eye on operating costs to maintain momentum.</p></div>
+              <div className="mt-4 rounded-2xl border border-violet-100/80 bg-gradient-to-r from-violet-50/90 to-rose-50/80 p-4"><div className="flex items-center gap-2 text-violet-700"><Sparkles size={15} /><span className="text-xs font-semibold">Sample insight</span></div><p className="mt-2 text-xs leading-5 text-slate-600">Your net profit is trending upward. Keep an eye on operating costs to maintain momentum.</p></div>
             </Card>
           </div>
 
