@@ -409,3 +409,23 @@ td .subline { color:#918ba1; }
 @media (prefers-reduced-motion:reduce) {
   .button,.nav-item,.icon-button { transform:none !important; }
 }
+
+
+/* Mobile console: keep all five destinations legible and tables scrollable. */
+@media (max-width:720px) {
+  .sidebar { left:8px; right:8px; padding:6px; }
+  .nav-list { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; }
+  .nav-item {
+    min-width:0; min-height:52px; padding:6px 2px;
+    font-size:10px; line-height:1.2; text-align:center;
+    overflow-wrap:anywhere; border-radius:12px;
+  }
+  .nav-item span { font-size:17px; line-height:1; }
+  .table-wrap { max-width:100%; overscroll-behavior-x:contain; }
+  .table-wrap:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+  .button.small { min-height:40px; }
+  .icon-button { width:42px; height:42px; }
+}
+@media (max-width:390px) {
+  .nav-item { font-size:9px; }
+}
