@@ -107,11 +107,16 @@
     function getWeeklyMissionsState() {
         const key = getISOWeekKey();
         const stored = safeStorage('weeklyMissions', {});
-        if (stored.week !== key) {
-            // New week — reset claimed status, keep the same mission templates.
+        if (!stored || stored.week !== key || !stored.claimed ||
+            typeof stored.claimed !== 'object' || Array.isArray(stored.claimed)) {
             return { week: key, claimed: {} };
         }
-        return stored;
+        // Normalize restored data so malformed backups cannot break the missions UI.
+        const claimed = {};
+        for (const id of ['tasks15', 'streak5', 'mood5']) {
+            if (stored.claimed[id] === true) claimed[id] = true;
+        }
+        return { week: key, claimed };
     }
 
     function getWeekStartDate() {
