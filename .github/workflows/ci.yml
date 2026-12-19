@@ -37,6 +37,8 @@ jobs:
         run: npm test --prefix backend
       - name: Run existing application tests
         run: npm test
+      - name: Run Cloud Function security unit tests
+        run: node --test functions/*.test.js
       - name: Install glass dashboard dependencies
         run: npm install --prefix dashboard
       - name: Install React consumer app dependencies
