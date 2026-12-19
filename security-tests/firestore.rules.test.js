@@ -98,6 +98,9 @@ test("workspace tasks require verified membership and matching creator UID", asy
     ownerUid: "owner",
     members: ["owner@example.com"],
   }));
+  await assertFails(updateDoc(doc(member, "workspaces/invite-code"), {
+    members: ["member@example.com"],
+  }));
   await assertSucceeds(updateDoc(doc(member, "workspaces/invite-code"), {
     members: ["owner@example.com", "member@example.com"],
   }));
@@ -123,11 +126,18 @@ test("family wallet entries require verified membership and matching payer UID",
   await assertSucceeds(setDoc(doc(owner, "family_wallets/wallet-code"), {
     ownerUid: "wallet-owner",
     members: ["wallet-owner@example.com"],
-    memberNames: ["Owner"],
+    memberNames: { "wallet-owner@example.com": "Owner" },
+  }));
+  await assertFails(updateDoc(doc(member, "family_wallets/wallet-code"), {
+    members: ["wallet-member@example.com"],
+    memberNames: { "wallet-member@example.com": "Member" },
   }));
   await assertSucceeds(updateDoc(doc(member, "family_wallets/wallet-code"), {
     members: ["wallet-owner@example.com", "wallet-member@example.com"],
-    memberNames: ["Owner", "Member"],
+    memberNames: {
+      "wallet-owner@example.com": "Owner",
+      "wallet-member@example.com": "Member",
+    },
   }));
   await assertSucceeds(setDoc(doc(member, "family_wallets/wallet-code/entries/entry-1"), {
     paidByUid: "wallet-member",
