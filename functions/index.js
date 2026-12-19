@@ -31,6 +31,7 @@ const { setGlobalOptions } = require("firebase-functions/v2");
 const admin = require("firebase-admin");
 const crypto = require("crypto");
 const { CLAIM_LEASE_MS, deliveryDocumentId, canClaimDelivery, buildReminderPush } = require("./push-delivery");
+const { isRazorpayOrderId, isRazorpayPaymentId, isValidRazorpaySignature } = require("./payment-security");
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -329,22 +330,17 @@ exports.verifyRazorpayPayment = onCall(
     if (!request.auth) throw new HttpsError("unauthenticated", "Login required.");
     const { orderId, paymentId, signature } = request.data || {};
     if (
-      typeof orderId !== "string" || !orderId ||
-      typeof paymentId !== "string" || !paymentId ||
-      typeof signature !== "string" || !signature
+      !isRazorpayOrderId(orderId) ||
+      !isRazorpayPaymentId(paymentId) ||
+      !isValidRazorpaySignature(signature)
     ) {
-      throw new HttpsError("invalid-argument", "Missing payment details.");
+      throw new HttpsError("invalid-argument", "Invalid payment details.");
     }
 
     const expected = crypto.createHmac("sha256", RAZORPAY_KEY_SECRET.value())
       .update(orderId + "|" + paymentId)
       .digest();
-    let supplied;
-    try {
-      supplied = Buffer.from(signature, "hex");
-    } catch (_error) {
-      throw new HttpsError("permission-denied", "Invalid payment signature.");
-    }
+    const supplied = Buffer.from(signature, "hex");
     if (supplied.length !== expected.length || !crypto.timingSafeEqual(expected, supplied)) {
       throw new HttpsError("permission-denied", "Payment signature mismatch — cannot verify.");
     }
