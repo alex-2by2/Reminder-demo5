@@ -31,6 +31,10 @@
                     if(data.savingsGoals) localStorage.setItem("savingsGoals", JSON.stringify(data.savingsGoals));
                     if(data.eventColor) localStorage.setItem("eventColor", data.eventColor);
                     if(data.khataData) localStorage.setItem("khataData", JSON.stringify(data.khataData));
+                    // Keep finance data and the daily goal symmetric with syncToCloud().
+                    // These fields were uploaded but never restored on another device.
+                    if(data.finData !== undefined) localStorage.setItem("finData", JSON.stringify(data.finData));
+                    if(data.dailyTaskGoal !== undefined) localStorage.setItem("dailyTaskGoal", String(data.dailyTaskGoal));
                     if(data.morePinnedFeatures) localStorage.setItem("morePinnedFeatures", JSON.stringify(data.morePinnedFeatures));
                     if(data.coinBalance !== undefined) localStorage.setItem("coinBalance", String(data.coinBalance));
                     if(data.rewards) localStorage.setItem("rewards", JSON.stringify(data.rewards));
