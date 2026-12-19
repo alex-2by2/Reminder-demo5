@@ -137,15 +137,27 @@ function invokeLegacyAction(action: string) {
   type LegacyBridge = Window & { switchPage?: (page:string)=>void; openModal?: (id:string)=>void };
   const legacy = window as unknown as LegacyBridge & Record<string, unknown>;
   const page = action.match(/^switchPage\('([^']+)'\)$/);
-  if (page) { if (legacy.switchPage) legacy.switchPage(page[1]); else window.location.assign('../index.html'); return; }
+  if (page && allowedLegacyPages.has(page[1])) { if (legacy.switchPage) legacy.switchPage(page[1]); else window.location.assign('../index.html'); return; }
   const modal = action.match(/^openModal\('([^']+)'\)$/);
-  if (modal) { if (legacy.openModal) legacy.openModal(modal[1]); else window.location.assign('../index.html'); return; }
+  if (modal && allowedLegacyModals.has(modal[1])) { if (legacy.openModal) legacy.openModal(modal[1]); else window.location.assign('../index.html'); return; }
   const functionName = action.match(/^([A-Za-z_$][\w$]*)\(\)$/)?.[1];
   const candidate = functionName ? legacy[functionName] : undefined;
-  if (typeof candidate === 'function') { (candidate as () => void).call(window); return; }
+  if (functionName && allowedLegacyActions.has(functionName) && typeof candidate === 'function') { (candidate as () => void).call(window); return; }
   window.location.assign('../index.html');
 }
 
+const allowedLegacyActions = new Set([
+  "openMedicineModal","openVehicleModal","openShoppingModal","openTravelModal","openLifeEventsModal",
+  "openSubModal","openSecretModal","openBirthdayModal","openHomeManagementModal","openQuickNotesModal",
+  "exportAllData","openQRModal","startVoiceCommand","openAICoachModal","openAppStatsModal","openLeaderboard",
+  "openHealthDashboard","openRewardsModal","openEmergencyContactsModal","openAutomationModal","openNotifCentreModal",
+  "openSavingsGoalModal","openGlobalSearch","openTaskDepsModal","openWeeklyPlanner","openHabitCalendarModal",
+  "openFullCalendarModal","openTaskStatsModal","openHealthTipsModal","openFamilyModal","openWarrantyModal",
+  "openEMICalcModal","openShiftModal","openFocusModeFromHome","openCycleModal","openFitnessModal",
+  "openRecipePlannerModal","openWebhooksModal","openSubscriptionModal",
+]);
+const allowedLegacyPages = new Set(["finance","student","journal"]);
+const allowedLegacyModals = new Set(["smartImportModal","aiRecommendModal","smartReminderModal","widgetPageModal","webPushModal"]);
 const homeQuickTools = [
   { label:'Calendar', emoji:'📆', action:'openFullCalendarModal()' },
   { label:'Focus', emoji:'🎯', action:'openFocusModeFromHome()' },
@@ -407,35 +419,7 @@ function MoreScreen() {
   const [pins,setPins] = useState<MorePin[]>(readMorePins);
   const filtered = useMemo(()=>tools.filter(item=>(item.title+" "+item.subtitle).toLowerCase().includes(query.toLowerCase())),[query]);
 
-  function runLegacyAction(action: string) {
-    type LegacyBridge = Window & { switchPage?: (page:string)=>void; openModal?: (id:string)=>void };
-    const legacy = window as unknown as LegacyBridge & Record<string, unknown>;
-    const page = action.match(/^switchPage\('([^']+)'\)$/);
-    if (page) {
-      if (legacy.switchPage) legacy.switchPage(page[1]);
-      else window.location.assign("../index.html");
-      return;
-    }
-    const modal = action.match(/^openModal\('([^']+)'\)$/);
-    if (modal) {
-      if (legacy.openModal) legacy.openModal(modal[1]);
-      else window.location.assign("../index.html");
-      return;
-    }
-    if (action === "restore") {
-      const fileInput = document.getElementById("restoreFileInput") as HTMLInputElement | null;
-      if (fileInput) fileInput.click();
-      else window.location.assign("../index.html");
-      return;
-    }
-    const functionName = action.match(/^([A-Za-z_$][\w$]*)\(\)$/)?.[1];
-    const candidate = functionName ? legacy[functionName] : undefined;
-    if (typeof candidate === "function") {
-      (candidate as () => void).call(window);
-      return;
-    }
-    window.location.assign("../index.html");
-  }
+  function runLegacyAction(action: string) { invokeLegacyAction(action); }
 
   function togglePin(tool: MoreTool) {
     const legacy = window as Window & { toggleMorePin?: (id:string,icon:string,label:string,action:string)=>void; syncToCloud?: ()=>void };
