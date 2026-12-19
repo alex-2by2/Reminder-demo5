@@ -13,8 +13,8 @@
  * minifiers (terser, esbuild) parse a proper AST and don't have this
  * problem, but installing one requires npm/network access this build
  * environment doesn't have. See BUILD.md for the one-line command to run
- * terser yourself once you're somewhere with npm access — this script gets
- * you the bigger win (8 requests -> 1) safely, right now, without it.
+ * terser yourself once you're somewhere with npm access — this script reduces
+ * request count safely through ordered concatenation, without minification.
  *
  * Usage:  node build.js
  * Output: dist/app.bundle.js, dist/index.html (dist/ mirrors everything
@@ -33,13 +33,8 @@ const DIST_DIR = path.join(ROOT, "dist");
 // Exact load order matters (00-foundation must run before 01-core, etc.,
 // since later files reference earlier ones' top-level functions/variables
 // at call time). Kept in sync with index.html's actual <script> tag order —
-// see CHANGELOG.md for how the 00-08 folders map back to the original 8
-// monolithic files. (Previously listed a "01-core/05-premium-themes.js"
-// that doesn't exist in this project and isn't referenced by index.html —
-// that entry made every `node build.js` run crash with ENOENT. Removed.
-// Also previously omitted js/09-new-features entirely, even though
-// index.html loads all 15 of those files — added below, in the same order
-// index.html uses.)
+// Keep this manifest aligned with the local script tags in index.html and
+// the source worker's PRECACHE_URLS. The checks below fail closed on drift.
 const FILES_IN_ORDER = [
   "00-foundation/01-config.js",
   "00-foundation/02-logger.js",
@@ -142,8 +137,8 @@ function main() {
   console.log(`Bundled ${FILES_IN_ORDER.length} files -> dist/app.bundle.js`);
   console.log(`${(sizeBefore / 1024).toFixed(1)} KB across ${FILES_IN_ORDER.length} requests -> ${(sizeAfter / 1024).toFixed(1)} KB in 1 request (before gzip; concatenation only, no minification)`);
 
-  // Generate a matching index.html: same file, 11 local <script> tags
-  // collapsed into 1. Everything else (CDN scripts, CSS, inline scripts,
+  // Generate a matching index.html with all local module script tags
+  // collapsed into the single generated bundle. Everything else (CDN scripts, CSS, inline scripts,
   // all HTML/CSS) is untouched.
   const indexHtmlPath = path.join(ROOT, "index.html");
   let html = fs.readFileSync(indexHtmlPath, "utf8");
@@ -254,7 +249,7 @@ function main() {
   }
 
   console.log(`Generated dist/index.html (1 script tag instead of ${FILES_IN_ORDER.length}) and copied static assets and legal documents.`);
-  console.log("dist/ is a complete, deployable copy — e.g. `firebase deploy` from inside dist/, or point firebase.json's \"public\" at \"dist\".");
+  console.log("dist/ is ready for deployment. Run Firebase Hosting commands from the repository root; firebase.json points Hosting at dist/.");
 }
 
 main();
