@@ -33,9 +33,7 @@ service cloud.firestore {
                     && request.auth.uid == uid
                     && !request.resource.data.diff(resource.data).affectedKeys()
                          .hasAny(['isProUser', 'proExpiresAt', 'referredBy', 'referralCount']);
-      // Deleting the parent would bypass server-owned field protections on
-      // recreation. Account deletion must be handled by a trusted backend.
-      allow delete: if false;
+      allow delete: if request.auth != null && request.auth.uid == uid;
 
       // payments/{paymentId} — billing history, written ONLY by the
       // verifyRazorpayPayment Cloud Function via the Admin SDK (which
