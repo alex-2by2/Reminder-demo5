@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { requestIdMiddleware } from './common/request-id.middleware';
 import { join } from 'node:path';
 import { request as httpsRequest } from 'node:https';
 import { isIP } from 'node:net';
@@ -66,6 +67,8 @@ function proxyFirebaseAuth(request: Request, response: Response): void {
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true, bodyParser: false });
+  app.enableShutdownHooks();
+  app.use(requestIdMiddleware);
 
   app.setGlobalPrefix('api/v1', { exclude: ['health'] });
 
