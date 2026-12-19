@@ -4506,3 +4506,93 @@ body.dark-mode .kanban-card {
   }
   .widget-card,.feature-tile,.reminder-item,.habit-item,.kanban-card { transform:none !important; }
 }
+
+
+/* Mobile screenshot review: keep fixed install/navigation chrome clear of page content. */
+@media (max-width: 899px) {
+  body {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+  }
+  body.pwa-banner-visible {
+    /* nav (68px) + install banner (82px) + spacing + safe-area */
+    padding-bottom: calc(252px + env(safe-area-inset-bottom, 0px));
+  }
+  .bottom-nav {
+    bottom: 0;
+    z-index: 9000;
+  }
+  .pwa-banner {
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    z-index: 8998;
+    max-width: 680px;
+    margin-inline: auto;
+    box-sizing: border-box;
+  }
+  .pwa-banner > div:first-child {
+    flex: 1 1 130px;
+    min-width: 0;
+  }
+  .pwa-banner-btns {
+    flex: 0 0 auto;
+    width: auto;
+  }
+  .pwa-banner-btns button {
+    min-height: 42px;
+  }
+  /* Keep the final controls and cards scrollable above the fixed chrome. */
+  .page-section:last-of-type .app-container,
+  .page-section .app-container {
+    scroll-margin-bottom: 260px;
+  }
+}
+
+/* Light theme: restore clear input boundaries and readable control contrast. */
+body:not(.dark-mode) .page-section input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+body:not(.dark-mode) .page-section textarea,
+body:not(.dark-mode) .page-section select,
+body:not(.dark-mode) .page-section .search-box {
+  color: #29263b;
+  background: #fff;
+  border: 1px solid rgba(92, 75, 145, .24);
+  box-shadow: inset 0 1px 2px rgba(35, 28, 65, .035);
+}
+body:not(.dark-mode) .page-section input::placeholder,
+body:not(.dark-mode) .page-section textarea::placeholder {
+  color: #777386;
+  opacity: 1;
+}
+body:not(.dark-mode) .page-section input:focus,
+body:not(.dark-mode) .page-section textarea:focus,
+body:not(.dark-mode) .page-section select:focus,
+body:not(.dark-mode) .page-section .search-box:focus {
+  border-color: #765bc7;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(118, 91, 199, .14);
+}
+body:not(.dark-mode) #page-settings .widget-toggle-row,
+body:not(.dark-mode) #page-settings .settings-card {
+  color: #29263b;
+  background: rgba(255, 255, 255, .92);
+  border-color: rgba(92, 75, 145, .16);
+}
+body.dark-mode #page-settings .widget-toggle-row {
+  color: #f4f1ff;
+  background: rgba(38, 35, 58, .88);
+  border-color: rgba(205, 194, 255, .14);
+}
+#page-settings .widget-toggle-row {
+  min-height: 54px;
+  gap: 12px;
+  padding: 10px 12px;
+  align-items: center;
+}
+#page-settings .widget-toggle-row > span {
+  min-width: 0;
+  line-height: 1.4;
+}
+#page-settings input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  accent-color: #765bc7;
+}
