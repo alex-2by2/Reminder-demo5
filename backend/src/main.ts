@@ -15,12 +15,22 @@ const FIREBASE_AUTH_HOST = 'reminder-76588.firebaseapp.com';
 const OWNER_ORIGIN = new URL(process.env.RENDER_EXTERNAL_URL || 'http://localhost:3001').origin;
 
 function proxyFirebaseAuth(request: Request, response: Response): void {
+  // Never disclose the Owner Console session to the Firebase auth upstream.
+  // Preserve Firebase's own cookies for its redirect helper.
+  const headers = { ...request.headers, host: FIREBASE_AUTH_HOST };
+  delete headers.authorization;
+  if (headers.cookie) {
+    const cookies = headers.cookie.split(';').map((cookie) => cookie.trim())
+      .filter((cookie) => !cookie.startsWith('__Host-easy_owner='));
+    if (cookies.length) headers.cookie = cookies.join('; ');
+    else delete headers.cookie;
+  }
   const upstream = httpsRequest({
     hostname: FIREBASE_AUTH_HOST,
     port: 443,
     method: request.method,
     path: request.originalUrl,
-    headers: { ...request.headers, host: FIREBASE_AUTH_HOST },
+    headers,
     servername: FIREBASE_AUTH_HOST,
   }, (upstreamResponse) => {
     response.status(upstreamResponse.statusCode || 502);
