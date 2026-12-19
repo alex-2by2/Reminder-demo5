@@ -4982,11 +4982,11 @@ body.dark-mode .modal-content {
   height: 48px;
   touch-action: manipulation;
 }
-.fab-backdrop { z-index: 9005; }
+.fab-backdrop { z-index: 8995; }
 .pwa-banner {
   left: max(12px, env(safe-area-inset-left, 0px));
   right: max(12px, env(safe-area-inset-right, 0px));
-  bottom: calc(var(--elt-nav-height) + 8px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--elt-nav-height) + 16px + env(safe-area-inset-bottom, 0px));
   z-index: 9008;
   min-height: var(--elt-install-height);
   max-width: 680px;
