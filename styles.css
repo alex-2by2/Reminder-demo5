@@ -26,7 +26,9 @@
         
         /* Base Body Styles */
         body { 
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-optical-sizing: auto;
+            text-rendering: optimizeLegibility;
             background: linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 100%); 
             min-height: 100vh; 
             margin: 0; 
@@ -4964,7 +4966,6 @@ body.dark-mode .modal-content {
   --elt-nav-height: 70px;
   --elt-install-height: 82px;
   --elt-fab-size: 56px;
-  --elt-fab-gap: 12px;
 }
 .main-fab {
   width: var(--elt-fab-size);
@@ -4989,6 +4990,8 @@ body.dark-mode .modal-content {
   bottom: calc(var(--elt-nav-height) + 16px + env(safe-area-inset-bottom, 0px));
   z-index: 9008;
   min-height: var(--elt-install-height);
+  transform-origin: 50% 100%;
+  animation: elt-install-banner-enter .32s cubic-bezier(.2,.8,.2,1) both;
   max-width: 680px;
   margin-inline: auto;
   box-sizing: border-box;
@@ -5005,13 +5008,14 @@ body.pwa-banner-visible #fabItemRecommend { bottom: calc(354px + env(safe-area-i
 body.pwa-banner-visible #fabItemVoice { bottom: calc(412px + env(safe-area-inset-bottom, 0px)); }
 @media (max-width: 600px) {
   .bottom-nav {
-    bottom: max(8px, env(safe-area-inset-bottom, 0px));
-    height: var(--elt-nav-height);
-    min-height: var(--elt-nav-height);
+    bottom: 0;
+    height: calc(var(--elt-nav-height) + env(safe-area-inset-bottom, 0px));
+    min-height: calc(var(--elt-nav-height) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-sizing: border-box;
     z-index: 9000;
   }
   .pwa-banner {
-    bottom: calc(var(--elt-nav-height) + 16px + env(safe-area-inset-bottom, 0px));
     min-height: var(--elt-install-height);
     padding: 10px 12px;
     gap: 8px;
@@ -5025,10 +5029,6 @@ body.pwa-banner-visible #fabItemVoice { bottom: calc(412px + env(safe-area-inset
   body.pwa-banner-visible .main-fab {
     bottom: calc(178px + env(safe-area-inset-bottom, 0px));
   }
-  body.pwa-banner-visible #fabItemChat { bottom: calc(238px + env(safe-area-inset-bottom, 0px)); }
-  body.pwa-banner-visible #fabItemSearch { bottom: calc(296px + env(safe-area-inset-bottom, 0px)); }
-  body.pwa-banner-visible #fabItemRecommend { bottom: calc(354px + env(safe-area-inset-bottom, 0px)); }
-  body.pwa-banner-visible #fabItemVoice { bottom: calc(412px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-width: 380px) {
   .pwa-banner { gap: 6px; padding: 9px; }
@@ -5042,20 +5042,6 @@ body.pwa-banner-visible #fabItemVoice { bottom: calc(412px + env(safe-area-inset
   body.pwa-banner-visible #fabItemRecommend { bottom: calc(354px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .main-fab, .fab-speed-item, .fab-backdrop, .pwa-banner {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-
-/* UI AUDIT FIX 02 — consistent typography and motion accessibility. */
-body, button, input, textarea, select {
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  font-optical-sizing: auto;
-}
-body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
-@media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     scroll-behavior: auto !important;
     animation-duration: .01ms !important;
@@ -5064,12 +5050,6 @@ body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; 
   }
 }
 
-
-/* UI AUDIT FIX 03 — install prompt enters from its own bottom-sheet motion. */
-.pwa-banner {
-  transform-origin: 50% 100%;
-  animation: elt-install-banner-enter .32s cubic-bezier(.2,.8,.2,1) both;
-}
 @keyframes elt-install-banner-enter {
   from { opacity: 0; transform: translateY(16px) scale(.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
