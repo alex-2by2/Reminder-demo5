@@ -2827,7 +2827,6 @@ body.dark-mode #page-home .reminder-item :is(h3,h4,p,.task-name,.reminder-title)
   #pomodoroModal .modal-content > div[style*="display:flex"] .add-btn { font-size: 11px; }
   #habitDetailModal .modal-content > div[style*="grid-template-columns:repeat(3"] > div { padding: 9px 5px !important; }
   #savingsGoalModal .modal-content > div[style*="display:flex"] { flex-wrap: wrap; }
-  #page-finance #financeTabBar .fin-tab-btn { padding: 0 10px; }
 
 .pwa-banner { left: 8px; right: 8px; padding: 10px; }
   .pwa-banner > div:first-child span { font-size: 10px !important; }
