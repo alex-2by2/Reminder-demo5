@@ -8,6 +8,13 @@
 
     const WEBHOOK_EVENTS = ['reminder.due', 'task.completed', 'habit.checkedIn', 'expense.added', 'budget.exceeded', 'period.logged', 'any'];
 
+    function validWebhookUrl(value) {
+        try {
+            const url = new URL(value);
+            return (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password;
+        } catch (_) { return false; }
+    }
+
     function getWebhooks() { return safeStorage('webhooks', []); }
     function saveWebhooks(list) { localStorage.setItem('webhooks', JSON.stringify(list)); syncToCloud(); }
     function getWebhookLog() { return safeStorage('webhookLog', []); }
@@ -24,7 +31,7 @@
         const url = document.getElementById('newWebhookUrlInput').value.trim();
         const event = document.getElementById('webhookEventInput').value;
         if (!label || !url) return showToast('Enter a label and URL!', 'error');
-        if (!/^https?:\/\//i.test(url)) return showToast('URL must start with http(s)://', 'error');
+        if (!validWebhookUrl(url)) return showToast('URL must start with http(s)://', 'error');
         const list = getWebhooks();
         list.push({ id: Date.now(), label, url, event, enabled: true });
         saveWebhooks(list);
@@ -51,17 +58,19 @@
         const w = getWebhooks().find(x => x.id === id);
         if (!w) return;
         await deliverWebhook(w, { test: true, message: 'Test event from Easy Life Tools', ts: new Date().toISOString() });
-        showToast('Test sent — check your Zapier/IFTTT/Make history', 'info');
+        showToast('Test completed — check the delivery log', 'info');
     }
 
     async function deliverWebhook(webhook, payload) {
         let status = 'sent';
         try {
-            await fetch(webhook.url, {
+            if (!validWebhookUrl(webhook.url)) throw new Error('Invalid webhook URL');
+            const response = await fetch(webhook.url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
+            if (!response.ok) status = 'failed';
         } catch (e) { status = 'failed'; }
         pushWebhookLog({ id: Date.now(), label: webhook.label, event: payload.event || 'test', status, time: new Date().toLocaleString('en-IN') });
     }
@@ -86,13 +95,21 @@
                     <b style="font-size:13px;">${sanitizeHTML(w.label)}</b>
                     <div style="display:flex; gap:10px; align-items:center;">
                         <input type="checkbox" ${w.enabled ? 'checked' : ''} onchange="toggleWebhook(${w.id})">
-                        <span onclick="testWebhook(${w.id})" role="button" tabindex="0" style="font-size:11px; color:var(--primary); cursor:pointer;">Test</span>
-                        <span onclick="deleteWebhook(${w.id})" role="button" tabindex="0" style="color:#ff3b30; cursor:pointer;">✖</span>
+                        <span data-hook-index="${list.indexOf(w)}" data-action="test" role="button" tabindex="0" style="font-size:11px; color:var(--primary); cursor:pointer;">Test</span>
+                        <span data-hook-index="${list.indexOf(w)}" data-action="delete" role="button" tabindex="0" style="color:#ff3b30; cursor:pointer;">✖</span>
                     </div>
                 </div>
                 <div style="font-size:11px; color:#8e8e93; margin-top:3px; word-break:break-all;">${sanitizeHTML(w.event)} → ${sanitizeHTML(w.url)}</div>
             </div>
         `).join('');
+        c.querySelectorAll('[data-hook-index]').forEach(el => {
+            const id = list[Number(el.dataset.hookIndex)].id;
+            el.addEventListener(el.dataset.action === 'toggle' ? 'change' : 'click', () => {
+                if (el.dataset.action === 'toggle') toggleWebhook(id);
+                else if (el.dataset.action === 'test') testWebhook(id);
+                else deleteWebhook(id);
+            });
+        });
     }
 
     function renderWebhookLog() {
@@ -102,7 +119,7 @@
         c.innerHTML = log.map(l => `
             <div style="display:flex; justify-content:space-between; font-size:11px; padding:4px 0; border-bottom:1px solid var(--border-color,#e5e5ea);">
                 <span>${sanitizeHTML(l.label)} · ${sanitizeHTML(l.event)}</span>
-                <span style="color:${l.status === 'sent' ? '#34c759' : '#ff3b30'};">${l.status} · ${l.time}</span>
+                <span style="color:${l.status === 'sent' ? '#34c759' : '#ff3b30'};">${sanitizeHTML(String(l.status))} · ${sanitizeHTML(String(l.time))}</span>
             </div>
         `).join('') || '<p style="font-size:11px; color:#8e8e93;">No deliveries yet.</p>';
     }
