@@ -39,7 +39,7 @@ export class StorageDataIntegrityError extends Error {
 }
 
 export function parseStoredArray<T>(raw: string | null, key: string): T[] {
-  if (raw === null || raw === "") return [];
+  if (raw === null) return [];
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
