@@ -31,6 +31,25 @@ const REMINDERS_KEY = "reminders";
 const HABITS_KEY = "habits";
 const CHANGE_EVENT = "easy-life:data-change";
 
+export class StorageDataIntegrityError extends Error {
+  constructor(key: string) {
+    super("Cannot safely update " + key + " because its saved data is unreadable. The original data has been left untouched.");
+    this.name = "StorageDataIntegrityError";
+  }
+}
+
+export function parseStoredArray<T>(raw: string | null, key: string): T[] {
+  if (raw === null || raw === "") return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new StorageDataIntegrityError(key);
+  }
+  if (!Array.isArray(parsed)) throw new StorageDataIntegrityError(key);
+  return parsed as T[];
+}
+
 export class StorageWriteError extends Error {
   constructor(key: string, cause: unknown) {
     super(`Unable to save ${key}. Check available device storage and try again.`, { cause });
@@ -41,11 +60,7 @@ export class StorageWriteError extends Error {
 function readArray<T>(key: string): T[] {
   try {
     const raw = localStorage.getItem(key);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (Array.isArray(parsed)) return parsed as T[];
-    console.warn(`Ignoring invalid stored list for "${key}"; original data is preserved until the next successful save.`);
-    return [];
+    return parseStoredArray<T>(raw, key);
   } catch (error) {
     console.warn(`Could not read stored list "${key}". The original value has not been changed.`, error);
     return [];
@@ -53,6 +68,14 @@ function readArray<T>(key: string): T[] {
 }
 
 function writeArray<T>(key: string, value: T[]) {
+  try {
+    // Never overwrite a corrupt or unexpected existing value with an empty list.
+    // This protects original local data until a deliberate repair flow exists.
+    parseStoredArray(localStorage.getItem(key), key);
+  } catch (error) {
+    if (error instanceof StorageDataIntegrityError) throw error;
+    throw new StorageWriteError(key, error);
+  }
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch (error) {
