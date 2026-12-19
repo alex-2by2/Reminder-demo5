@@ -5047,3 +5047,19 @@ body.pwa-banner-visible #fabItemVoice { bottom: calc(412px + env(safe-area-inset
     transition: none !important;
   }
 }
+
+
+/* UI AUDIT FIX 02 — consistent typography and motion accessibility. */
+body, button, input, textarea, select {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-optical-sizing: auto;
+}
+body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
