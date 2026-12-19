@@ -4364,3 +4364,19 @@ body:not(.dark-mode) .nav-item.active {
     transform: none !important;
   }
 }
+
+/* Layout integrity: inactive pages and explicitly hidden controls must stay hidden. */
+.page-section:not(.active), .modal-overlay:not(.active), [hidden]:not([hidden="until-found"]) { display:none !important; }
+.page-section { min-width:0; box-sizing:border-box; animation-fill-mode:backwards; }
+.page-section > *, .widget-card, .feature-tile, .kanban-card { min-width:0; }
+.page-section h1, .page-section h2, .page-section h3, .page-section p { overflow-wrap:anywhere; }
+.page-section .widget-card, .page-section .feature-tile { box-sizing:border-box; }
+@media (max-width:600px) {
+  .page-section { padding-bottom:calc(76px + env(safe-area-inset-bottom, 0px)); }
+  .bottom-nav { box-sizing:border-box; padding-bottom:env(safe-area-inset-bottom, 0px); height:calc(70px + env(safe-area-inset-bottom, 0px)); }
+  .bottom-nav .nav-item { min-width:0; flex-shrink:1; }
+  .modal-overlay.active .modal-content { max-height:calc(100dvh - 24px); overflow-y:auto; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .page-section, .modal-overlay.active .modal-content { animation:none !important; }
+}
