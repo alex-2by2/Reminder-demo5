@@ -5051,6 +5051,10 @@ body.pwa-banner-visible #fabItemVoice { bottom: calc(412px + env(safe-area-inset
   body.pwa-banner-visible .main-fab {
     bottom: calc(var(--elt-nav-height) + var(--elt-install-height) + 24px + env(safe-area-inset-bottom, 0px));
   }
+  /* Keep Chat above the FAB's hit area on very short screens. */
+  body.pwa-banner-visible #fabItemChat {
+    bottom: calc(var(--elt-nav-height) + var(--elt-install-height) + 98px + env(safe-area-inset-bottom, 0px));
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
