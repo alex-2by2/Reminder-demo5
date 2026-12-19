@@ -216,7 +216,8 @@ td .subline { color:#918ba1; }
 }
 
 
-/* Automatic dark palette for the Owner Console; light remains the default. */
+/* Dark-only semantic refinements; keep the light palette high-contrast. */
+@media (prefers-color-scheme:dark) {
 /* Owner Console semantic color refinements */
   :root {
     --owner-primary-start: #91aaff;
@@ -289,6 +290,8 @@ td .subline { color:#918ba1; }
     color: var(--owner-danger);
     background: rgba(255,141,154,.12);
   }
+
+}
 
 @media (prefers-color-scheme:dark) {
   :root {
