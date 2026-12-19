@@ -94,7 +94,7 @@
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                     <b style="font-size:13px;">${sanitizeHTML(w.label)}</b>
                     <div style="display:flex; gap:10px; align-items:center;">
-                        <input type="checkbox" ${w.enabled ? 'checked' : ''} onchange="toggleWebhook(${w.id})">
+                        <input type="checkbox" ${w.enabled ? 'checked' : ''} data-hook-index="${list.indexOf(w)}" data-action="toggle">
                         <span data-hook-index="${list.indexOf(w)}" data-action="test" role="button" tabindex="0" style="font-size:11px; color:var(--primary); cursor:pointer;">Test</span>
                         <span data-hook-index="${list.indexOf(w)}" data-action="delete" role="button" tabindex="0" style="color:#ff3b30; cursor:pointer;">✖</span>
                     </div>
