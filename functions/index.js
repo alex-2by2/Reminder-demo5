@@ -467,6 +467,9 @@ exports.applyReferral = onCall(async (request) => {
   const NEW_USER_BONUS = 20;
 
   await db.runTransaction(async (tx) => {
+    const claimRef = db.collection('referral_claims').doc(request.auth.uid);
+    const claim = await tx.get(claimRef);
+    if (claim.exists) throw new HttpsError('already-exists', 'Referral already applied to this account.');
     const newUserDoc = await tx.get(newUserRef);
     if (!newUserDoc.exists) throw new HttpsError("not-found", "User profile not found.");
     if (newUserDoc.data().referredBy) {
@@ -477,6 +480,8 @@ exports.applyReferral = onCall(async (request) => {
     const referrerCoins = (referrerDoc.data() && referrerDoc.data().coinBalance) || 0;
     const newUserCoins = (newUserDoc.data() && newUserDoc.data().coinBalance) || 0;
 
+    if (!referrerDoc.exists) throw new HttpsError('not-found', 'Referrer profile not found.');
+    tx.create(claimRef, { referrerUid, createdAt: admin.firestore.FieldValue.serverTimestamp() });
     tx.update(referrerRef, {
       coinBalance: referrerCoins + REFERRER_BONUS,
       referralCount: admin.firestore.FieldValue.increment(1)
