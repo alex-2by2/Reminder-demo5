@@ -539,7 +539,8 @@ td { line-height:1.45; }
 
 
 /* Final responsive and accessibility polish for the Owner Console. */
-:root { color-scheme:dark; }
+:root { color-scheme:light; }
+@media (prefers-color-scheme:dark) { :root { color-scheme:dark; } }
 html { min-width:320px; scroll-behavior:smooth; }
 body { -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
 button,input,select,textarea { font:inherit; }
@@ -551,7 +552,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .panel-heading p,.muted { overflow-wrap:anywhere; }
 .table-wrap { scrollbar-width:thin; }
 .table-wrap table { border-collapse:separate; border-spacing:0; }
-.table-wrap th { position:sticky; top:0; z-index:1; background:#17233a; }
+.table-wrap th { position:sticky; top:0; z-index:1; background:var(--surface-strong); color:var(--text); }
 .user-profile-link { min-height:36px; display:inline-flex; align-items:center; }
 .shortcut-card { min-height:76px; }
 .shortcut-card:focus-visible { outline:3px solid var(--cyan); outline-offset:3px; }
