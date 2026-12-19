@@ -31,24 +31,46 @@ const REMINDERS_KEY = "reminders";
 const HABITS_KEY = "habits";
 const CHANGE_EVENT = "easy-life:data-change";
 
+export class StorageWriteError extends Error {
+  constructor(key: string, cause: unknown) {
+    super(`Unable to save ${key}. Check available device storage and try again.`, { cause });
+    this.name = "StorageWriteError";
+  }
+}
+
 function readArray<T>(key: string): T[] {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed as T[] : [];
-  } catch {
+    if (Array.isArray(parsed)) return parsed as T[];
+    console.warn(`Ignoring invalid stored list for "${key}"; original data is preserved until the next successful save.`);
+    return [];
+  } catch (error) {
+    console.warn(`Could not read stored list "${key}". The original value has not been changed.`, error);
     return [];
   }
 }
 
 function writeArray<T>(key: string, value: T[]) {
-  localStorage.setItem(key, JSON.stringify(value));
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (error) {
+    throw new StorageWriteError(key, error);
+  }
   window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: { key } }));
-  // The legacy PWA's sync function remains the source of truth for Firebase sync
-  // while the React migration is being completed. This is intentionally optional.
+
+  // The legacy PWA remains the cloud-sync owner during migration. A sync
+  // failure must not turn a successful local save into a reported save failure.
   const legacyWindow = window as Window & { syncToCloud?: () => void };
-  legacyWindow.syncToCloud?.();
+  try {
+    const result = legacyWindow.syncToCloud?.();
+    if (result && typeof (result as Promise<unknown>).catch === "function") {
+      void (result as Promise<unknown>).catch((error) => console.warn("Cloud sync will retry later.", error));
+    }
+  } catch (error) {
+    console.warn("Cloud sync could not start; local data was saved.", error);
+  }
 }
 
 export const getReminders = () => readArray<Reminder>(REMINDERS_KEY);
