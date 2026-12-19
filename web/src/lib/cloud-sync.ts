@@ -152,7 +152,9 @@ export function startCloudSync(uid: string, onStatus: (status: CloudSyncStatus) 
     }
 
     localStorage.setItem(LOCAL_OWNER_KEY, uid);
-    if (!localUniqueId && remoteUniqueId) localStorage.setItem("uniqueId", remoteUniqueId);
+    if (remoteUniqueId && (!localUniqueId || !hasLocalData)) {
+      localStorage.setItem("uniqueId", remoteUniqueId);
+    }
     latestRemote = {
       reminders: Array.isArray(data.reminders) ? data.reminders as SyncRecord[] : [],
       habits: Array.isArray(data.habits) ? data.habits as SyncRecord[] : [],
