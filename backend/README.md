@@ -27,7 +27,7 @@ A valid `MONGODB_URI` is required to start the application. Firebase Admin crede
 - `GET /health`: health check (outside the API prefix)
 - `/api/v1`: consumer and owner-session API
 - `/owner/`: Owner Console served by this same NestJS process
-- `/__/auth`: Firebase Auth helper proxy is mounted at `/__/auth` (remove the spaces in the path when using it: `/__/auth`)
+- `/__/auth`: same-origin Firebase Auth helper proxy.
 
 Consumer routes verify the Firebase ID token and derive user identity from that verified token. User-owned MongoDB reads and writes must remain scoped to the verified UID.
 
