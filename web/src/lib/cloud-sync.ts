@@ -1,37 +1,68 @@
 import { doc, onSnapshot, updateDoc } from "firebase/firestore";
 import { firestore } from "./firebase";
-import { isLocalDataOwnedBy, mergeRecords, stableSyncValue } from "./cloud-sync-merge";
+import {
+  filterDeletedRecords,
+  isLocalDataOwnedBy,
+  mergeDeletedIds,
+  mergeRecords,
+  stableSyncValue,
+} from "./cloud-sync-merge";
 
 type SyncRecord = { id: string | number; [key: string]: unknown };
-type SyncArrays = { reminders: SyncRecord[]; habits: SyncRecord[] };
+type SyncArrays = {
+  reminders: SyncRecord[];
+  habits: SyncRecord[];
+  reminderDeletes: string[];
+  habitDeletes: string[];
+};
 export type CloudSyncStatus = "connecting" | "syncing" | "synced" | "offline" | "error" | "account-mismatch";
 
 const CHANGE_EVENT = "easy-life:data-change";
 const LOCAL_OWNER_KEY = "easy-life:cloud-sync-owner";
 
 function readLocalArrays(): SyncArrays {
-  const parse = (key: string): SyncRecord[] => {
+  const parseRecords = (key: string): SyncRecord[] => {
     const raw = localStorage.getItem(key);
     if (raw === null) return [];
     const value: unknown = JSON.parse(raw);
-    if (!Array.isArray(value)) throw new Error("Saved " + key + " data is not a list. It has not been changed.");
+    if (!Array.isArray(value) || !value.every((item) => item && typeof item === "object" && (typeof item.id === "string" || typeof item.id === "number"))) {
+      throw new Error("Saved " + key + " data is not a valid record list. It has not been changed.");
+    }
     return value as SyncRecord[];
   };
-  return { reminders: parse("reminders"), habits: parse("habits") };
+  const parseDeletes = (key: string): string[] => {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return [];
+    const value: unknown = JSON.parse(raw);
+    if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) {
+      throw new Error("Saved " + key + " deletion data is invalid. It has not been changed.");
+    }
+    return value;
+  };
+  return {
+    reminders: parseRecords("reminders"),
+    habits: parseRecords("habits"),
+    reminderDeletes: parseDeletes("easy-life:deleted-reminders"),
+    habitDeletes: parseDeletes("easy-life:deleted-habits"),
+  };
 }
 
 function writeLocalArrays(arrays: SyncArrays) {
-  const oldReminders = localStorage.getItem("reminders");
-  const oldHabits = localStorage.getItem("habits");
+  const entries: Array<[string, string]> = [
+    ["reminders", JSON.stringify(arrays.reminders)],
+    ["habits", JSON.stringify(arrays.habits)],
+    ["easy-life:deleted-reminders", JSON.stringify(arrays.reminderDeletes)],
+    ["easy-life:deleted-habits", JSON.stringify(arrays.habitDeletes)],
+  ];
+  const previous = entries.map(([key]) => [key, localStorage.getItem(key)] as const);
   try {
-    localStorage.setItem("reminders", JSON.stringify(arrays.reminders));
-    localStorage.setItem("habits", JSON.stringify(arrays.habits));
+    for (const [key, value] of entries) localStorage.setItem(key, value);
   } catch (error) {
     try {
-      if (oldReminders === null) localStorage.removeItem("reminders");
-      else localStorage.setItem("reminders", oldReminders);
-      if (oldHabits === null) localStorage.removeItem("habits");
-      else localStorage.setItem("habits", oldHabits);
+      for (const [key, value] of previous) {
+        if (value === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, value);
+      }
     } catch { /* retain the original storage exception */ }
     throw error;
   }
@@ -40,13 +71,16 @@ function writeLocalArrays(arrays: SyncArrays) {
 
 function sameArrays(left: SyncArrays, right: SyncArrays): boolean {
   return stableSyncValue(left.reminders) === stableSyncValue(right.reminders)
-    && stableSyncValue(left.habits) === stableSyncValue(right.habits);
+    && stableSyncValue(left.habits) === stableSyncValue(right.habits)
+    && stableSyncValue(left.reminderDeletes) === stableSyncValue(right.reminderDeletes)
+    && stableSyncValue(left.habitDeletes) === stableSyncValue(right.habitDeletes);
 }
 
 function removeUndefined(value: unknown): unknown {
   if (Array.isArray(value)) return value.map((item) => item === undefined ? null : removeUndefined(item));
   if (value && typeof value === "object") {
-    if (value instanceof Date) return value;
+    const prototype = Object.getPrototypeOf(value);
+    if (prototype !== Object.prototype && prototype !== null) return value;
     const result: Record<string, unknown> = {};
     for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
       if (item !== undefined) result[key] = removeUndefined(item);
@@ -56,11 +90,19 @@ function removeUndefined(value: unknown): unknown {
   return value;
 }
 
+function readRemoteDeletes(value: unknown, field: string): string[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) {
+    throw new Error("Cloud " + field + " data is invalid. Sync has been paused.");
+  }
+  return value;
+}
+
 export function startCloudSync(uid: string, onStatus: (status: CloudSyncStatus) => void): () => void {
   let active = true;
   let initialized = false;
   let applyingRemote = false;
-  let latestRemote: SyncArrays = { reminders: [], habits: [] };
+  let latestRemote: SyncArrays = { reminders: [], habits: [], reminderDeletes: [], habitDeletes: [] };
   let writeTimer: ReturnType<typeof setTimeout> | undefined;
 
   const setStatus = (status: CloudSyncStatus) => {
@@ -75,9 +117,13 @@ export function startCloudSync(uid: string, onStatus: (status: CloudSyncStatus) 
     }
     setStatus("syncing");
     try {
+      // Only React-owned fields are written; all other profile data and
+      // server-owned subscription entitlements remain untouched.
       await updateDoc(doc(firestore, "users", uid), {
         reminders: removeUndefined(arrays.reminders),
         habits: removeUndefined(arrays.habits),
+        reminderDeletes: arrays.reminderDeletes,
+        habitDeletes: arrays.habitDeletes,
       });
       setStatus("synced");
     } catch (error) {
@@ -95,9 +141,13 @@ export function startCloudSync(uid: string, onStatus: (status: CloudSyncStatus) 
     if (!active || !initialized || applyingRemote) return;
     try {
       const local = readLocalArrays();
+      const reminderDeletes = mergeDeletedIds(local.reminderDeletes, latestRemote.reminderDeletes);
+      const habitDeletes = mergeDeletedIds(local.habitDeletes, latestRemote.habitDeletes);
       const merged: SyncArrays = {
-        reminders: mergeRecords(local.reminders, latestRemote.reminders),
-        habits: mergeRecords(local.habits, latestRemote.habits),
+        reminders: filterDeletedRecords(mergeRecords(local.reminders, latestRemote.reminders), reminderDeletes),
+        habits: filterDeletedRecords(mergeRecords(local.habits, latestRemote.habits), habitDeletes),
+        reminderDeletes,
+        habitDeletes,
       };
       applyingRemote = true;
       try {
@@ -108,7 +158,7 @@ export function startCloudSync(uid: string, onStatus: (status: CloudSyncStatus) 
       if (!sameArrays(merged, latestRemote)) queuePush(merged);
       else setStatus("synced");
     } catch (error) {
-      console.warn("Cloud sync paused to protect unreadable local data.", error);
+      console.warn("Cloud sync paused to protect local data.", error);
       setStatus("error");
     }
   };
@@ -137,7 +187,8 @@ export function startCloudSync(uid: string, onStatus: (status: CloudSyncStatus) 
 
     const localUniqueId = localStorage.getItem("uniqueId");
     const remoteUniqueId = typeof data.uniqueId === "string" ? data.uniqueId : null;
-    const hasLocalData = local.reminders.length > 0 || local.habits.length > 0;
+    const hasLocalData = local.reminders.length > 0 || local.habits.length > 0
+      || local.reminderDeletes.length > 0 || local.habitDeletes.length > 0;
     if (!isLocalDataOwnedBy(
       uid,
       localStorage.getItem(LOCAL_OWNER_KEY),
@@ -145,22 +196,27 @@ export function startCloudSync(uid: string, onStatus: (status: CloudSyncStatus) 
       remoteUniqueId,
       hasLocalData,
     )) {
-      // Local storage is shared by apps and may still contain another
-      // account's records. Never upload or overwrite it without a match.
       setStatus("account-mismatch");
       return;
     }
 
-    localStorage.setItem(LOCAL_OWNER_KEY, uid);
-    if (remoteUniqueId && (!localUniqueId || !hasLocalData)) {
-      localStorage.setItem("uniqueId", remoteUniqueId);
+    try {
+      localStorage.setItem(LOCAL_OWNER_KEY, uid);
+      if (remoteUniqueId && (!localUniqueId || !hasLocalData)) {
+        localStorage.setItem("uniqueId", remoteUniqueId);
+      }
+      latestRemote = {
+        reminders: Array.isArray(data.reminders) ? data.reminders as SyncRecord[] : [],
+        habits: Array.isArray(data.habits) ? data.habits as SyncRecord[] : [],
+        reminderDeletes: readRemoteDeletes(data.reminderDeletes, "reminderDeletes"),
+        habitDeletes: readRemoteDeletes(data.habitDeletes, "habitDeletes"),
+      };
+      initialized = true;
+      reconcile();
+    } catch (error) {
+      console.warn("Cloud sync paused because account metadata could not be verified.", error);
+      setStatus("error");
     }
-    latestRemote = {
-      reminders: Array.isArray(data.reminders) ? data.reminders as SyncRecord[] : [],
-      habits: Array.isArray(data.habits) ? data.habits as SyncRecord[] : [],
-    };
-    initialized = true;
-    reconcile();
   }, (error) => {
     console.warn("Realtime cloud sync listener failed.", error);
     setStatus(navigator.onLine ? "error" : "offline");
