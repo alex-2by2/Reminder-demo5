@@ -138,6 +138,8 @@ service cloud.firestore {
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
                     && !(request.auth.token.email.lower() in resource.data.members)
                     && request.auth.token.email.lower() in request.resource.data.members
+                    // Joining may append the caller, never remove or replace existing members.
+                    && request.resource.data.members.hasAll(resource.data.members)
                     && request.resource.data.members.size() == resource.data.members.size() + 1;
 
       allow delete: if false; // not used by the app
@@ -179,6 +181,8 @@ service cloud.firestore {
                          .hasOnly(['members', 'memberNames'])
                     && !(request.auth.token.email.lower() in resource.data.members)
                     && request.auth.token.email.lower() in request.resource.data.members
+                    // Joining may append the caller, never remove or replace existing members.
+                    && request.resource.data.members.hasAll(resource.data.members)
                     && request.resource.data.members.size() == resource.data.members.size() + 1;
 
       allow delete: if false;
