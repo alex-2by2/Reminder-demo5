@@ -133,10 +133,41 @@ function App() {
   );
 }
 
+function invokeLegacyAction(action: string) {
+  type LegacyBridge = Window & { switchPage?: (page:string)=>void; openModal?: (id:string)=>void };
+  const legacy = window as unknown as LegacyBridge & Record<string, unknown>;
+  const page = action.match(/^switchPage\\('([^']+)'\\)$/);
+  if (page) { if (legacy.switchPage) legacy.switchPage(page[1]); else window.location.assign('../index.html'); return; }
+  const modal = action.match(/^openModal\\('([^']+)'\\)$/);
+  if (modal) { if (legacy.openModal) legacy.openModal(modal[1]); else window.location.assign('../index.html'); return; }
+  const functionName = action.match(/^([A-Za-z_$][\\w$]*)\\(\\)$/)?.[1];
+  const candidate = functionName ? legacy[functionName] : undefined;
+  if (typeof candidate === 'function') { (candidate as () => void).call(window); return; }
+  window.location.assign('../index.html');
+}
+
+const homeQuickTools = [
+  { label:'Calendar', emoji:'📆', action:'openFullCalendarModal()' },
+  { label:'Focus', emoji:'🎯', action:'openFocusModeFromHome()' },
+  { label:'Finance', emoji:'💰', action:"switchPage('finance')" },
+  { label:'Quick Notes', emoji:'📝', action:'openQuickNotesModal()' },
+  { label:'Shopping', emoji:'🛒', action:'openShoppingModal()' },
+  { label:'Health', emoji:'❤️', action:'openHealthDashboard()' },
+];
 function HomeScreen() {
   const { reminders, habits, refresh } = useAppData();
   const navigate = useNavigate();
-  const pending = reminders.filter((item) => item.status !== "completed").sort((a,b) => new Date(a.time).getTime() - new Date(b.time).getTime());
+  const [sortBy,setSortBy] = useState<"due"|"priority"|"newest">("due");
+  const [filterBy,setFilterBy] = useState<"all"|"today"|"high">("all");
+  const pending = reminders.filter((item) => item.status !== "completed");
+  const visiblePending = pending.filter(item => filterBy === "today" ? item.time?.slice(0,10) === todayKey() : filterBy === "high" ? item.priority === "high" : true).sort((a,b) => {
+    if (sortBy === "priority") {
+      const rank: Record<string,number> = { high:0, medium:1, low:2 };
+      return (rank[a.priority || "medium"] ?? 1) - (rank[b.priority || "medium"] ?? 1);
+    }
+    if (sortBy === "newest") return Number(b.id) - Number(a.id);
+    return new Date(a.time).getTime() - new Date(b.time).getTime();
+  });
   const completed = reminders.filter((item) => item.status === "completed").length;
   const today = reminders.filter((item) => item.time?.slice(0,10) === todayKey());
   const todayDone = today.filter((item) => item.status === "completed").length;
@@ -176,13 +207,19 @@ function HomeScreen() {
       </motion.div>
 
       <motion.div variants={reveal} className="grid grid-cols-2 gap-3">
-        <Card className="p-4"><div className="flex items-center justify-between"><span className="text-xs font-semibold muted">Today's progress</span><Target size={17} className="text-[var(--accent)]" /></div><p className="mt-3 text-3xl font-extrabold tracking-tight">{progress}%</p><div className="mt-3 h-2 overflow-hidden rounded-full bg-violet-500/10"><motion.div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-indigo-500" initial={{width:0}} animate={{width:progress+"%"}} transition={{duration:.7,ease:easeOut}} /></div><p className="mt-2 text-[10px] muted">{todayDone} of {today.length} tasks complete</p></Card>
+        <Card className="p-4"><div className="flex items-center justify-between"><span className="text-xs font-semibold muted">Today's progress</span><Target size={17} className="text-[var(--accent)]" /></div><p className="mt-3 text-3xl font-extrabold tracking-tight">{progress}%</p><div className="mt-3 h-2 overflow-hidden rounded-full bg-violet-500/10"><motion.div className="progress-striped h-full rounded-full" initial={{width:0}} animate={{width:progress+"%"}} transition={{duration:.7,ease:easeOut}} /></div><p className="mt-2 text-[10px] muted">{todayDone} of {today.length} tasks complete</p></Card>
         <Card className="p-4"><div className="flex items-center justify-between"><span className="text-xs font-semibold muted">Open tasks</span><ListChecks size={17} className="text-[var(--accent)]" /></div><p className="mt-3 text-3xl font-extrabold tracking-tight">{pending.length}</p><p className="mt-2 text-[10px] muted">{completed} completed overall</p><button onClick={()=>navigate("/add")} className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[var(--accent)]">Add a task <ArrowRight size={13}/></button></Card>
       </motion.div>
 
       <motion.section variants={reveal} className="space-y-3">
-        <div className="flex items-center justify-between"><div><h2 className="text-base font-extrabold">Upcoming tasks</h2><p className="text-xs muted">One step at a time</p></div><Button size="sm" variant="glass" onClick={()=>navigate("/add")}><Plus size={14}/> Add</Button></div>
-        {pending.length === 0 ? <Card className="px-5 py-8 text-center"><span className="mx-auto grid size-12 place-items-center rounded-2xl bg-violet-500/10 text-[var(--accent)]"><CheckCircle2 size={23}/></span><p className="mt-3 font-bold">You're all caught up</p><p className="mt-1 text-xs muted">Add a task whenever something comes to mind.</p></Card> : pending.slice(0,6).map((task) => <div key={task.id} className="task-row flex items-center gap-3 p-3">
+        <div className="flex items-center justify-between"><h2 className="text-sm font-extrabold">Quick tools</h2><button onClick={()=>navigate("/more")} className="text-xs font-bold text-[var(--accent)]">View all</button></div>
+        <div className="flex gap-2 overflow-x-auto px-1 pb-2">{homeQuickTools.map(tool=><button key={tool.label} onClick={()=>invokeLegacyAction(tool.action)} className="glass-control flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2.5 text-xs font-bold whitespace-nowrap active:scale-[.97]"><span>{tool.emoji}</span>{tool.label}</button>)}</div>
+      </motion.section>
+
+      <motion.section variants={reveal} className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-base font-extrabold">Upcoming tasks</h2><p className="text-xs muted">One step at a time</p></div><div className="flex items-center gap-2"><select aria-label="Sort tasks" value={sortBy} onChange={event=>setSortBy(event.target.value as "due"|"priority"|"newest")} className="glass-input min-h-9 w-auto rounded-xl px-3 py-1.5 text-xs font-semibold"><option value="due">Sort: Due date</option><option value="priority">Sort: Priority</option><option value="newest">Sort: Newest</option></select><Button size="sm" variant="glass" onClick={()=>navigate("/add")}><Plus size={14}/> Add</Button></div></div>
+        <div className="flex flex-wrap gap-2">{([{value:"all",label:"All tasks"},{value:"today",label:"Today"},{value:"high",label:"High priority"}] as const).map(item=><button key={item.value} onClick={()=>setFilterBy(item.value)} className={filterBy===item.value ? "rounded-full border border-violet-400/40 bg-violet-500/10 px-3 py-2 text-[11px] font-bold text-[var(--accent)]" : "rounded-full border border-[var(--surface-border)] bg-[var(--surface-soft)] px-3 py-2 text-[11px] font-bold muted"}>{item.label}</button>)}</div>
+        {visiblePending.length === 0 ? <Card className="px-5 py-8 text-center"><span className="mx-auto grid size-12 place-items-center rounded-2xl bg-violet-500/10 text-[var(--accent)]"><CheckCircle2 size={23}/></span><p className="mt-3 font-bold">You're all caught up</p><p className="mt-1 text-xs muted">Add a task whenever something comes to mind.</p></Card> : visiblePending.slice(0,6).map((task) => <div key={task.id} className="task-row flex items-center gap-3 p-3">
           <button onClick={()=>completeTask(task)} aria-label={`Complete ${task.task}`} className="grid size-9 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-[var(--accent)]"><Circle size={19}/></button>
           <div className="min-w-0 flex-1"><p className="break-words text-sm font-bold">{task.task}</p><p className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] muted"><Clock3 size={11}/>{formatDueDate(task.time)}<span className={`priority-dot priority-${task.priority || "medium"}`}/>{task.priority || "medium"}</p></div>
           <button onClick={()=>removeTask(task)} className="grid size-8 shrink-0 place-items-center rounded-xl muted hover:text-rose-500" aria-label={`Delete ${task.task}`}><Trash2 size={15}/></button>
