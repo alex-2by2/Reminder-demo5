@@ -110,3 +110,12 @@ button:disabled { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+@keyframes glass-sheet-in { from { opacity: 0; transform: translate(-50%, calc(-50% + 24px)) scale(.985); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@keyframes glass-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+.modal-overlay[data-state="open"] { animation: glass-backdrop-in .18s ease-out both; }
+.modal-sheet[data-state="open"] { animation: glass-sheet-in .24s cubic-bezier(.2,.85,.25,1) both; }
+select option { color: #242238; background: #fff; }
+:root[data-theme="dark"] select option { color: #f2efff; background: #1b1930; }
+@media (prefers-reduced-motion: reduce) {
+  .modal-overlay[data-state="open"],.modal-sheet[data-state="open"] { animation: none !important; }
+}
