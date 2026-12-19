@@ -251,3 +251,18 @@ test("frontend and Owner Console use cohesive semantic color palettes", () => {
   assert.match(owner, /Owner Console semantic color refinements/);
 });
 
+
+test("mobile floating action menu stays clear of the PWA install banner and safe-area navigation", () => {
+  const styles = read("styles.css");
+  const html = read("index.html");
+  const settings = read("js/06-lifestyle/02-settings-core.js");
+  assert.match(html, /id="mainFabBtn"/);
+  assert.match(html, /id="pwaBanner"/);
+  assert.match(settings, /document\.body\.classList\.add\('pwa-banner-visible'\)/);
+  assert.match(styles, /UI AUDIT FIX 01 — floating action menu \+ PWA install banner/);
+  assert.match(styles, /body\.pwa-banner-visible \.main-fab[\s\S]*bottom: calc\(178px/);
+  assert.match(styles, /body\.pwa-banner-visible #fabItemVoice[\s\S]*bottom: calc\(412px/);
+  assert.match(styles, /\.bottom-nav[\s\S]*z-index: 9000/);
+  assert.match(styles, /\.pwa-banner[\s\S]*z-index: 9008/);
+  assert.match(styles, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.main-fab/);
+});
