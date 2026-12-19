@@ -70,7 +70,7 @@ async function bootstrap(): Promise<void> {
   app.enableShutdownHooks();
   app.use(requestIdMiddleware);
 
-  app.setGlobalPrefix('api/v1', { exclude: ['health'] });
+  app.setGlobalPrefix('api/v1', { exclude: ['health', 'health/live', 'health/ready'] });
 
   // Firebase's redirect helper must be served transparently from this origin.
   // A browser redirect (302) is not sufficient for Firebase's cross-origin storage flow.
