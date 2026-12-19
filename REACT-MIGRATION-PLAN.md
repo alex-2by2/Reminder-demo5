@@ -1,0 +1,90 @@
+# Easy Life Tools — React migration and commercial launch plan
+
+## Objective
+
+Move the existing consumer PWA to a maintainable React + TypeScript + Vite application with Tailwind CSS v4, Radix/shadcn-style UI primitives and Framer Motion. Deliver one responsive glassmorphic Light/Dark design system without losing existing user data, routes, workflows, or account behavior.
+
+## Non-negotiable preservation rules
+
+1. The root PWA remains the production fallback until the React app passes feature parity and release verification.
+2. Keep existing Firebase Authentication, Firestore user documents, localStorage keys, reminder/habit shapes, service-worker behavior and subscription entitlements compatible.
+3. Never reset, rewrite, bulk-migrate or delete production user data as part of a UI migration.
+4. Keep the NestJS API and Owner Console as the only backend runtime. Do not add a second backend.
+5. Preserve recurring reminders, alarms, notification actions, recycle-bin recovery, habit streaks, rewards, family sharing, privacy consent, payments and owner/admin boundaries.
+6. Every feature must have a working React route and tested data/action path before its legacy implementation is retired.
+7. No production deployment or traffic cutover until explicit release approval.
+
+## Existing application inventory
+
+### Primary consumer navigation
+
+- Home: task KPIs, task filters/lists, habits, daily widgets and progress.
+- Add: task creation/editing, date/time, priority, repeat rules, notes, tags, subtasks, assignee, project, attachments and templates.
+- More: feature discovery and entry points for the wider productivity/lifestyle suite.
+- Settings: profile, theme, auto-dark schedule, notifications, security, integrations, data backup and advanced preferences.
+
+### Existing secondary pages and feature domains
+
+- Finance and recurring finance records.
+- Student mode and journal.
+- Calendar, Pomodoro and scheduling.
+- Reminders, recurring rules, alarms, templates, subtasks, filters and recycle bin.
+- Habits, streaks, history, goals, rewards and gamification.
+- Wellbeing, mood, sleep and health dashboard.
+- Projects, shifts, family profile, family wallet and khata.
+- Life administration, warranties, vehicle logs, birthdays and household management.
+- Emergency contacts, fitness log, cycle tracker, recipes, meal planning and shopping list.
+- Widgets, webhooks, automation, reports, analytics and referrals.
+- Authentication, email verification, Google sign-in, PIN/2FA, terms gate and account deletion.
+- Push notifications, offline mode, background sync, install prompt and service-worker update handling.
+- Paid subscription / Razorpay flow and free-tier limits.
+
+The feature inventory is derived from the current root index.html, numbered js/ modules, existing regression tests, Firebase sync implementation and service worker. It is not safe to replace this with only four visually complete tabs.
+
+## Migration stages
+
+### Stage 0 — Safe foundation (current branch)
+
+- Create an isolated React/Vite application and a shared glass theme.
+- Add responsive Home/Add/More/Settings route shell and reusable accessible controls.
+- Preserve existing reminder/habit localStorage keys and object field shapes in the initial adapter.
+- Add React typecheck/build to CI.
+- Keep current production PWA, backend, Firestore rules, Cloud Functions and Owner Console untouched.
+
+### Stage 1 — Identity, persistence and compatibility bridge
+
+- Reuse the current Firebase project and authentication flows; do not create a second identity system.
+- Port the full Firestore user-document sync contract, conflict handling, local-first behavior and account lifecycle.
+- Add explicit adapter tests for old and new reminder/habit records.
+- Validate multiple-device sync and offline recovery before enabling writes from React in production.
+
+### Stage 2 — Core daily workflow parity
+
+- Home dashboard, task search/filter/sort, task create/edit/delete/complete, templates, attachments, subtasks, repeat scheduling and priority.
+- Habits, check-ins, streaks, history, analytics and rewards.
+- Preserve existing notification, alarm, repeat-generation and recycle-bin side effects.
+
+### Stage 3 — Full feature and route migration
+
+- Port each More destination and settings sub-route from the existing feature modules.
+- Maintain deep links and back navigation.
+- Port finance, student, journal, family, khata, wellbeing, health, planning and lifestyle modules.
+- Keep all existing API contracts and Firestore field names stable.
+
+### Stage 4 — PWA and commercial readiness
+
+- Service worker, offline cache, background sync, push notifications, install experience and update recovery.
+- Privacy consent, terms, account deletion, security controls and accessibility.
+- Subscription entitlement, payment verification and free-tier limits.
+- Performance budgets, error monitoring, dependency/security review and operational runbooks.
+
+### Stage 5 — Release gate
+
+- Automated tests for critical workflows and data compatibility.
+- Typecheck, production build, regression suite, backend tests and security checks all green.
+- Manual mobile/tablet/desktop verification, dark/light contrast, keyboard/screen-reader checks and real-device PWA checks.
+- Staging acceptance, backup/rollback rehearsal and explicit production release approval.
+
+## Current implementation status
+
+The first React foundation provides the glass theme, hash-based routes, persistent bottom chrome, theme persistence, a first Home/Add/More/Settings UI slice and a compatibility-oriented local data adapter. The app is not yet a production replacement: Firebase auth/sync and full feature parity are intentionally not cut over in this foundation milestone.
