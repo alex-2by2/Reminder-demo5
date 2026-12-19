@@ -331,15 +331,13 @@ function MoreScreen() {
 }
 
 function SettingsScreen({theme,onToggleTheme}:{theme:"light"|"dark";onToggleTheme:()=>void}) {
-  const [userName,setUserName] = useState(()=>localStorage.getItem("userName") || "Your account");
-  const [saved,setSaved] = useState(false);
   return <div className="space-y-5 pt-2">
     <div><p className="text-xs font-bold uppercase tracking-[.18em] muted">Make it feel like yours</p><h1 className="page-heading mt-2">Settings</h1><p className="mt-2 text-sm muted">Your preferences, your pace.</p></div>
     <Card className="space-y-4 p-5">
       <div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-2xl bg-violet-500/10 text-[var(--accent)]"><Settings size={20}/></span><div><p className="font-extrabold">Appearance</p><p className="text-xs muted">One theme across your app</p></div></div>
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-soft)] p-3"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-violet-500/10 text-[var(--accent)]">{theme==="dark"?<Moon size={17}/>:<Sun size={17}/>}</span><div><p className="text-sm font-bold">{theme==="dark"?"Dark mode":"Light mode"}</p><p className="text-[10px] muted">Saved on this device</p></div></div><Button variant="glass" size="sm" onClick={onToggleTheme}>Switch theme</Button></div>
     </Card>
-    <Card className="space-y-3 p-5"><div className="flex items-center gap-3"><ShieldCheck size={19} className="text-[var(--accent)]"/><div><p className="font-extrabold">Profile</p><p className="text-xs muted">Your personal workspace</p></div></div><div><FieldLabel htmlFor="profile-name">Display name</FieldLabel><Input id="profile-name" value={userName} onChange={e=>{setUserName(e.target.value);setSaved(false);}} maxLength={80}/></div><Button variant="success" className="w-full" onClick={()=>{localStorage.setItem("userName",userName.trim());setSaved(true);}}>{saved?<><Check size={15}/> Saved</>:"Save profile"}</Button></Card>
+    <Card className="space-y-3 p-5"><div className="flex items-center gap-3"><ShieldCheck size={19} className="text-[var(--accent)]"/><div><p className="font-extrabold">Account &amp; data safety</p><p className="text-xs muted">Migration protection</p></div></div><p className="text-sm leading-6 muted">Your existing Firebase account, cloud sync, backups and security settings remain on the current production app until the React migration has passed full compatibility checks. No account or saved data is being moved or reset in this stage.</p></Card>
     <Card className="flex items-center gap-3 p-4"><span className="grid size-10 place-items-center rounded-xl bg-sky-500/10 text-sky-500"><Cloud size={18}/></span><div className="min-w-0 flex-1"><p className="text-sm font-bold">Your data stays yours</p><p className="text-xs muted">This migration keeps the current local data keys and Firebase sync contract.</p></div></Card>
   </div>;
 }
