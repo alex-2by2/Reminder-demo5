@@ -132,6 +132,13 @@ test("family wallet entries require verified membership and matching payer UID",
     members: ["wallet-member@example.com"],
     memberNames: { "wallet-member@example.com": "Member" },
   }));
+  await assertFails(updateDoc(doc(member, "family_wallets/wallet-code"), {
+    members: ["wallet-owner@example.com", "wallet-member@example.com"],
+    memberNames: {
+      "wallet-owner@example.com": "Impersonated owner",
+      "wallet-member@example.com": "Member",
+    },
+  }));
   await assertSucceeds(updateDoc(doc(member, "family_wallets/wallet-code"), {
     members: ["wallet-owner@example.com", "wallet-member@example.com"],
     memberNames: {
