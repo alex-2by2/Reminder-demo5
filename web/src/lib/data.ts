@@ -67,24 +67,67 @@ function readArray<T>(key: string): T[] {
   }
 }
 
-function writeArray<T>(key: string, value: T[]) {
+const REMINDER_DELETES_KEY = "easy-life:deleted-reminders";
+const HABIT_DELETES_KEY = "easy-life:deleted-habits";
+
+function readDeletedIds(key: string): string[] {
+  const raw = localStorage.getItem(key);
+  if (raw === null) return [];
+  let parsed: unknown;
   try {
-    // Never overwrite a corrupt or unexpected existing value with an empty list.
-    // This protects original local data until a deliberate repair flow exists.
-    parseStoredArray(localStorage.getItem(key), key);
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new StorageDataIntegrityError(key);
+  }
+  if (!Array.isArray(parsed) || !parsed.every((item) => typeof item === "string")) {
+    throw new StorageDataIntegrityError(key);
+  }
+  return parsed;
+}
+
+function writeArray<T extends { id: number | string }>(key: string, value: T[]) {
+  let previous: T[];
+  let deletedIds: string[];
+  const deletesKey = key === REMINDERS_KEY ? REMINDER_DELETES_KEY : HABIT_DELETES_KEY;
+  try {
+    previous = parseStoredArray<T>(localStorage.getItem(key), key);
+    deletedIds = readDeletedIds(deletesKey);
   } catch (error) {
     if (error instanceof StorageDataIntegrityError) throw error;
     throw new StorageWriteError(key, error);
   }
+
+  const nextIds = new Set(value.map((item) => String(item.id)));
+  const removedIds = previous
+    .filter((item) => !nextIds.has(String(item.id)))
+    .map((item) => String(item.id));
+  const retainedDeletes = deletedIds.filter((id) => !nextIds.has(id));
+  const nextDeletedIds = Array.from(new Set([...retainedDeletes, ...removedIds]));
+  const now = new Date().toISOString();
+  const stamped = value.map((item) => {
+    const old = previous.find((candidate) => String(candidate.id) === String(item.id));
+    return old && JSON.stringify(old) === JSON.stringify(item)
+      ? item
+      : { ...item, updatedAt: now };
+  });
+
+  const oldArrayRaw = localStorage.getItem(key);
+  const oldDeletesRaw = localStorage.getItem(deletesKey);
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    localStorage.setItem(key, JSON.stringify(stamped));
+    localStorage.setItem(deletesKey, JSON.stringify(nextDeletedIds));
   } catch (error) {
+    try {
+      if (oldArrayRaw === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, oldArrayRaw);
+      if (oldDeletesRaw === null) localStorage.removeItem(deletesKey);
+      else localStorage.setItem(deletesKey, oldDeletesRaw);
+    } catch { /* retain the original storage exception */ }
     throw new StorageWriteError(key, error);
   }
   window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: { key } }));
 
-  // The legacy PWA remains the cloud-sync owner during migration. A sync
-  // failure must not turn a successful local save into a reported save failure.
+  // Keep the old PWA bridge available during the staged migration.
   const legacyWindow = window as Window & { syncToCloud?: () => void };
   try {
     const result = legacyWindow.syncToCloud?.();
