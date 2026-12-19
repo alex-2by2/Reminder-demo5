@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createReminder, formatDueDate, localDateTimeValue, StorageWriteError, todayKey } from "./data";
+import { createReminder, formatDueDate, localDateTimeValue, StorageDataIntegrityError, StorageWriteError, parseStoredArray, todayKey } from "./data";
 
 describe("Easy Life data compatibility helpers", () => {
   it("creates reminders using the existing PWA field names and defaults", () => {
@@ -58,5 +58,24 @@ describe("storage failure handling", () => {
     expect(error.name).toBe("StorageWriteError");
     expect(error.message).toContain("Unable to save reminders");
     expect(error.message).toContain("device storage");
+  });
+});
+
+describe("legacy storage integrity", () => {
+  it("reads existing reminder arrays without changing legacy fields", () => {
+    const legacyRecord = { id: 7, task: "Old task", time: "2026-12-20T09:00", customField: { keep: true }, image: "data:image/png;base64,abc" };
+    expect(parseStoredArray([legacyRecord] as unknown as string, "reminders")).toEqual([legacyRecord]);
+  });
+
+  it("returns an empty list only when the key does not yet exist", () => {
+    expect(parseStoredArray(null, "reminders")).toEqual([]);
+  });
+
+  it("rejects malformed JSON instead of allowing an accidental overwrite", () => {
+    expect(() => parseStoredArray("{broken", "reminders")).toThrow(StorageDataIntegrityError);
+  });
+
+  it("rejects a non-array shape instead of silently normalizing it to empty", () => {
+    expect(() => parseStoredArray('{"task":"keep me"}', "reminders")).toThrow(StorageDataIntegrityError);
   });
 });
