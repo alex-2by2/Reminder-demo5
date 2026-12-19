@@ -133,9 +133,15 @@
         const habits = safeStorage('habits', []);
         const moodLog = safeStorage('moodLog', {});
 
-        const completedThisWeek = reminders.filter(r => r.status === 'completed' && r.completedAt && r.completedAt.split('T')[0] >= weekStartStr).length;
-        const bestStreak = Math.max(0, ...habits.map(h => h.streak || 0));
-        const moodDaysThisWeek = Object.keys(moodLog).filter(d => d >= weekStartStr).length;
+        const todayStr = formatDateLocal(new Date());
+        const inCurrentWeek = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= weekStartStr && d <= todayStr;
+        const completedThisWeek = Array.isArray(reminders) ? reminders.filter(r =>
+            r && r.status === 'completed' && typeof r.completedAt === 'string' &&
+            inCurrentWeek(r.completedAt.split('T')[0])).length : 0;
+        const bestStreak = Array.isArray(habits) ? habits.reduce((best, h) =>
+            h && Number.isSafeInteger(h.streak) && h.streak >= 0 ? Math.max(best, h.streak) : best, 0) : 0;
+        const moodDaysThisWeek = moodLog && typeof moodLog === 'object' && !Array.isArray(moodLog)
+            ? Object.keys(moodLog).filter(inCurrentWeek).length : 0;
 
         return [
             { id: 'tasks15', label: 'Complete 15 tasks this week', progress: completedThisWeek, target: 15, reward: MISSION_BONUS_COINS },
