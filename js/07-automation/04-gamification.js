@@ -17,7 +17,7 @@
     function setCoinBalance(n) { localStorage.setItem('coinBalance', String(Math.max(0, Math.round(n)))); syncToCloud(); }
     function earnCoins(amount) { setCoinBalance(getCoinBalance() + amount); refreshCoinDisplay(); }
     function spendCoins(amount) {
-        if (getCoinBalance() < amount) return false;
+        if (!Number.isSafeInteger(amount) || amount <= 0 || getCoinBalance() < amount) return false;
         setCoinBalance(getCoinBalance() - amount);
         refreshCoinDisplay();
         return true;
@@ -38,7 +38,7 @@
         const costInput = document.getElementById('rewardCostInput');
         const name = nameInput.value.trim();
         const cost = safeNum(costInput.value);
-        if (!name || !cost) return showToast('Enter a reward and coin cost!', 'error');
+        if (!name || !Number.isSafeInteger(cost) || cost <= 0) return showToast('Enter a reward and a positive whole-number coin cost!', 'error');
         const rewards = getRewards();
         rewards.push({ id: Date.now(), name, cost, timesRedeemed: 0 });
         saveRewards(rewards);
