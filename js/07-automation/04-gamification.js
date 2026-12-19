@@ -166,7 +166,9 @@
 
     function claimWeeklyMission(missionId, reward) {
         const state = getWeeklyMissionsState();
-        if (state.claimed[missionId]) return;
+        const mission = computeWeeklyMissions().find(m => m.id === missionId);
+        if (!mission || mission.progress < mission.target || state.claimed[missionId]) return;
+        reward = mission.reward;
         state.claimed[missionId] = true;
         localStorage.setItem('weeklyMissions', JSON.stringify(state));
         syncToCloud();
