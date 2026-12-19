@@ -164,6 +164,7 @@ async function bootstrap(): Promise<void> {
     },
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Authorization', 'Content-Type'],
+    exposedHeaders: ['x-request-id'],
     credentials: false,
   });
 
