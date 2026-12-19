@@ -35,3 +35,15 @@ test("hosting does not cache the service worker indefinitely", () => {
     header.key.toLowerCase() === "cache-control" && /no-cache/i.test(header.value)
   ));
 });
+
+test("mobile navigation reserves the device safe area without shrinking its usable controls", () => {
+  const styles = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+  assert.match(styles, /height: calc\(var\(--elt-nav-height\) \+ env\(safe-area-inset-bottom, 0px\)\)/);
+  assert.match(styles, /padding-bottom: env\(safe-area-inset-bottom, 0px\)/);
+});
+
+test("short landscape viewports hide off-screen speed-dial actions when the install banner is visible", () => {
+  const styles = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+  assert.match(styles, /@media \(max-height: 620px\) and \(max-width: 600px\)[\s\S]*#fabItemVoice,[\s\S]*#fabItemRecommend,[\s\S]*#fabItemSearch \{ display: none; \}/);
+  assert.match(styles, /body\.pwa-banner-visible #fabItemChat[\s\S]*bottom: calc\(var\(--elt-nav-height\)/);
+});
