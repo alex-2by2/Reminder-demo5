@@ -1,43 +1,48 @@
-# Build / Bundling
+# Root PWA build and deployment
 
-For development, serve the repository root and load `index.html`; it loads
-the plain browser modules directly. For production PWA and GitHub Pages
-deployments, run `build.js` to generate the deployable `dist/` directory.
+The production consumer PWA is the plain HTML/CSS/JavaScript application at the repository root. Its browser modules are loaded directly during development and bundled for static deployment.
 
-## What it does
+## Build
 
-```
+Run from the repository root:
+
+```sh
+npm ci
+npm run build
+# equivalent:
 node build.js
 ```
 
-Concatenates the browser JS manifest (in the exact order `index.html` loads it)
-into `dist/app.bundle.js`, syntax-checks the result, generates a matching
-`dist/index.html` (same file, 54 `<script>` tags collapsed into 1), and
-copies `styles.css`, `sw.js`, `manifest.json`, and the icons alongside it.
-`dist/` is a complete, deployable copy — for example, run `firebase deploy`
-from inside it, or point `firebase.json`'s `"public"` at `"dist"`.
+The dependency-free build script:
 
-**What it deliberately does NOT do: minify.** This build uses plain,
-AST-independent concatenation and keeps source behavior predictable. Apply
-real AST-based minification separately if deployment size becomes a concern.
+1. Checks that `index.html`, `FILES_IN_ORDER` in `build.js`, and the source service-worker precache agree.
+2. Concatenates the JavaScript modules in their required execution order into `dist/app.bundle.js`.
+3. Runs Node's syntax checker against the generated bundle.
+4. Creates `dist/index.html` with one local bundle script.
+5. Copies required styles, manifest, legal pages and icons.
+6. Creates a deployment-specific `dist/sw.js` whose precache contains only files actually generated in `dist/`, then syntax-checks it and verifies every precache path exists.
 
-## Recommended follow-up: real minification
+The script concatenates; it does not minify. Do not hand-edit `dist/`. Fix source files and rebuild.
 
-After installing a production minifier:
+## API origin
 
+When the root PWA should call the NestJS API, set `EASY_LIFE_API_BASE_URL` to the exact HTTPS origin (no path, query or credentials) before building:
+
+```sh
+EASY_LIFE_API_BASE_URL=https://your-api.example node build.js
 ```
-npx terser dist/app.bundle.js -c -m -o dist/app.bundle.min.js
-```
 
-then point `dist/index.html`'s script tag at `app.bundle.min.js` instead.
-Terser parses a real JS AST rather than doing text substitution, so it
-doesn't have the string/regex-corruption risk mentioned above.
+The GitHub Pages workflow reads the repository variable with this name. An empty value leaves the source HTML's configured default unchanged.
 
-## Other things worth doing before a production deploy
+## Deployment paths
 
-- Add long-lived `Cache-Control` headers for the bundle (it has no
-  versioned filename yet — consider a content hash in the filename, e.g.
-  `app.bundle.<hash>.js`, if you add a CDN/cache in front of Firebase
-  Hosting).
-- The existing `sw.js` already documents its own cache-versioning
-  trade-offs — see the comment at the top of that file.
+- **GitHub Pages:** push to `main`; `.github/workflows/static.yml` runs verification, builds `dist/`, uploads the Pages artifact and deploys it.
+- **Firebase Hosting:** run `firebase deploy --only hosting` from the repository root after building. The root `firebase.json` points Hosting at `dist/`; do not run the command from inside `dist/`.
+
+A successful local build is not proof that production deployment, Firebase configuration, API connectivity, push delivery or offline behavior is working. Check the relevant workflow and runtime after release.
+
+## Safety
+
+- Never publish `backend/`, `functions/`, `tests/`, `security-tests/`, `web/`, `dashboard/` or `node_modules/` as root PWA source.
+- Do not remove the legacy PWA, service worker or Firestore/local-storage path while the React migration is incomplete.
+- Do not deploy Firestore rules or Cloud Functions as a side effect of a frontend build.
