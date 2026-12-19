@@ -160,7 +160,9 @@ test("family wallet entries require verified membership and matching payer UID",
   }));
 });
 
-test("unlisted collections remain denied by default", async () => {
+test("payment controls and unlisted collections remain server-only", async () => {
   const alice = user("alice");
+  await assertFails(setDoc(doc(alice, "payment_order_usage/alice"), { date: "2099-01-01", count: 0 }));
+  await assertFails(setDoc(doc(alice, "processed_payments/fake-payment"), { uid: "alice", status: "success" }));
   await assertFails(setDoc(doc(alice, "unexpected/private"), { value: "no access" }));
 });
