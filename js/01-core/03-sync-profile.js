@@ -105,11 +105,11 @@
                     if (pcId) pcId.innerText = "ID: " + uid;
                     if (pcName) pcName.innerText = userName;
                     
-                    const displayNameEl = document.getElementById("displayUserName");
+                    const displayNameEls = document.querySelectorAll(".user-display-name");
                     const profileNameInput = document.getElementById("profileNameInput");
                     const alarmSoundInput = document.getElementById("alarmSoundInput");
                     const voiceAlarmToggle = document.getElementById("voiceAlarmToggle");
-                    if (displayNameEl) displayNameEl.innerText = userName;
+                    displayNameEls.forEach((element) => { element.innerText = userName; });
                     if (profileNameInput) profileNameInput.value = userName;
                     if (alarmSoundInput) alarmSoundInput.value = userAlarmSound; 
                     if (voiceAlarmToggle) voiceAlarmToggle.checked = voiceAlarmEnabled;
@@ -273,13 +273,13 @@
         const voiceAlarmToggle = $id("voiceAlarmToggle");
         const webhookInput = $id("webhookUrlInput");
         const gcalInput = $id("gcalClientIdInput");
-        const displayUserName = $id("displayUserName");
+        const displayUserNames = document.querySelectorAll(".user-display-name");
         userName = profileNameInput ? profileNameInput.value.trim() || "User" : "User";
         userAlarmSound = alarmSoundInput ? alarmSoundInput.value : userAlarmSound;
         voiceAlarmEnabled = voiceAlarmToggle ? voiceAlarmToggle.checked : voiceAlarmEnabled;
         if (webhookInput) localStorage.setItem("webhookUrl", webhookInput.value.trim());
         if (gcalInput) localStorage.setItem("gcalClientId", gcalInput.value.trim());
-        if (displayUserName) displayUserName.innerText = userName;
+        displayUserNames.forEach((element) => { element.innerText = userName; });
         updateMiniDashboard(); 
         syncToCloud(); 
         showToast("Settings saved!", "success"); 
