@@ -27,8 +27,8 @@ test("Razorpay checkout uses the server-returned public key ID", () => {
 
 test("client Firestore rules cannot change server-owned Pro entitlements", () => {
   const rules = read("firestore.rules");
-  assert.match(rules, /allow create:[\s\S]*?hasAny\(\['isProUser', 'proExpiresAt'\]\)/);
-  assert.match(rules, /allow update:[\s\S]*?affectedKeys\(\)[\s\S]*?hasAny\(\['isProUser', 'proExpiresAt'\]\)/);
+  assert.match(rules, /allow create:[\s\S]*?hasAny\(\['isProUser', 'proExpiresAt', 'referredBy', 'referralCount'\]\)/);
+  assert.match(rules, /allow update:[\s\S]*?affectedKeys\(\)[\s\S]*?hasAny\(\['isProUser', 'proExpiresAt', 'referredBy', 'referralCount'\]\)/);
   const sync = read("js/01-core/03-sync-profile.js");
   assert.doesNotMatch(sync, /^\s*isProUser:\s*isProUser,/m);
 });
