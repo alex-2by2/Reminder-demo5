@@ -108,3 +108,12 @@ button:disabled { cursor:not-allowed; opacity:.55; }
 @media (prefers-reduced-motion:reduce) {
   .metric-card,.nav-link { transform:none !important; transition:none !important; }
 }
+
+/* Responsive containment and accessible motion. */
+.dashboard-shell, .dashboard-shell > *, .glass-card { min-width:0; }
+@media (hover:none) {
+  .metric-card:hover { transform:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; }
+}
