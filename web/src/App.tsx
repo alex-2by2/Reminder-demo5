@@ -174,13 +174,20 @@ function HomeScreen() {
   const { reminders, habits, refresh } = useAppData();
   const navigate = useNavigate();
   const [sortBy,setSortBy] = useState<"due"|"priority"|"newest">("due");
-  const [filterBy,setFilterBy] = useState<"all"|"today"|"high">("all");
+  const [filterBy,setFilterBy] = useState<"all"|"today"|"high"|"overdue"|"completed">("all");
   const [searchQuery,setSearchQuery] = useState("");
   const [editingTask,setEditingTask] = useState<Reminder | null>(null);
   const [actionError,setActionError] = useState("");
   const pending = reminders.filter((item) => item.status !== "completed");
-  const visiblePending = pending.filter(item => {
-    const matchesFilter = filterBy === "today" ? item.time?.slice(0,10) === todayKey() : filterBy === "high" ? item.priority === "high" : true;
+  const visibleTasks = reminders.filter(item => {
+    const isCompleted = item.status === "completed";
+    if (filterBy === "completed" && !isCompleted) return false;
+    if (filterBy !== "completed" && isCompleted) return false;
+    const dueTime = new Date(item.time).getTime();
+    const matchesFilter = filterBy === "today" ? item.time?.slice(0,10) === todayKey()
+      : filterBy === "high" ? item.priority === "high"
+      : filterBy === "overdue" ? Number.isFinite(dueTime) && dueTime < Date.now()
+      : true;
     const query = searchQuery.trim().toLowerCase();
     const matchesSearch = !query || [item.task,item.notes,item.tags,item.project,item.assignee].some(value => String(value || "").toLowerCase().includes(query));
     return matchesFilter && matchesSearch;
@@ -270,10 +277,10 @@ function HomeScreen() {
       <motion.section variants={reveal} className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-base font-extrabold">Upcoming tasks</h2><p className="text-xs muted">One step at a time</p></div><div className="flex items-center gap-2"><select aria-label="Sort tasks" value={sortBy} onChange={event=>setSortBy(event.target.value as "due"|"priority"|"newest")} className="glass-input min-h-9 w-auto rounded-xl px-3 py-1.5 text-xs font-semibold"><option value="due">Sort: Due date</option><option value="priority">Sort: Priority</option><option value="newest">Sort: Newest</option></select><Button size="sm" variant="glass" onClick={()=>navigate("/add")}><Plus size={14}/> Add</Button></div></div>
         <Input value={searchQuery} onChange={event=>setSearchQuery(event.target.value)} placeholder="Search tasks, notes, tags or projects…" aria-label="Search tasks" />
-        <div className="flex flex-wrap gap-2">{([{value:"all",label:"All tasks"},{value:"today",label:"Today"},{value:"high",label:"High priority"}] as const).map(item=><button key={item.value} onClick={()=>setFilterBy(item.value)} className={filterBy===item.value ? "rounded-full border border-violet-400/40 bg-violet-500/10 px-3 py-2 text-[11px] font-bold text-[var(--accent)]" : "rounded-full border border-[var(--surface-border)] bg-[var(--surface-soft)] px-3 py-2 text-[11px] font-bold muted"}>{item.label}</button>)}</div>
-        {visiblePending.length === 0 ? <Card className="px-5 py-8 text-center"><span className="mx-auto grid size-12 place-items-center rounded-2xl bg-violet-500/10 text-[var(--accent)]"><CheckCircle2 size={23}/></span><p className="mt-3 font-bold">You're all caught up</p><p className="mt-1 text-xs muted">Add a task whenever something comes to mind.</p></Card> : visiblePending.slice(0,6).map((task) => <div key={task.id} className="task-row flex items-center gap-3 p-3">
-          <button onClick={()=>completeTask(task)} aria-label={`Complete ${task.task}`} className="grid size-9 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-[var(--accent)]"><Circle size={19}/></button>
-          <div className="min-w-0 flex-1"><p className="break-words text-sm font-bold">{task.task}</p><p className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] muted"><Clock3 size={11}/>{formatDueDate(task.time)}<span className={`priority-dot priority-${task.priority || "medium"}`}/>{task.priority || "medium"}</p></div>
+        <div className="flex flex-wrap gap-2">{([{value:"all",label:"Upcoming"},{value:"today",label:"Today"},{value:"overdue",label:"Overdue"},{value:"high",label:"High priority"},{value:"completed",label:"Completed"}] as const).map(item=><button key={item.value} onClick={()=>setFilterBy(item.value)} className={filterBy===item.value ? "rounded-full border border-violet-400/40 bg-violet-500/10 px-3 py-2 text-[11px] font-bold text-[var(--accent)]" : "rounded-full border border-[var(--surface-border)] bg-[var(--surface-soft)] px-3 py-2 text-[11px] font-bold muted"}>{item.label}</button>)}</div>
+        {visibleTasks.length === 0 ? <Card className="px-5 py-8 text-center"><span className="mx-auto grid size-12 place-items-center rounded-2xl bg-violet-500/10 text-[var(--accent)]"><CheckCircle2 size={23}/></span><p className="mt-3 font-bold">{filterBy === "completed" ? "No completed tasks yet" : filterBy === "overdue" ? "Nothing overdue" : "You're all caught up"}</p><p className="mt-1 text-xs muted">{filterBy === "completed" ? "Completed tasks will appear here." : "Add a task whenever something comes to mind."}</p></Card> : visibleTasks.slice(0,8).map((task) => <div key={task.id} className="task-row flex items-center gap-3 p-3">
+          <button onClick={()=>completeTask(task)} aria-label={`${task.status === "completed" ? "Reopen" : "Complete"} ${task.task}`} className="grid size-9 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-[var(--accent)]">{task.status === "completed" ? <CheckCircle2 size={19}/> : <Circle size={19}/>} </button>
+          <div className="min-w-0 flex-1"><p className={`break-words text-sm font-bold ${task.status === "completed" ? "line-through opacity-60" : ""}`}>{task.task}</p><p className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] muted"><Clock3 size={11}/>{formatDueDate(task.time)}<span className={`priority-dot priority-${task.priority || "medium"}`}/>{task.priority || "medium"}</p></div>
           <button onClick={()=>setEditingTask({...task})} className="grid size-8 shrink-0 place-items-center rounded-xl muted hover:text-[var(--accent)]" aria-label={`Edit ${task.task}`}><Pencil size={15}/></button>
           <button onClick={()=>removeTask(task)} className="grid size-8 shrink-0 place-items-center rounded-xl muted hover:text-rose-500" aria-label={`Delete ${task.task}`}><Trash2 size={15}/></button>
         </div>)}
