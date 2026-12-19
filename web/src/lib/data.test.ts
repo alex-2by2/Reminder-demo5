@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createReminder, formatDueDate, localDateTimeValue, todayKey } from "./data";
+import { createReminder, formatDueDate, localDateTimeValue, StorageWriteError, todayKey } from "./data";
 
 describe("Easy Life data compatibility helpers", () => {
   it("creates reminders using the existing PWA field names and defaults", () => {
@@ -49,5 +49,14 @@ describe("Easy Life data compatibility helpers", () => {
 
   it("handles invalid due dates without throwing", () => {
     expect(formatDueDate("not-a-date")).toBe("No date");
+  });
+});
+
+describe("storage failure handling", () => {
+  it("provides a safe, actionable error without exposing storage internals", () => {
+    const error = new StorageWriteError("reminders", new Error("QuotaExceededError"));
+    expect(error.name).toBe("StorageWriteError");
+    expect(error.message).toContain("Unable to save reminders");
+    expect(error.message).toContain("device storage");
   });
 });
