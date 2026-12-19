@@ -50,7 +50,10 @@
     function redeemReward(id) {
         const rewards = getRewards();
         const reward = rewards.find(r => r.id === id);
-        if (!reward) return;
+        if (!reward || !Number.isSafeInteger(reward.id) ||
+            !Number.isSafeInteger(reward.cost) || reward.cost <= 0 ||
+            (reward.timesRedeemed != null && (!Number.isSafeInteger(reward.timesRedeemed) ||
+                reward.timesRedeemed < 0 || reward.timesRedeemed >= Number.MAX_SAFE_INTEGER))) return;
         if (!spendCoins(reward.cost)) {
             return showToast(`Need ${reward.cost - getCoinBalance()} more coins for this. Keep completing tasks! 🪙`, 'error');
         }
