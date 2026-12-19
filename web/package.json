@@ -24,7 +24,7 @@
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.1.5",
     "tailwind-merge": "^3.3.0",
-    "firebase": "^11.0.0"
+    "firebase": "^13.5.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.11",
