@@ -4,10 +4,10 @@ import * as Dialog from "@radix-ui/react-dialog";
 import * as Accordion from "@radix-ui/react-accordion";
 import * as RadioGroup from "@radix-ui/react-radio-group";
 import {
-  Activity, AlarmClock, ArrowRight, Bell, BookOpen, CalendarDays, Check,
+  Activity, ArrowRight, Bell, BookOpen, CalendarDays, Check,
   CheckCircle2, ChevronDown, ChevronRight, Circle, Clock3, Cloud, Dumbbell,
   Heart, Home, ListChecks, Moon, MoreHorizontal, Plus, Search, Settings,
-  ShieldCheck, Sparkles, Sun, Tag, Target, Trash2, Wallet, X,
+  ShieldCheck, Sparkles, Sun, Target, Trash2, Wallet, X,
 } from "lucide-react";
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Button, Card, FieldLabel, Input } from "./components/ui";
@@ -290,6 +290,15 @@ function AddScreen() {
   </div>;
 }
 
+const toolColors: Record<string, string> = {
+  violet: "bg-violet-500/10 text-violet-500",
+  rose: "bg-rose-500/10 text-rose-500",
+  emerald: "bg-emerald-500/10 text-emerald-600",
+  sky: "bg-sky-500/10 text-sky-500",
+  amber: "bg-amber-500/10 text-amber-600",
+  pink: "bg-pink-500/10 text-pink-500",
+  indigo: "bg-indigo-500/10 text-indigo-500",
+};
 const tools = [
   { title:"Calendar", subtitle:"See your schedule", icon:CalendarDays, page:"calendar", color:"violet" },
   { title:"Pomodoro", subtitle:"Focus in sessions", icon:Clock3, page:"pomodoro", color:"rose" },
@@ -312,7 +321,7 @@ function MoreScreen() {
     <div><p className="text-xs font-bold uppercase tracking-[.18em] muted">Everything in one place</p><h1 className="page-heading mt-2">Explore tools</h1><p className="mt-2 text-sm muted">A little help for every part of your day.</p></div>
     <div className="relative"><Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 muted"/><Input value={query} onChange={e=>setQuery(e.target.value)} className="pl-11" placeholder="Search tools and features…"/></div>
     <motion.div variants={stagger} initial="hidden" animate="show" className="grid grid-cols-2 gap-3">
-      {filtered.map(({title,subtitle,icon:Icon,page,color})=><motion.button variants={reveal} key={title} onClick={()=>openTool(page)} className="glass-card min-w-0 p-4 text-left transition-transform active:scale-[.97]"><span className={`grid size-11 place-items-center rounded-2xl bg-${color}-500/10 text-${color}-500`}><Icon size={20}/></span><span className="mt-4 block break-words text-sm font-extrabold">{title}</span><span className="mt-1 block text-[10px] muted">{subtitle}</span><span className="mt-3 flex items-center justify-end text-[var(--accent)]"><ArrowRight size={15}/></span></motion.button>)}
+      {filtered.map(({title,subtitle,icon:Icon,page,color})=><motion.button variants={reveal} key={title} onClick={()=>openTool(page)} className="glass-card min-w-0 p-4 text-left transition-transform active:scale-[.97]"><span className={`grid size-11 place-items-center rounded-2xl ${toolColors[color]}`}><Icon size={20}/></span><span className="mt-4 block break-words text-sm font-extrabold">{title}</span><span className="mt-1 block text-[10px] muted">{subtitle}</span><span className="mt-3 flex items-center justify-end text-[var(--accent)]"><ArrowRight size={15}/></span></motion.button>)}
     </motion.div>
     {filtered.length===0 && <Card className="p-6 text-center text-sm muted">No tools match that search.</Card>}
   </div>;
