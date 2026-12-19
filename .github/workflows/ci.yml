@@ -28,7 +28,7 @@ jobs:
       - name: Install root dependencies
         run: npm ci
       - name: Install NestJS API dependencies
-        run: npm install --prefix backend --no-package-lock
+        run: npm ci --prefix backend
       - name: Type-check NestJS API
         run: npm run typecheck --prefix backend
       - name: Build NestJS API
@@ -37,14 +37,24 @@ jobs:
         run: npm test --prefix backend
       - name: Run existing application tests
         run: npm test
+      - name: Set up Node.js 22 for Firebase Cloud Functions
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Firebase Cloud Functions dependencies
+        run: npm ci --prefix functions
       - name: Run Cloud Function security unit tests
         run: node --test functions/*.test.js
+      - name: Restore Node.js 24 for React applications
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
       - name: Install glass dashboard dependencies
-        run: npm install --prefix dashboard
+        run: npm ci --prefix dashboard
       - name: Install React consumer app dependencies
-        run: npm install --prefix web
+        run: npm ci --prefix web
       - name: Install Firestore security test dependencies
-        run: npm install --prefix security-tests
+        run: npm ci --prefix security-tests
       - name: Audit backend and frontend dependencies
         shell: bash
         run: |
@@ -71,6 +81,46 @@ jobs:
               console.log(JSON.stringify({name, severity:item.severity, direct:item.isDirect, range:item.range, fixAvailable:item.fixAvailable, via:item.via.map(v => typeof v === "string" ? v : {title:v.title, url:v.url, range:v.range})}));
             }
           '
+      - name: Audit Firebase Cloud Functions production dependencies
+        shell: bash
+        run: |
+          npm audit --prefix functions --omit=dev --json > /tmp/functions-audit.json || true
+          node -e '
+            const fs = require("node:fs");
+            const report = JSON.parse(fs.readFileSync("/tmp/functions-audit.json", "utf8"));
+            console.log("\\nFirebase Cloud Functions production dependency audit:");
+            console.log(JSON.stringify(report.metadata?.vulnerabilities ?? {}, null, 2));
+            for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
+              console.log(JSON.stringify({name, severity:item.severity, direct:item.isDirect, range:item.range, fixAvailable:item.fixAvailable, via:item.via.map(v => typeof v === "string" ? v : {title:v.title, url:v.url, range:v.range})}));
+            }
+          '
+      - name: Fail on high or critical dependency advisories
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const files = [
+              "/tmp/backend-audit.json",
+              "/tmp/dashboard-audit.json",
+              "/tmp/web-audit.json",
+              "/tmp/security-tests-audit.json",
+              "/tmp/backend-production-audit.json",
+              "/tmp/functions-audit.json"
+            ];
+            let failed = false;
+            for (const file of files) {
+              const report = JSON.parse(fs.readFileSync(file, "utf8"));
+              const counts = report.metadata?.vulnerabilities ?? {};
+              const high = counts.high ?? 0;
+              const critical = counts.critical ?? 0;
+              console.log(file + ": high=" + high + ", critical=" + critical);
+              if (high > 0 || critical > 0) failed = true;
+            }
+            if (failed) {
+              console.error("High or critical dependency advisories must be resolved before merge.");
+              process.exit(1);
+            }
+          '
       - name: Type-check and build glass dashboard
         run: npm run build --prefix dashboard
       - name: Run React consumer app unit tests
@@ -79,7 +129,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "25"
       - name: Verify Firestore security rules in emulator
         run: ./security-tests/node_modules/.bin/firebase emulators:exec --only firestore --project demo-easy-life-tools-security "npm test --prefix security-tests"
       - name: Type-check and build React consumer app
