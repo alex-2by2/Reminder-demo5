@@ -70,7 +70,7 @@ service cloud.firestore {
                     && request.auth.uid == uid
                     && request.resource.data.keys().hasOnly(['userName', 'habitXP_tasks', 'uniqueId'])
                     && request.resource.data.userName is string
-                    && request.resource.data.habitXP_tasks is number
+                    && (request.resource.data.habitXP_tasks is int || request.resource.data.habitXP_tasks is float)
                     && (request.resource.data.uniqueId == null
                         || request.resource.data.uniqueId is string);
       allow update: if request.auth != null
@@ -79,7 +79,7 @@ service cloud.firestore {
                          .hasOnly(['userName', 'habitXP_tasks', 'uniqueId'])
                     && request.resource.data.keys().hasOnly(['userName', 'habitXP_tasks', 'uniqueId'])
                     && request.resource.data.userName is string
-                    && request.resource.data.habitXP_tasks is number
+                    && (request.resource.data.habitXP_tasks is int || request.resource.data.habitXP_tasks is float)
                     && (request.resource.data.uniqueId == null
                         || request.resource.data.uniqueId is string);
       allow delete: if request.auth != null && request.auth.uid == uid;
