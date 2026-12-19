@@ -10,7 +10,7 @@ import {
   signOut,
   type User,
 } from "firebase/auth";
-import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc } from "firebase/firestore";
 import { AlertCircle, CheckCircle2, LogOut, Mail, ShieldCheck, Sparkles } from "lucide-react";
 import { Button, Card, Input } from "./ui";
 import { firebaseAuth, firestore, authPersistenceReady } from "../lib/firebase";
@@ -30,7 +30,7 @@ function makeUniqueId() {
   return month + first + second + number;
 }
 
-async function ensureUserProfile(user: User) {
+async function ensureUserProfile(user: User, allowCreate = false) {
   const userRef = doc(firestore, "users", user.uid);
   const profileRef = doc(firestore, "public_profiles", user.uid);
   const existing = await getDoc(userRef);
@@ -41,6 +41,10 @@ async function ensureUserProfile(user: User) {
   const userName = typeof data?.userName === "string" && data.userName
     ? data.userName
     : user.displayName || user.email?.split("@")[0] || "User";
+
+  if (!existing.exists() && !allowCreate) {
+    throw new Error("profile-missing");
+  }
 
   if (!existing.exists()) {
     await setDoc(userRef, {
@@ -122,7 +126,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         setMessage("Password reset link sent. Check your inbox.");
       } else if (mode === "register") {
         const credential = await createUserWithEmailAndPassword(firebaseAuth, cleanEmail, password);
-        await ensureUserProfile(credential.user);
+        await ensureUserProfile(credential.user, true);
         await sendEmailVerification(credential.user);
         setMessage("Account created. Please verify your email using the link we sent.");
       } else {
@@ -143,7 +147,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         "auth/popup-closed-by-user": "Google sign-in was cancelled.",
         "permission-denied": "Your account could not be initialized because Firestore denied access. No local data was cleared.",
       };
-      setError(messages[code || ""] || "Authentication failed. Please try again.");
+      setError(code === "auth/invalid-credential" ? messages[code] : (cause instanceof Error && cause.message === "profile-missing" ? "Your account profile is missing. Contact support so your existing data can be checked safely." : messages[code || ""] || "Authentication failed. Please try again."));
     } finally {
       setBusy(false);
     }
@@ -152,15 +156,17 @@ export function AuthGate({ children }: { children: ReactNode }) {
   async function handleGoogle() {
     setError("");
     setMessage("");
-    if (!acceptedTerms && mode !== "login") {
-      setError("Please accept the Terms and Privacy Policy before creating a Google account.");
-      return;
-    }
     setBusy(true);
     try {
       await authPersistenceReady;
       const result = await signInWithPopup(firebaseAuth, new GoogleAuthProvider());
-      await ensureUserProfile(result.user);
+      const existingProfile = await getDoc(doc(firestore, "users", result.user.uid));
+      if (!existingProfile.exists() && !acceptedTerms) {
+        await signOut(firebaseAuth);
+        setError("Please accept the Terms and Privacy Policy before creating a Google account.");
+        return;
+      }
+      await ensureUserProfile(result.user, !existingProfile.exists());
     } catch (cause) {
       const code = (cause as { code?: string })?.code;
       setError(code === "auth/popup-closed-by-user" ? "Google sign-in was cancelled." : "Google sign-in failed. Please try again.");
@@ -215,7 +221,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
       <form onSubmit={handleSubmit} className="space-y-4">
         <label className="block space-y-1.5 text-sm font-semibold">Email address<Input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" required /></label>
         {mode !== "reset" && <label className="block space-y-1.5 text-sm font-semibold">Password<Input type="password" autoComplete={mode === "register" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" required minLength={mode === "register" ? 8 : 1} /></label>}
-        {mode === "register" && <label className="flex items-start gap-2 text-xs leading-5 muted"><input type="checkbox" checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} className="mt-1" /><span>I agree to the Terms of Service and Privacy Policy. My acceptance will be saved with my account.</span></label>}
+        <label className="flex items-start gap-2 text-xs leading-5 muted"><input type="checkbox" checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} className="mt-1" /><span>I agree to the Terms of Service and Privacy Policy. Required when creating a new account with email or Google.</span></label>
         {error && <p role="alert" className="flex items-start gap-2 rounded-xl bg-red-500/10 p-3 text-sm text-red-600"><AlertCircle size={17} className="mt-0.5 shrink-0" />{error}</p>}
         {message && <p role="status" className="flex items-start gap-2 rounded-xl bg-emerald-500/10 p-3 text-sm text-emerald-600"><CheckCircle2 size={17} className="mt-0.5 shrink-0" />{message}</p>}
         <Button type="submit" className="w-full" disabled={busy}>{busy ? "Please wait…" : mode === "login" ? "Sign in" : mode === "register" ? "Create account" : "Send reset link"}</Button>
