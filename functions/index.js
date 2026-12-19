@@ -40,6 +40,7 @@ setGlobalOptions({ maxInstances: 10, region: "us-central1" });
 
 const GEMINI_API_KEY = defineSecret("GEMINI_API_KEY");
 
+const GLOBAL_DAILY_LIMIT = 500; // Shared safety budget; adjust deliberately for production traffic.
 const DAILY_LIMIT = 50; // calls per user per day — generous for real use, cheap to raise/lower later
 const MAX_PROMPT_CHARS = 8000; // defensive cap so nobody can send a huge prompt and inflate cost
 
@@ -54,9 +55,14 @@ function todayStr() {
 async function checkAndIncrementUsage(uid) {
   const ref = db.collection("ai_usage").doc(uid);
   const today = todayStr();
+  const globalRef = db.collection("ai_global_usage").doc(today);
 
   await db.runTransaction(async (tx) => {
     const doc = await tx.get(ref);
+    const globalDoc = await tx.get(globalRef);
+    const globalCount = globalDoc.exists ? globalDoc.data().count : 0;
+    if (globalCount >= GLOBAL_DAILY_LIMIT) throw new HttpsError("resource-exhausted", "Daily AI capacity reached. Try again tomorrow.");
+    tx.set(globalRef, { count: globalCount + 1 });
     const data = doc.exists ? doc.data() : null;
 
     if (!data || data.date !== today) {
@@ -467,6 +473,9 @@ exports.applyReferral = onCall(async (request) => {
   const NEW_USER_BONUS = 20;
 
   await db.runTransaction(async (tx) => {
+    const claimRef = db.collection('referral_claims').doc(request.auth.uid);
+    const claim = await tx.get(claimRef);
+    if (claim.exists) throw new HttpsError('already-exists', 'Referral already applied to this account.');
     const newUserDoc = await tx.get(newUserRef);
     if (!newUserDoc.exists) throw new HttpsError("not-found", "User profile not found.");
     if (newUserDoc.data().referredBy) {
@@ -474,9 +483,16 @@ exports.applyReferral = onCall(async (request) => {
     }
     const referrerRef = db.collection("users").doc(referrerUid);
     const referrerDoc = await tx.get(referrerRef);
-    const referrerCoins = (referrerDoc.data() && referrerDoc.data().coinBalance) || 0;
-    const newUserCoins = (newUserDoc.data() && newUserDoc.data().coinBalance) || 0;
-
+    if (!referrerDoc.exists) throw new HttpsError('not-found', 'Referrer profile not found.');
+    const referrerCoins = referrerDoc.data().coinBalance ?? 0;
+    const newUserCoins = newUserDoc.data().coinBalance ?? 0;
+    if (!Number.isSafeInteger(referrerCoins) || referrerCoins < 0 ||
+        !Number.isSafeInteger(newUserCoins) || newUserCoins < 0 ||
+        !Number.isSafeInteger(referrerCoins + REFERRER_BONUS) ||
+        !Number.isSafeInteger(newUserCoins + NEW_USER_BONUS)) {
+      throw new HttpsError('failed-precondition', 'Invalid coin balance. Contact support.');
+    }
+    tx.create(claimRef, { referrerUid, createdAt: admin.firestore.FieldValue.serverTimestamp() });
     tx.update(referrerRef, {
       coinBalance: referrerCoins + REFERRER_BONUS,
       referralCount: admin.firestore.FieldValue.increment(1)

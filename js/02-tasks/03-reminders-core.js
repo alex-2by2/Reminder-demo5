@@ -574,7 +574,10 @@
                     delete r.completedBy; 
                     delete r.completedAt; 
                     showToast("Restored.", "info"); 
-                    if (typeof getCoinBalance === 'function') { localStorage.setItem('coinBalance', String(Math.max(0, getCoinBalance() - COINS_PER_COMPLETION))); if (typeof refreshCoinDisplay === 'function') refreshCoinDisplay(); }
+                    if (typeof getCoinBalance === 'function' && typeof setCoinBalance === 'function') {
+                        setCoinBalance(Math.max(0, getCoinBalance() - COINS_PER_COMPLETION));
+                        if (typeof refreshCoinDisplay === 'function') refreshCoinDisplay();
+                    }
                 } 
             } 
             return r;

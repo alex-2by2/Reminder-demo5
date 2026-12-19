@@ -66,7 +66,12 @@
             const result = await apply({ referralCode: code });
             if (result.data.success) {
                 sessionStorage.removeItem('pendingReferralCode');
-                earnCoins(result.data.bonusEarned);
+                // The callable already credits the balance. Refresh from the server; never credit twice.
+                const profile = await db.collection('users').doc(currentUser.uid).get();
+                if (profile.exists && typeof profile.data().coinBalance === 'number') {
+                    localStorage.setItem('coinBalance', String(profile.data().coinBalance));
+                    refreshCoinDisplay();
+                }
                 showToast(`Welcome bonus: +${result.data.bonusEarned} coins! 🪙`, 'success');
             }
         } catch (e) {

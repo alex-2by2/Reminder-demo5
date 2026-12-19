@@ -17,7 +17,7 @@
     function setCoinBalance(n) { localStorage.setItem('coinBalance', String(Math.max(0, Math.round(n)))); syncToCloud(); }
     function earnCoins(amount) { setCoinBalance(getCoinBalance() + amount); refreshCoinDisplay(); }
     function spendCoins(amount) {
-        if (getCoinBalance() < amount) return false;
+        if (!Number.isSafeInteger(amount) || amount <= 0 || getCoinBalance() < amount) return false;
         setCoinBalance(getCoinBalance() - amount);
         refreshCoinDisplay();
         return true;
@@ -38,7 +38,7 @@
         const costInput = document.getElementById('rewardCostInput');
         const name = nameInput.value.trim();
         const cost = safeNum(costInput.value);
-        if (!name || !cost) return showToast('Enter a reward and coin cost!', 'error');
+        if (!name || !Number.isSafeInteger(cost) || cost <= 0) return showToast('Enter a reward and a positive whole-number coin cost!', 'error');
         const rewards = getRewards();
         rewards.push({ id: Date.now(), name, cost, timesRedeemed: 0 });
         saveRewards(rewards);
@@ -50,7 +50,10 @@
     function redeemReward(id) {
         const rewards = getRewards();
         const reward = rewards.find(r => r.id === id);
-        if (!reward) return;
+        if (!reward || !Number.isSafeInteger(reward.id) ||
+            !Number.isSafeInteger(reward.cost) || reward.cost <= 0 ||
+            (reward.timesRedeemed != null && (!Number.isSafeInteger(reward.timesRedeemed) ||
+                reward.timesRedeemed < 0 || reward.timesRedeemed >= Number.MAX_SAFE_INTEGER))) return;
         if (!spendCoins(reward.cost)) {
             return showToast(`Need ${reward.cost - getCoinBalance()} more coins for this. Keep completing tasks! 🪙`, 'error');
         }
@@ -72,15 +75,20 @@
         if (!c) return;
         refreshCoinDisplay();
         const balance = getCoinBalance();
-        c.innerHTML = getRewards().map(r => {
-            const affordable = balance >= r.cost;
+        c.innerHTML = getRewards().filter(r => r && Number.isSafeInteger(r.id) &&
+            typeof r.cost === 'number' && Number.isFinite(r.cost) && r.cost > 0 &&
+            (r.timesRedeemed == null || (Number.isSafeInteger(r.timesRedeemed) && r.timesRedeemed >= 0))).map(r => {
+            // Legacy fractional-cost rewards remain visible and removable.
+            // Only newly-created whole-number rewards can be redeemed.
+            const redeemable = Number.isSafeInteger(r.cost);
+            const affordable = redeemable && balance >= r.cost;
             return `<div style="display:flex; justify-content:space-between; align-items:center; background:#f2f2f7; border-radius:12px; padding:10px 12px; margin-bottom:8px;">
                 <div>
                     <b style="font-size:13px;">${sanitizeHTML(r.name)}</b>
-                    <br><span style="font-size:11px; color:#8e8e93;">🪙 ${r.cost}${r.timesRedeemed ? ' · redeemed ' + r.timesRedeemed + 'x' : ''}</span>
+                    <br><span style="font-size:11px; color:#8e8e93;">🪙 ${r.cost}${r.timesRedeemed ? ' · redeemed ' + r.timesRedeemed + 'x' : ''}${redeemable ? '' : ' · legacy cost'}</span>
                 </div>
                 <div style="display:flex; gap:6px; align-items:center;">
-                    <button onclick="redeemReward(${r.id})" ${affordable ? '' : 'disabled'} style="background:${affordable ? '#34c759' : '#e5e5ea'}; color:${affordable ? 'white' : '#8e8e93'}; border:none; border-radius:8px; padding:6px 12px; font-weight:700; cursor:${affordable ? 'pointer' : 'not-allowed'}; font-size:11px;">Redeem</button>
+                    <button onclick="redeemReward(${r.id})" ${affordable ? '' : 'disabled'} style="background:${affordable ? '#34c759' : '#e5e5ea'}; color:${affordable ? 'white' : '#8e8e93'}; border:none; border-radius:8px; padding:6px 12px; font-weight:700; cursor:${affordable ? 'pointer' : 'not-allowed'}; font-size:11px;">${redeemable ? 'Redeem' : 'Legacy'}</button>
                     <button onclick="deleteReward(${r.id})" style="background:none; border:none; color:#ff3b30; cursor:pointer; font-size:15px;">✖</button>
                 </div>
             </div>`;
@@ -105,11 +113,16 @@
     function getWeeklyMissionsState() {
         const key = getISOWeekKey();
         const stored = safeStorage('weeklyMissions', {});
-        if (stored.week !== key) {
-            // New week — reset claimed status, keep the same mission templates.
+        if (!stored || stored.week !== key || !stored.claimed ||
+            typeof stored.claimed !== 'object' || Array.isArray(stored.claimed)) {
             return { week: key, claimed: {} };
         }
-        return stored;
+        // Normalize restored data so malformed backups cannot break the missions UI.
+        const claimed = {};
+        for (const id of ['tasks15', 'streak5', 'mood5']) {
+            if (stored.claimed[id] === true) claimed[id] = true;
+        }
+        return { week: key, claimed };
     }
 
     function getWeekStartDate() {
@@ -126,9 +139,17 @@
         const habits = safeStorage('habits', []);
         const moodLog = safeStorage('moodLog', {});
 
-        const completedThisWeek = reminders.filter(r => r.status === 'completed' && r.completedAt && r.completedAt.split('T')[0] >= weekStartStr).length;
-        const bestStreak = Math.max(0, ...habits.map(h => h.streak || 0));
-        const moodDaysThisWeek = Object.keys(moodLog).filter(d => d >= weekStartStr).length;
+        const todayStr = formatDateLocal(new Date());
+        const inCurrentWeek = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= weekStartStr && d <= todayStr;
+        const completedThisWeek = Array.isArray(reminders) ? reminders.filter(r => {
+            if (!r || r.status !== 'completed' || typeof r.completedAt !== 'string') return false;
+            const completedAt = new Date(r.completedAt);
+            return Number.isFinite(completedAt.getTime()) && inCurrentWeek(formatDateLocal(completedAt));
+        }).length : 0;
+        const bestStreak = Array.isArray(habits) ? habits.reduce((best, h) =>
+            h && Number.isSafeInteger(h.streak) && h.streak >= 0 ? Math.max(best, h.streak) : best, 0) : 0;
+        const moodDaysThisWeek = moodLog && typeof moodLog === 'object' && !Array.isArray(moodLog)
+            ? Object.keys(moodLog).filter(inCurrentWeek).length : 0;
 
         return [
             { id: 'tasks15', label: 'Complete 15 tasks this week', progress: completedThisWeek, target: 15, reward: MISSION_BONUS_COINS },
@@ -166,7 +187,9 @@
 
     function claimWeeklyMission(missionId, reward) {
         const state = getWeeklyMissionsState();
-        if (state.claimed[missionId]) return;
+        const mission = computeWeeklyMissions().find(m => m.id === missionId);
+        if (!mission || mission.progress < mission.target || state.claimed[missionId]) return;
+        reward = mission.reward;
         state.claimed[missionId] = true;
         localStorage.setItem('weeklyMissions', JSON.stringify(state));
         syncToCloud();
