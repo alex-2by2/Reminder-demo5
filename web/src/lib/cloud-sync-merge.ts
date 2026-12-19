@@ -34,6 +34,23 @@ function hash(value: string): string {
   return (result >>> 0).toString(36);
 }
 
+/**
+ * Refuse to upload local records if the browser may still hold another
+ * account's data. A matching legacy uniqueId or an empty local dataset is
+ * enough to safely associate the local cache with this signed-in UID.
+ */
+export function isLocalDataOwnedBy(
+  uid: string,
+  localOwnerUid: string | null,
+  localUniqueId: string | null,
+  remoteUniqueId: string | null,
+  hasLocalData: boolean,
+): boolean {
+  if (localOwnerUid === uid) return true;
+  if (localUniqueId && remoteUniqueId && localUniqueId === remoteUniqueId) return true;
+  return !hasLocalData;
+}
+
 /** Preserve divergent records when timestamps cannot safely identify a winner. */
 export function mergeRecords<T extends SyncRecord>(local: T[], remote: T[]): T[] {
   const result = new Map<string, T>();
