@@ -53,4 +53,8 @@ describe("local account ownership guard", () => {
   it("allows an empty local cache to adopt the signed-in account", () => {
     expect(isLocalDataOwnedBy("uid-a", null, null, "profile-a", false)).toBe(true);
   });
+
+  it("allows an empty cache to replace a stale profile marker", () => {
+    expect(isLocalDataOwnedBy("uid-a", "uid-old", "profile-old", "profile-a", false)).toBe(true);
+  });
 });
