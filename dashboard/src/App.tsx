@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Activity, ArrowDownLeft, ArrowUpRight, ChevronRight, CreditCard, Gauge,
   LayoutDashboard, Menu, Search, Sparkles, TrendingUp, Wallet, X,
@@ -72,6 +72,15 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [showAll, setShowAll] = useState(false);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
+
   const visibleTransactions = useMemo(
     () => transactions.filter((item) => `${item.name} ${item.type} ${item.status}`.toLowerCase().includes(search.toLowerCase())),
     [search],
@@ -91,7 +100,7 @@ function App() {
           <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-slate-400">Workspace</p>
           <nav className="space-y-1" aria-label="Main navigation">
             {navigation.map(({ label, icon: Icon, target }) => (
-              <button key={label} onClick={() => { setActive(label); setMenuOpen(false); document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className={`nav-link flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium transition ${active === label ? "nav-link-active" : "text-slate-500 hover:bg-white/65 hover:text-slate-800"}`}>
+              <button key={label} type="button" aria-current={active === label ? "page" : undefined} onClick={() => { setActive(label); setMenuOpen(false); document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className={`nav-link flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium transition ${active === label ? "nav-link-active" : "text-slate-500 hover:bg-white/65 hover:text-slate-800"}`}>
                 <Icon size={18} strokeWidth={1.8} /><span>{label}</span>{label === "Invoices" && <span className="ml-auto rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-bold text-violet-700">4</span>}
               </button>
             ))}
