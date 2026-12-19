@@ -148,13 +148,16 @@
         c.innerHTML = entries.map(e => `
             <div class="expense-item">
                 <div><b style="font-size:13px;">${sanitizeHTML(e.desc || '')}</b><br>
-                <span style="font-size:11px; color:#8e8e93;">Paid by ${sanitizeHTML((data.memberNames || {})[e.paidBy] || e.paidBy)} · ${e.date}</span></div>
+                <span style="font-size:11px; color:#8e8e93;">Paid by ${sanitizeHTML((data.memberNames || {})[e.paidBy] || e.paidBy)} · ${sanitizeHTML(String(e.date || ''))}</span></div>
                 <div style="display:flex; align-items:center; gap:8px;">
                     <span style="font-weight:700; color:#ff3b30;">₹${Number(e.amount).toLocaleString('en-IN')}</span>
-                    <button onclick="deleteWalletEntry('${e.id}')" style="background:none; border:none; color:#ff3b30; cursor:pointer; font-size:16px;">✖</button>
+                    <button data-entry-index="${entries.indexOf(e)}" style="background:none; border:none; color:#ff3b30; cursor:pointer; font-size:16px;">✖</button>
                 </div>
             </div>
         `).join('');
+        c.querySelectorAll('[data-entry-index]').forEach(button => {
+            button.addEventListener('click', () => deleteWalletEntry(entries[Number(button.dataset.entryIndex)].id));
+        });
     }
 
     async function addWalletEntry() {
