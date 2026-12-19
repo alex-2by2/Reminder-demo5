@@ -16,7 +16,6 @@ const firebaseConfig = {
   storageBucket: "reminder-76588.firebasestorage.app",
   messagingSenderId: "813515230126",
   appId: "1:813515230126:web:dde11175645257dc44d63f",
-  measurementId: "G-XXXXXXXXXX",
 };
 
 export const firebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
