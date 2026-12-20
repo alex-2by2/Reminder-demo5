@@ -161,7 +161,7 @@
             <div class="header-actions" style="margin-bottom:14px;">
                 <div style="flex:1;">
                     <p style="margin:0; font-size:11px; font-weight:600; color:#8e8e93; text-transform:uppercase; letter-spacing:0.5px;">Easy Life Tools</p>
-                    <h2 style="margin:0; font-size:20px; font-weight:800; color:#1c1c1e;" class="user-greeting-inline">Hello, <span id="displayUserName" style="color:var(--primary);">User</span></h2>
+                    <h2 style="margin:0; font-size:20px; font-weight:800; color:#1c1c1e;" class="user-greeting-inline">Hello, <span class="user-display-name" style="color:var(--primary);">User</span></h2>
                 </div>
                 <div style="display:flex; gap:8px; align-items:center;">
                     <button class="icon-btn-small" onclick="openNotifCentreModal(); markAllNotifsRead();" style="position:relative;" title="Notifications">
@@ -756,7 +756,7 @@
 
         <!-- Greeting (moved here from home page) -->
         <div style="text-align:center; padding:20px 0 10px; border-top:1px solid #f2f2f7; margin-top:10px;">
-            <h2 class="user-greeting" style="margin:0 0 4px;">👋 Hello, <span id="displayUserName">User</span><span id="proBadgeDisplay" style="display:none;" class="pro-badge">PRO</span></h2>
+            <h2 class="user-greeting" style="margin:0 0 4px;">👋 Hello, <span class="user-display-name">User</span><span id="proBadgeDisplay" style="display:none;" class="pro-badge">PRO</span></h2>
             <p style="margin:0; font-size:12px; color:#8e8e93;" id="morePageDateLabel"></p>
         </div>
     </div>
@@ -1425,7 +1425,7 @@
 
             <h5 style="font-size:11px; color:#8e8e93; text-transform:uppercase; font-weight:700; letter-spacing:0.5px; margin:0 0 8px;">📅 This Month — Habit Calendar</h5>
             <div class="cal-weekdays"><div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div></div>
-            <div class="cal-grid" id="habitCalGrid" style="margin-bottom:20px;"></div>
+            <div class="cal-grid" id="habitTrackerCalGrid" style="margin-bottom:20px;"></div>
 
             <h5 style="font-size:11px; color:#8e8e93; text-transform:uppercase; font-weight:700; letter-spacing:0.5px; margin:0 0 8px;">📊 Habit Graph — Last 8 Weeks</h5>
             <div style="background:#f2f2f7; padding:12px; border-radius:14px; margin-bottom:20px;">
