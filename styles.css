@@ -4137,7 +4137,7 @@ body:not(.dark-mode) .modal-content {
   -webkit-backdrop-filter: blur(28px);
   backdrop-filter: blur(28px);
 }
-body:not(.dark-mode) .modal-overlay { background: rgba(50,42,75,.32); backdrop-filter: blur(7px); }
+body:not(.dark-mode) .modal-overlay { background: rgba(50,42,75,.32); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
 body:not(.dark-mode) .progress-bar-bg { background: rgba(110,91,156,.12); }
 body:not(.dark-mode) .progress-fill { background: linear-gradient(90deg,#8a70d4,#a68be7); }
 body:not(.dark-mode) .pomodoro-btn { background: linear-gradient(135deg,#e9829e,#d96c8d); box-shadow: 0 6px 16px rgba(217,108,141,.2); }
