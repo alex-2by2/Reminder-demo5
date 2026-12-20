@@ -35,3 +35,21 @@ test("hosting does not cache the service worker indefinitely", () => {
     header.key.toLowerCase() === "cache-control" && /no-cache/i.test(header.value)
   ));
 });
+
+
+test("the production app does not contain duplicate HTML IDs", () => {
+  const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
+  const seen = new Set();
+  const duplicates = new Set();
+
+  for (const id of ids) {
+    if (seen.has(id)) duplicates.add(id);
+    seen.add(id);
+  }
+
+  assert.deepEqual([...duplicates], [], "duplicate IDs can make DOM updates target the wrong component");
+});
+
+test("both user greeting locations share one update class", () => {
+  assert.equal((html.match(/class=["'][^"']*\buser-display-name\b[^"']*["']/g) || []).length, 2);
+});
