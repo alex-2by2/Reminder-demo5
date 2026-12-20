@@ -1,16 +1,17 @@
 # Unified NestJS API: user and owner route contract
 
-This document records the staged route contract for one NestJS service serving authenticated users and the owner dashboard. It does not authorize production cutover, Firestore migration, or deletion of the legacy Express service.
+This document records the route contract for the single NestJS service serving authenticated users and the Owner Console. It does not authorize production data migration or consumer persistence cutover.
 
 ## Service boundary
 
-- One NestJS API serves authenticated end users and the owner dashboard.
+- `backend/` is the sole product API and Owner Console runtime.
 - User routes require a valid Firebase ID token and scope every user-owned MongoDB record to the verified Firebase UID.
 - Owner routes require the Owner ID session cookie; Firebase bearer tokens and client-supplied role/profile fields are never authority.
-- MongoDB is the intended application data store for NestJS routes.
+- MongoDB is the datastore for records explicitly owned by NestJS API routes.
 - Existing PWA Firestore reads/writes remain authoritative until a separately reviewed migration, parity test, backup, and cutover are approved.
-- Firebase Cloud Functions remain separate for scheduled push delivery and callable functions until each responsibility has a reviewed replacement.
-- The owner dashboard is a separate static client under `backend/public/owner/`, served by the NestJS process at `/owner/`. It is not part of the end-user PWA and is not hosted in a separate static service.
+- Firebase Cloud Functions remain a separate runtime for scheduled push delivery and callable functions until each responsibility has a reviewed replacement.
+- The owner dashboard is a static client under `backend/public/owner/`, served by the NestJS process at `/owner/`. It is not part of the end-user PWA and is not hosted in a separate static service.
+- The former Express backend is retired; do not recreate it or add another Render backend service.
 
 ## User routes
 
@@ -43,33 +44,27 @@ Owner-console identity is established only by the configured `OWNER_LOGIN_ID` an
 
 ## Dashboard integration
 
-The owner dashboard is served from the same NestJS origin at `/owner/`. Its static files are in `backend/public/owner/`; it calls `/health` and `/api/v1/admin/*` on that same origin and does not call Firestore directly. The dashboard must not be configured to use the legacy Express URL.
+The owner dashboard is served from the same NestJS origin at `/owner/`. Its static files are in `backend/public/owner/`; it calls `/health` and `/api/v1/admin/*` on that same origin and does not call Firestore directly. Do not configure it to use a retired Express API URL.
 
 The NestJS `FRONTEND_ORIGINS` allowlist is for cross-origin clients such as the existing PWA; same-origin dashboard requests do not require CORS. The dashboard does not use Firebase browser sign-in and does not require its hostname to be added to Firebase Authentication authorized domains for owner-console login.
 
-## Rate limiting and proxy trust
+## Rate limiting and client IP handling
 
-The API applies an in-memory rate limit before NestJS route handlers. Correct per-client IP limiting depends on Express receiving the correct trusted-proxy hop count. The app intentionally does not set `trust proxy: true`, because trusting the entire forwarded chain can allow a client-supplied `X-Forwarded-For` prefix to spoof its rate-limit identity.
+The API applies in-memory rate limits before NestJS route handlers. The current implementation uses a syntactically valid `CF-Connecting-IP` header as the client IP and falls back to Express's request IP or socket address. It deliberately does not trust `X-Forwarded-For`, because Render appends to that header and client-supplied prefixes must not determine rate-limit identity.
 
-`TRUST_PROXY_HOPS` is an optional non-negative integer. Do not guess its value. Before setting it on the Render service, verify the actual staging request chain and confirm that a request with a forged `X-Forwarded-For` prefix still resolves to the real client address. Record the verified hop count in the Render service configuration. If it is unset, Express uses the socket peer address, so clients behind a shared proxy may share one rate-limit bucket. See `backend/RENDER-DEPLOYMENT.md` for the verification procedure.
-
-The current limiter uses process-local memory. If the service is later scaled to multiple instances, a shared store is required for a consistent global limit.
-
-## Legacy compatibility
-
-The existing Express service exposes `/api/admin/*`; equivalent NestJS routes are under `/api/v1/admin/*`. The legacy Express service remains deployed separately until staging verification and explicit production cutover approval.
+Both limiters use process-local memory. If the service is scaled to multiple instances, a shared rate-limit store is required for consistent service-wide limits. Keep the implementation and this document synchronized when the hosting proxy behavior changes.
 
 ## Release gates
 
 1. CI passes backend typecheck/build/tests and existing application checks.
 2. HTTP guard tests prove missing/invalid Owner ID sessions cannot access owner handlers; state-changing requests also require exact same-origin CSRF checks.
 3. Owner list/detail responses remain allowlisted and pagination is tested.
-4. Deploy to staging; verify Owner ID login/session restore/logout, same-origin dashboard behavior, CSRF rejection, and error handling.
-5. Verify Render proxy hop count and spoofed-forwarded-header handling before configuring `TRUST_PROXY_HOPS`.
+4. On an approved staging service, verify Owner ID login/session restore/logout, same-origin dashboard behavior, CSRF rejection, and error handling.
+5. Verify the client-IP and rate-limit behavior against the actual hosting request path.
 6. Exercise the NestJS API and dashboard in staging with staging Firebase/MongoDB credentials.
 7. Review MongoDB data parity/migration separately.
-8. Obtain explicit approval before production API URL changes, Render service deletion, Firestore write cutover, or any production data migration.
+8. Obtain explicit approval before production API URL changes, Firestore write cutover, or any production data migration.
 
 ## Safety boundary
 
-Do not modify the PWA Firestore persistence, Firebase Security Rules, existing Express Render service, or production data as part of dashboard integration. Do not remove the Express service from `render.yaml` before a separately approved cutover.
+Do not modify PWA Firestore persistence, Firebase Security Rules, or production data as part of dashboard integration. Do not recreate a retired backend service. Keep Firebase Cloud Functions independently deployed and preserve the current PWA data path until a separately reviewed cutover is approved.
