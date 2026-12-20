@@ -16,7 +16,7 @@ npx serve .
 
 ## Backend architecture
 
-There is exactly **one backend runtime**: the NestJS + TypeScript application in `backend/`. It hosts both the consumer API and the Owner Console (`/owner/`) on the same Render service. The former Express service has been retired and removed.
+There is exactly **one backend runtime**: the NestJS + TypeScript application in `backend/`. It hosts both the consumer API and the Owner Console (`/owner/`) on the same Render service.
 
 - Backend guide: `backend/README.md`
 - Render deployment: single service, rootDir `backend`, health check `/health`
@@ -34,14 +34,13 @@ npm run build:backend
 npm run test:backend
 ```
 
-GitHub Actions runs frontend regression tests, backend type-check/build/tests, JavaScript syntax checks, and the production PWA bundle build on pushes and pull requests.
+GitHub Actions runs frontend regression tests, backend type-check/build/tests, JavaScript syntax checks, and the production PWA bundle build on pushes and pull requests. The repository-wide CI workflow also verifies the React apps, Firebase Functions, Firestore rules emulator suite, and dependency advisories.
 
 ## Production build
 
 Run `node build.js` to generate the PWA bundle in `dist/`. Do not hand-edit generated output.
-Set `EASY_LIFE_API_BASE_URL` to the exact HTTPS origin of the NestJS
-Render service when building. The GitHub Pages workflow also reads this
-from the `EASY_LIFE_API_BASE_URL` repository variable.
+
+Set `EASY_LIFE_API_BASE_URL` to the exact HTTPS origin of the NestJS Render service when building. The GitHub Pages workflow also reads this from the `EASY_LIFE_API_BASE_URL` repository variable.
 
 ## Other deployment boundaries
 
@@ -50,10 +49,9 @@ from the `EASY_LIFE_API_BASE_URL` repository variable.
 - Firestore security rules and indexes: `firestore.rules` and `firestore.indexes.json`.
 - Firebase Hosting config: `firebase.json`.
 
-
 ## React consumer app migration
 
-A new React + TypeScript consumer app is being built in `web/` using Vite, Tailwind CSS v4, Radix/shadcn-style UI primitives and Framer Motion. It establishes the mobile-first glassmorphic Light/Dark design system and the first Home/Add/More/Settings UI slice.
+A React + TypeScript consumer app is being built in `web/` using Vite, Tailwind CSS v4, Radix/shadcn-style UI primitives and Framer Motion. It establishes the mobile-first glassmorphic Light/Dark design system and the first Home/Add/More/Settings UI slice.
 
 ```sh
 npm install --prefix web
@@ -73,4 +71,12 @@ npm run dev --prefix dashboard
 npm run build --prefix dashboard
 ```
 
-The dashboard currently displays illustrative sample financial data. It is a UI foundation, not yet connected to live account, transaction, or invoice records. Its production publishing route is intentionally not enabled by this change.
+The dashboard currently displays illustrative sample financial data. It is a UI foundation, not yet connected to live account, transaction, or invoice records. Its production publishing route is intentionally not enabled.
+
+## Project maintenance
+
+- [Project structure](PROJECT-STRUCTURE.md) — runtime ownership and repository map.
+- [Build guide](BUILD.md) — root PWA build and static deployment behavior.
+- [Deployment boundaries](DEPLOY.md) — which runtime owns each deployment.
+- [Cleanup and maintenance guide](CLEANUP-AND-MAINTENANCE.md) — safe dead-code removal, duplicate cleanup, verification, and documentation ownership.
+- [Setup and release checklist](SETUP-CHECKLIST.md) — environment and production readiness checks.

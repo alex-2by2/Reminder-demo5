@@ -75,7 +75,7 @@ Use a modern, restrained Liquid Glass interface inspired by current platform gla
 - No service-account key, MongoDB URI, owner password, session token, or protection allowlist is shipped to the browser.
 - Only render user fields and crash-report fields explicitly returned by the API.
 - Do not invent metrics or show fabricated sample records. Use explicit skeleton, empty, or error states until real staging data is returned.
-- Configure exact staging/production API origins and CORS separately. Never reuse the legacy Express URL as the NestJS API base URL.
+- The integrated Owner Console uses the NestJS service's same origin; it does not accept a separately configured browser API origin. Validate any future cross-origin consumer client against the explicit `FRONTEND_ORIGINS` allowlist, and never point clients at a retired Express API.
 
 ## Implementation gate
 
