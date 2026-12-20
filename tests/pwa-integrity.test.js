@@ -48,3 +48,10 @@ test("short landscape viewports hide off-screen speed-dial actions when the inst
   assert.match(styles, /body\.pwa-banner-visible #fabItemChat[\s\S]*bottom: calc\(var\(--elt-nav-height\)/);
   assert.match(styles, /@media \(max-height: 400px\) and \(max-width: 600px\)[\s\S]*#fabItemChat[\s\S]*bottom: calc\(var\(--elt-nav-height\) \+ var\(--elt-install-height\) \+ 98px/);
 });
+
+test("compact landscape Chat action stays separated from the floating action button", () => {
+  const styles = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+  const compactRules = styles.match(/@media \(max-height: 620px\) and \(max-width: 600px\)[\s\S]*?\n}/)?.[0] || "";
+  assert.match(compactRules, /#fabItemVoice,[\s\S]*#fabItemRecommend,[\s\S]*#fabItemSearch \{ display: none; \}/);
+  assert.match(compactRules, /#fabItemChat[\s\S]*bottom: calc\(var\(--elt-nav-height\) \+ var\(--elt-install-height\) \+ 98px/);
+});
