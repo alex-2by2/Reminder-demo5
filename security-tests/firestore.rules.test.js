@@ -146,6 +146,34 @@ test("shared workspace and wallet invite IDs accept legacy and hardened formats 
   await assertFails(getDoc(doc(unverified, "family_wallets/ABC234")));
 });
 
+test("shared workspace and wallet membership is capped at 100 accounts", async () => {
+  const members = [
+    "cap-owner@example.com",
+    ...Array.from({ length: 99 }, (_, index) => "member" + index + "@example.com"),
+  ];
+  const memberNames = Object.fromEntries(members.map((email) => [email, email.split("@")[0]]));
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, "workspaces/CAP234"), {
+      name: "Full workspace", ownerUid: "cap-owner", members, tasks: [],
+      createdAt: "2026-12-21T00:00:00.000Z",
+    });
+    await setDoc(doc(db, "family_wallets/WAL234"), {
+      name: "Full wallet", ownerUid: "cap-owner", members, memberNames, entries: [],
+      createdAt: "2026-12-21T00:00:00.000Z",
+    });
+  });
+
+  const newMember = user("new-member", "new-member@example.com");
+  await assertFails(updateDoc(doc(newMember, "workspaces/CAP234"), {
+    members: [...members, "new-member@example.com"],
+  }));
+  await assertFails(updateDoc(doc(newMember, "family_wallets/WAL234"), {
+    members: [...members, "new-member@example.com"],
+    memberNames: { ...memberNames, "new-member@example.com": "New Member" },
+  }));
+});
+
 test("workspace tasks require verified membership and matching creator UID", async () => {
   const owner = user("owner");
   const member = user("member");
