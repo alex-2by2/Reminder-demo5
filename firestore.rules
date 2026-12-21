@@ -32,7 +32,12 @@ service cloud.firestore {
       allow update: if request.auth != null
                     && request.auth.uid == uid
                     && !request.resource.data.diff(resource.data).affectedKeys()
-                         .hasAny(['isProUser', 'proExpiresAt', 'referredBy', 'referralCount']);
+                         .hasAny(['isProUser', 'proExpiresAt', 'referredBy', 'referralCount'])
+                    // A public referral/family ID may be backfilled once, but cannot
+                    // be changed later to impersonate another account's identifier.
+                    && (!('uniqueId' in resource.data)
+                        || resource.data.uniqueId == null
+                        || request.resource.data.uniqueId == resource.data.uniqueId);
       allow delete: if request.auth != null && request.auth.uid == uid;
 
       // payments/{paymentId} — billing history, written ONLY by the
@@ -81,7 +86,10 @@ service cloud.firestore {
                     && request.resource.data.userName is string
                     && (request.resource.data.habitXP_tasks is int || request.resource.data.habitXP_tasks is float)
                     && (request.resource.data.uniqueId == null
-                        || request.resource.data.uniqueId is string);
+                        || request.resource.data.uniqueId is string)
+                    && (!('uniqueId' in resource.data)
+                        || resource.data.uniqueId == null
+                        || request.resource.data.uniqueId == resource.data.uniqueId);
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
