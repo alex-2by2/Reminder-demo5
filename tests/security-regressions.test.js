@@ -280,3 +280,9 @@ test("install banner uses a dedicated entrance animation rather than the offline
   assert.match(styles, /\.pwa-banner \{[\s\S]*animation: elt-install-banner-enter/);
   assert.match(styles, /@keyframes elt-install-banner-enter[\s\S]*translateY\(16px\)[\s\S]*translateY\(0\)/);
 });
+
+test("task statistics escape user-controlled category labels before HTML rendering", () => {
+  const source = read("js/08-khata-family/04-planning.js");
+  assert.match(source, /<span>\$\{sanitizeHTML\(cat\)\}<\/span>/);
+  assert.doesNotMatch(source, /<span>\$\{cat\}<\/span>/);
+});
