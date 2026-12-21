@@ -2,7 +2,7 @@ import { after, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+import { deleteDoc, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 
 const rules = readFileSync(new URL("../firestore.rules", import.meta.url), "utf8");
 let testEnv;
@@ -178,17 +178,36 @@ test("family wallet entries require verified membership and matching payer UID",
       "wallet-member@example.com": "Member",
     },
   }));
-  await assertSucceeds(setDoc(doc(member, "family_wallets/DEF567/entries/entry-1"), {
-    paidByUid: "wallet-member",
+  const validEntry = {
+    id: "entry-1",
+    desc: "Groceries",
     amount: 25,
+    paidBy: "wallet-member@example.com",
+    paidByUid: "wallet-member",
+    date: "2026-12-21",
+    splitAmong: ["wallet-owner@example.com", "wallet-member@example.com"],
+  };
+  const entryRef = doc(member, "family_wallets/DEF567/entries/entry-1");
+  await assertSucceeds(setDoc(entryRef, validEntry));
+  await assertFails(setDoc(doc(member, "family_wallets/DEF567/entries/negative"), {
+    ...validEntry, id: "negative", amount: -25,
+  }));
+  await assertFails(setDoc(doc(member, "family_wallets/DEF567/entries/zero"), {
+    ...validEntry, id: "zero", amount: 0,
   }));
   await assertFails(setDoc(doc(member, "family_wallets/DEF567/entries/forged"), {
-    paidByUid: "wallet-owner",
-    amount: 25,
+    ...validEntry, id: "forged", paidBy: "wallet-owner@example.com", paidByUid: "wallet-owner",
   }));
+  await assertFails(setDoc(doc(member, "family_wallets/DEF567/entries/invalid-split"), {
+    ...validEntry, id: "invalid-split", splitAmong: ["outsider@example.com"],
+  }));
+  await assertFails(setDoc(doc(member, "family_wallets/DEF567/entries/extra-field"), {
+    ...validEntry, id: "extra-field", isPro: true,
+  }));
+  await assertFails(updateDoc(entryRef, { amount: -500 }));
+  await assertSucceeds(deleteDoc(entryRef));
   await assertFails(setDoc(doc(outsider, "family_wallets/DEF567/entries/outsider"), {
-    paidByUid: "wallet-outsider",
-    amount: 25,
+    ...validEntry, id: "outsider", paidBy: "wallet-outsider@example.com", paidByUid: "wallet-outsider",
   }));
 });
 
