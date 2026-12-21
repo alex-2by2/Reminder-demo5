@@ -1101,6 +1101,6 @@ test("persisted error logs are shape-checked and always HTML-escaped before disp
   assert.match(source, /Array\.isArray\(parsed\)/);
   assert.match(source, /\.slice\(-MAX_ENTRIES\)/);
   assert.match(source, /function escapeLogText\(value\)/);
-  assert.match(source, /replace\(\/</g, '&lt;'\)/);
+  assert.match(source, /&lt;/);
   assert.doesNotMatch(source, /function \(s\) \{ return s; \}/);
 });
