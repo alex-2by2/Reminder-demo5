@@ -400,6 +400,7 @@
       if (state.page === 'overview') loadOverview();
       if (state.page === 'users') loadUsers(true);
       if (state.page === 'crashes') loadCrashes(false);
+      if (state.page === 'activity') loadActivity();
       if (state.page === 'referrals') loadReferrals();
     });
     document.querySelectorAll('.nav-item').forEach((button) => button.addEventListener('click', () => setPage(button.dataset.page)));
