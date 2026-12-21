@@ -73,3 +73,12 @@ test("compact landscape Chat action stays separated from the floating action but
   assert.match(compactRules, /#fabItemVoice,[\s\S]*#fabItemRecommend,[\s\S]*#fabItemSearch \{ display: none; \}/);
   assert.match(compactRules, /#fabItemChat[\s\S]*bottom: calc\(var\(--elt-nav-height\) \+ var\(--elt-install-height\) \+ 98px/);
 });
+
+test("bundled PWA cache version changes when any deployed app-shell asset changes", () => {
+  const build = fs.readFileSync(path.join(root, "build.js"), "utf8");
+  assert.match(build, /require\("node:crypto"\)/);
+  assert.match(build, /crypto\.createHash\("sha256"\)/);
+  assert.match(build, /for \(const url of deployPrecache\)/);
+  assert.match(build, /assetHash\.update\(url\)/);
+  assert.match(build, /-pages-\$\{assetVersion\}/);
+});
