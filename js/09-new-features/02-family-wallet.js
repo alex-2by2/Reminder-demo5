@@ -34,15 +34,15 @@
         else await loadActiveWallet();
     }
 
-    function getActiveFamilyWallet() {
-        const active = safeStorage('activeFamilyWallet', null);
+    function safeStorage('activeFamilyWallet', null) {
+        const active = getActiveFamilyWallet();
         if (!active || typeof active !== 'object' || Array.isArray(active)
             || typeof active.code !== 'string' || !/^[A-Z0-9]{6,12}$/.test(active.code)) return null;
         return { ...active, name: typeof active.name === 'string' ? active.name : 'Family wallet' };
     }
 
     async function loadActiveWallet() {
-        const active = safeStorage('activeFamilyWallet', null);
+        const active = getActiveFamilyWallet();
         const setup = document.getElementById('familyWalletSetup');
         const activeEl = document.getElementById('familyWalletActive');
         if (!active) { setup.style.display = 'block'; activeEl.style.display = 'none'; return; }
@@ -105,7 +105,7 @@
     }
 
     async function syncFamilyWallet() {
-        const active = safeStorage('activeFamilyWallet', null);
+        const active = getActiveFamilyWallet();
         if (!active) return;
         try {
             const doc = await db.collection('family_wallets').doc(active.code).get();
@@ -173,7 +173,7 @@
     }
 
     async function addWalletEntry() {
-        const active = safeStorage('activeFamilyWallet', null);
+        const active = getActiveFamilyWallet();
         if (!active || !currentUser) return;
         const desc = document.getElementById('familyWalletDescInput').value.trim();
         const amount = safeNum(document.getElementById('familyWalletAmtInput').value);
@@ -199,7 +199,7 @@
     }
 
     async function deleteWalletEntry(id) {
-        const active = safeStorage('activeFamilyWallet', null);
+        const active = getActiveFamilyWallet();
         if (!active) return;
         try {
             const ref = db.collection('family_wallets').doc(active.code);
