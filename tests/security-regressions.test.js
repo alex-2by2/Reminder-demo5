@@ -286,3 +286,14 @@ test("task statistics escape user-controlled category labels before HTML renderi
   assert.match(source, /<span>\$\{sanitizeHTML\(cat\)\}<\/span>/);
   assert.doesNotMatch(source, /<span>\$\{cat\}<\/span>/);
 });
+
+test("project colors are validated before interpolation into inline styles", () => {
+  const projects = read("js/03-wellbeing/01-notifications-projects.js");
+  const detail = read("js/04-ai-calendar/03-workspace.js");
+  const reminders = read("js/02-tasks/03-reminders-core.js");
+  assert.match(projects, /function normalizeProjectColor\(value\)[\s\S]*\^#\[0-9a-f\]\{6\}\$/i);
+  assert.match(detail, /const projectColor = normalizeProjectColor\(proj\.color\)/);
+  assert.doesNotMatch(detail, /color:\$\{proj\.color\}/);
+  assert.match(reminders, /const projectColor = normalizeProjectColor\(proj\.color\)/);
+  assert.doesNotMatch(reminders, /background:\$\{proj\.color\}/);
+});
