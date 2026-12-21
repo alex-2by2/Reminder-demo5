@@ -57,7 +57,8 @@
         });
         const maxH = 10;
         container.innerHTML = last7.map(date => {
-            const h = sleepLog[date] || 0;
+            const rawHours = Number(sleepLog[date]);
+            const h = Number.isFinite(rawHours) && rawHours >= 0 && rawHours <= 24 ? rawHours : 0;
             const pct = Math.min(100, (h / maxH) * 100);
             const color = h === 0 ? '#e5e5ea' : h < 6 ? '#ff9500' : '#34c759';
             return `<div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;">
