@@ -82,3 +82,25 @@ test("bundled PWA cache version changes when any deployed app-shell asset change
   assert.match(build, /assetHash\.update\(url\)/);
   assert.match(build, /-pages-\$\{assetVersion\}/);
 });
+
+test("light-theme muted text tokens meet WCAG AA contrast on the page surface", () => {
+  const styles = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+  const readToken = (name) => {
+    const matches = [...styles.matchAll(new RegExp(name + "\\s*:\\s*(#[0-9a-f]{6})\\s*;", "gi"))];
+    return matches.length ? matches[matches.length - 1][1] : null;
+  };
+  const luminance = (hex) => {
+    const channels = [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16) / 255)
+      .map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+  };
+  const contrast = (foreground, background) => {
+    const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+    return (values[0] + 0.05) / (values[1] + 0.05);
+  };
+  for (const token of ["--ui-muted", "--muted"]) {
+    const value = readToken(token);
+    assert.ok(value, token + " must have a light-theme color token");
+    assert.ok(contrast(value, "#f4f1fb") >= 4.5, token + " must meet 4.5:1 normal-text contrast");
+  }
+});
