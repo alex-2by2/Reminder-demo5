@@ -311,6 +311,25 @@ test("payment controls and unlisted collections remain server-only", async () =>
   await assertFails(setDoc(doc(alice, "unexpected/private"), { value: "no access" }));
 });
 
+test("Owner activity audit records are inaccessible to client Firestore SDKs", async () => {
+  const alice = user("alice");
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "owner_activity/activity-1"), {
+      ownerId: "configured-owner",
+      action: "user_disable_attempted",
+      targetUid: "alice",
+      createdAt: "2026-12-21T10:00:00.000Z",
+    });
+  });
+  await assertFails(getDoc(doc(alice, "owner_activity/activity-1")));
+  await assertFails(setDoc(doc(alice, "owner_activity/fake"), {
+    ownerId: "alice",
+    action: "user_disable_attempted",
+    targetUid: "bob",
+    createdAt: "2026-12-21T10:00:00.000Z",
+  }));
+});
+
 test("referral attribution and counts are server-owned", async () => {
   const alice = user("alice");
   const profile = doc(alice, "users/alice");
