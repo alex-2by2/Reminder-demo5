@@ -753,3 +753,11 @@ test("global search and engagement reports guard malformed text and numeric fiel
   assert.match(engagement, /Number\.isFinite\(cost\) && cost >= 0/);
   assert.match(engagement, /Number\(w\.id\) !== safeId/);
 });
+
+test("recurring expenses are validated before generating finance entries", () => {
+  const source = read("js/07-automation/03-engagement-reports.js");
+  assert.match(source, /typeof e\.name !== 'string'/);
+  assert.match(source, /Number\.isFinite\(amount\) \|\| amount <= 0/);
+  assert.match(source, /\['daily', 'weekly', 'monthly'\]\.includes\(e\.freq\)/);
+  assert.match(source, /addExpenseEntry\(e\.name\.trim\(\), amount/);
+});
