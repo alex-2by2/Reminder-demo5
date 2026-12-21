@@ -128,7 +128,7 @@
         const defaults = { morning:false, overdue:true, birthday:true, budget:true, habit:true, evening:false, quietFrom:'22:00', quietTo:'07:00' };
         const stored = safeStorage('smartSettings', defaults);
         if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return defaults;
-        const validTime = value => typeof value === 'string' && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(value);
+        const validTime = value => typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
         return {
             ...defaults,
             ...stored,
