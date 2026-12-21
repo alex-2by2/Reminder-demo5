@@ -220,7 +220,7 @@
         showToast('Trip added! ✈️','success')
     }
     function renderTrips(){const c=document.getElementById('tripsList');if(!c)return;const d=getTravelData();c.innerHTML=d.trips.map(t=>{const days=t.from&&t.to?Math.ceil((new Date(t.to)-new Date(t.from))/86400000)+1:null;return`<div class="trip-item"><div><b style="font-size:13px">✈️ ${sanitizeHTML(t.name||'')}</b>${t.dest?`<br><span style="font-size:11px;color:var(--primary)">📍${sanitizeHTML(t.dest)}</span>`:''}${t.from?`<br><span style="font-size:11px;color:#8e8e93">${sanitizeHTML(String(t.from||''))}→${sanitizeHTML(String(t.to||'?'))}${days?` (${days}d)`:''}</span>`:''}</div><button onclick="deleteTrip(${Number(t.id)})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px">✖</button></div>`}).join('')||emptyStateHTML('✈️', 'No trips.')}
-    function deleteTrip(id){const d=getTravelData();d.trips=d.trips.filter(x=>x.id!==id);saveTravelData(d);renderTrips()}
+    function deleteTrip(id){const safeId=Number(id);if(!Number.isSafeInteger(safeId)||safeId<0)return;const d=getTravelData();d.trips=d.trips.filter(x=>Number(x.id)!==safeId);saveTravelData(d);renderTrips()}
     function addPackingItem(){
         const nameInput = document.getElementById('packItemInput');
         const catInput = document.getElementById('packCatInput');
@@ -235,8 +235,8 @@
         nameInput.value='';
     }
     function renderPackingList(){const c=document.getElementById('packingList');if(!c)return;const d=getTravelData();const done=d.packing.filter(x=>x.packed).length;c.innerHTML=`<p style="font-size:12px;color:#8e8e93;margin:0 0 10px">✅ ${done}/${d.packing.length} packed</p>`+d.packing.map(item=>`<div class="packing-item"><input type="checkbox" ${item.packed?'checked':''} onchange="togglePackItem(${Number(item.id)})" style="width:18px;height:18px;margin:0;flex-shrink:0"><span style="flex:1;font-size:13px;${item.packed?'text-decoration:line-through;opacity:0.5':''}">${sanitizeHTML(item.name||'')}</span><span style="font-size:10px;color:#8e8e93">${sanitizeHTML(String(item.cat||'').split(' ')[0])}</span><button onclick="deletePackItem(${Number(item.id)})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:14px">✖</button></div>`).join('')||emptyStateHTML('📋', 'Empty.')}
-    function togglePackItem(id){const d=getTravelData();const i=d.packing.find(x=>x.id===id);if(i)i.packed=!i.packed;saveTravelData(d);renderPackingList()}
-    function deletePackItem(id){const d=getTravelData();d.packing=d.packing.filter(x=>x.id!==id);saveTravelData(d);renderPackingList()}
+    function togglePackItem(id){const safeId=Number(id);if(!Number.isSafeInteger(safeId)||safeId<0)return;const d=getTravelData();const i=d.packing.find(x=>Number(x.id)===safeId);if(i)i.packed=!i.packed;saveTravelData(d);renderPackingList()}
+    function deletePackItem(id){const safeId=Number(id);if(!Number.isSafeInteger(safeId)||safeId<0)return;const d=getTravelData();d.packing=d.packing.filter(x=>Number(x.id)!==safeId);saveTravelData(d);renderPackingList()}
 
     // ATTENDANCE
     function getAttData(){const stored=safeStorage('attData',{subjects:[]});return stored&&typeof stored==='object'&&!Array.isArray(stored)?{...stored,subjects:Array.isArray(stored.subjects)?stored.subjects.filter(item=>item&&typeof item==='object'):[]}: {subjects:[]}}    function saveAttData(d){localStorage.setItem('attData',JSON.stringify(d));syncToCloud()}
@@ -304,7 +304,7 @@
         showToast('Life event added! 🌟','success')
     }
     function renderLifeEvents(){const c=document.getElementById('lifeEventsContainer');if(!c)return;const events=getLifeEvents();if(!events.length){c.innerHTML=emptyStateHTML('🌟', 'No events yet. Add your milestones!');return}c.innerHTML=events.map(e=>{const eventId=Number(e.id);if(!Number.isSafeInteger(eventId)||eventId<0)return '';const eventColor=typeof e.color==='string'&&/^#[0-9a-f]{6}$/i.test(e.color)?e.color:'#5e5ce6';const dt=new Date(e.date+'T00:00:00');const da=Math.floor((new Date()-dt)/86400000);const label=da===0?'Today!':da>0?`${da} days ago`:`in ${Math.abs(da)} days`;return`<div class="life-event-item"><div class="life-event-dot" style="background:${eventColor}"></div><div style="flex:1"><div style="font-size:15px;font-weight:700">${sanitizeHTML(e.emoji||'')} ${sanitizeHTML(e.name||'')}</div><div style="font-size:11px;color:#8e8e93;margin-top:2px">📅 ${dt.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'})}·${label}</div></div><button onclick="deleteLifeEvent(${eventId})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px">✖</button></div>`}).join('')}
-    function deleteLifeEvent(id){saveLifeEvents(getLifeEvents().filter(x=>x.id!==id));renderLifeEvents()}
+    function deleteLifeEvent(id){const safeId=Number(id);if(!Number.isSafeInteger(safeId)||safeId<0)return;saveLifeEvents(getLifeEvents().filter(x=>Number(x.id)!==safeId));renderLifeEvents()}
 
     // SUBSCRIPTIONS
     function getSubs(){const stored=safeStorage('subscriptions',[]);return Array.isArray(stored)?stored.filter(item=>item&&typeof item==='object'):[]}
@@ -332,7 +332,7 @@
     }
     function renderSubSummary(){const el=document.getElementById('subSummary');if(!el)return;const subs=getSubs();const m=subs.reduce((s,x)=>s+(x.freq==='yearly'?x.amount/12:x.freq==='weekly'?x.amount*4.33:x.amount),0);el.innerHTML=`<p style="margin:0;font-size:13px;font-weight:700">Monthly:<span style="color:var(--primary)"> ₹${m.toFixed(0)}</span> &nbsp; Yearly:<span style="color:#ff3b30"> ₹${(m*12).toFixed(0)}</span></p>`}
     function renderSubList(){const c=document.getElementById('subList');if(!c)return;const subs=getSubs();const today=getTodayStr();c.innerHTML=subs.map(s=>{const subId=Number(s.id);if(!Number.isSafeInteger(subId)||subId<0)return '';const amount=Number(s.amount);const safeAmount=Number.isFinite(amount)?amount:0;const dl=s.renew?Math.ceil((new Date(s.renew)-new Date(today))/86400000):null;const col=dl!==null&&dl<=3?'#ff3b30':dl!==null&&dl<=7?'#ff9500':'#8e8e93';return`<div class="sub-item"><div><b style="font-size:13px">${sanitizeHTML(s.name||'')}</b><br><span style="font-size:11px;color:${col}">${s.renew?`Renews:${sanitizeHTML(String(s.renew))}${dl!==null?` · ${dl<0?'⚠️Overdue':dl+'d'}`:''}`:'No date'}</span></div><div style="display:flex;align-items:center;gap:8px"><span style="font-weight:700;font-size:13px">₹${safeAmount}/${s.freq==='monthly'?'mo':s.freq==='yearly'?'yr':'wk'}</span><button onclick="deleteSub(${subId})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px">✖</button></div></div>`}).join('')||emptyStateHTML('💳', 'No subscriptions.')}
-    function deleteSub(id){saveSubs(getSubs().filter(x=>x.id!==id));renderSubSummary();renderSubList()}
+    function deleteSub(id){const safeId=Number(id);if(!Number.isSafeInteger(safeId)||safeId<0)return;saveSubs(getSubs().filter(x=>Number(x.id)!==safeId));renderSubSummary();renderSubList()}
 
     // SECRET SPACE
     function openSecretModal(){
