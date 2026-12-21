@@ -931,3 +931,10 @@ test("ledger transactions reject invalid amounts and transaction types", () => {
   assert.match(source, /currentKhataEntryType !== 'gave' && currentKhataEntryType !== 'got'/);
   assert.match(source, /Number\.isFinite\(Number\(e\.amount\)\) && Number\(e\.amount\) >= 0/);
 });
+
+test("family wallet entry actions validate membership arrays and user email", () => {
+  const source = read("js/09-new-features/02-family-wallet.js");
+  assert.match(source, /const members = Array\.isArray\(data\.members\)/);
+  assert.match(source, /typeof currentUser\.email === 'string'/);
+  assert.match(source, /splitAmong: members/);
+});
