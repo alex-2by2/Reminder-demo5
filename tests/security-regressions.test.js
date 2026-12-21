@@ -713,3 +713,9 @@ test("smart notification settings validate booleans and 24-hour time values", ()
   assert.match(source, /quietTo: validTime\(stored\.quietTo\)/);
   assert.match(source, /morning: typeof stored\.morning === 'boolean'/);
 });
+
+test("ledger storage getter validates party and entry arrays", () => {
+  const source = read("js/08-khata-family/01-khata.js");
+  assert.match(source, /parties: Array\.isArray\(stored\.parties\)/);
+  assert.match(source, /entries: Array\.isArray\(stored\.entries\)/);
+});
