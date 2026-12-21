@@ -128,13 +128,16 @@ export class UsersService {
       if (!snapshots.empty) await this.deleteRefsInBatches(db, snapshots.docs.map((snapshot) => snapshot.ref));
     }
 
+    const referralClaims = await db.collection('referral_claims').where('referrerUid', '==', uid).get();
+    if (!referralClaims.empty) {
+      await this.deleteRefsInBatches(db, referralClaims.docs.map((snapshot) => snapshot.ref));
+    }
+
     if (typeof email === 'string' && email) {
       const sharedShares = await db.collection('shared_tasks')
         .where('toEmail', '==', email.toLowerCase()).get();
       if (!sharedShares.empty) {
-        const batch = db.batch();
-        for (const snapshot of sharedShares.docs) batch.delete(snapshot.ref);
-        await batch.commit();
+        await this.deleteRefsInBatches(db, sharedShares.docs.map((snapshot) => snapshot.ref));
       }
     }
   }
