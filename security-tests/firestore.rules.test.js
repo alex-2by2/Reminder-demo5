@@ -75,7 +75,7 @@ test("public profiles expose only the explicit public allowlist", async () => {
     uniqueId: "ELT-IMPERSONATED",
   }));
   await assertSucceeds(setDoc(doc(alice, "public_profiles/alice-backfill"), {
-    userName: "Alice", habitXP_tasks: 0,
+    userName: "Alice", habitXP_tasks: 0, uniqueId: null,
   }));
   await assertSucceeds(updateDoc(doc(alice, "public_profiles/alice-backfill"), {
     uniqueId: "ELT-BACKFILL",
