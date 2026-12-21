@@ -301,7 +301,7 @@
     // ============================================================
     // POMODORO HISTORY
     // ============================================================
-    function getPomoHistory() { return safeStorage('pomodoroHistory', []); }
+    function getPomoHistory() { const stored = safeStorage('pomodoroHistory', []); return Array.isArray(stored) ? stored.filter(item => item && typeof item === 'object') : []; }
     function logPomoSession(taskName, mins) {
         const hist = getPomoHistory();
         hist.unshift({id:Date.now(), task:taskName||'Focus Session', mins, date:getTodayStr(), time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})});
