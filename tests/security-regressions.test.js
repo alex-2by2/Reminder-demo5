@@ -661,3 +661,17 @@ test("birthday, chore and quick-note helpers validate stored record shapes and I
   assert.match(source, /function toggleChore\(id\)[\s\S]*?Number\(x\.id\) === safeId/);
   assert.match(source, /function pinNote\(id\)[\s\S]*?Number\(x\.id\)===safeId/);
 });
+
+test("finance student journal and lifestyle getters normalize stored collection shapes", () => {
+  const finance = read("js/05-work-finance/02-finance.js");
+  const student = read("js/05-work-finance/03-student-journal.js");
+  const life = read("js/06-lifestyle/01-life-admin.js");
+  const settings = read("js/06-lifestyle/02-settings-core.js");
+  assert.match(finance, /Array\.isArray\(data\[key\]\)\?data\[key\]\.filter/);
+  assert.match(student, /exams:Array\.isArray\(data\.exams\)/);
+  assert.match(student, /subjects:Array\.isArray\(data\.subjects\)/);
+  assert.match(student, /!Array\.isArray\(stored\)\?stored:\{\}/);
+  assert.match(life, /Object\.fromEntries\(Object\.entries\(rawLists\)/);
+  assert.match(life, /function getMeds\(\)\{const stored=safeStorage/);
+  assert.match(settings, /function getPomoHistory\(\) \{ const stored = safeStorage/);
+});
