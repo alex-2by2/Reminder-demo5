@@ -894,3 +894,10 @@ test("emergency contact deletion normalizes numeric identifiers", () => {
   assert.match(source, /function deleteEmergencyContact\(id\)[\s\S]*?const safeId = Number\(id\)/);
   assert.match(source, /Number\(contact\.id\) !== safeId/);
 });
+
+test("reward deletion and redemption normalize reward identifiers", () => {
+  const source = read("js/07-automation/04-gamification.js");
+  assert.match(source, /function deleteReward\(id\)[\s\S]*?const safeId = Number\(id\)/);
+  assert.match(source, /function redeemReward\(id\)[\s\S]*?const safeId = Number\(id\)/);
+  assert.match(source, /Number\(item\.id\) === safeId/);
+});
