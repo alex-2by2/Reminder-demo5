@@ -880,3 +880,11 @@ test("ledger balance and deletion handlers normalize party and entry IDs", () =>
   assert.match(source, /Number\(e\.partyId\) === Number\(currentKhataPartyId\)/);
   assert.match(source, /function deleteKhataEntry\(entryId\)[\s\S]*?const safeId = Number\(entryId\)/);
 });
+
+test("finance summaries tolerate malformed dates and amounts", () => {
+  const finance = read("js/05-work-finance/02-finance.js");
+  const summary = read("js/07-automation/03-engagement-reports.js");
+  assert.match(finance, /typeof e\.date==='string'&&e\.date\.startsWith\(ms\)/);
+  assert.match(summary, /typeof e\.date === 'string' && e\.date\.startsWith\(ms\)/);
+  assert.match(summary, /Number\.isFinite\(amount\)&&amount>=0/);
+});
