@@ -513,3 +513,11 @@ test("life events and subscriptions validate colors, amounts and action IDs", ()
   assert.match(source, /const safeAmount=Number\.isFinite\(amount\)/);
   assert.match(source, /deleteSub\(\$\{subId\}\)/);
 });
+
+test("ledger party and entry IDs are validated before inline actions", () => {
+  const source = read("js/08-khata-family/01-khata.js");
+  assert.match(source, /const partyId = Number\(p\.id\)/);
+  assert.match(source, /openKhataPartyModal\(\$\{partyId\}\)/);
+  assert.match(source, /const entryId = Number\(e\.id\)/);
+  assert.match(source, /deleteKhataEntry\(\$\{entryId\}\)/);
+});
