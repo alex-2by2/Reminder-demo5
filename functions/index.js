@@ -60,11 +60,18 @@ async function checkAndIncrementUsage(uid) {
   await db.runTransaction(async (tx) => {
     const doc = await tx.get(ref);
     const globalDoc = await tx.get(globalRef);
-    const globalCount = globalDoc.exists ? globalDoc.data().count : 0;
+    const globalCount = globalDoc.exists ? globalDoc.data()?.count : 0;
+    if (!Number.isSafeInteger(globalCount) || globalCount < 0) {
+      throw new HttpsError("internal", "AI usage data is invalid. Please contact support.");
+    }
     if (globalCount >= GLOBAL_DAILY_LIMIT) throw new HttpsError("resource-exhausted", "Daily AI capacity reached. Try again tomorrow.");
-    tx.set(globalRef, { count: globalCount + 1 });
-    const data = doc.exists ? doc.data() : null;
 
+    const data = doc.exists ? doc.data() : null;
+    if (data && data.date === today && (!Number.isSafeInteger(data.count) || data.count < 0)) {
+      throw new HttpsError("internal", "AI usage data is invalid. Please contact support.");
+    }
+
+    tx.set(globalRef, { count: globalCount + 1 });
     if (!data || data.date !== today) {
       // First call today (or first call ever) — reset the counter.
       tx.set(ref, { date: today, count: 1 });
