@@ -13,7 +13,13 @@ describe('UsersService', () => {
   } as any;
   const service = new UsersService(model, reminderModel, firebase);
 
-  beforeEach(() => findOneAndUpdate.mockReset());
+  beforeEach(() => {
+    findOneAndUpdate.mockReset();
+    (model.deleteMany as jest.Mock).mockReset();
+    reminderModel.deleteMany.mockReset();
+    firebase.getFirestore.mockReset();
+    firebase.getAuth.mockReset();
+  });
 
   it('creates or updates only the profile matching the verified Firebase UID', async () => {
     const now = new Date('2026-10-31T10:00:00.000Z');
