@@ -132,6 +132,14 @@ export class UsersService {
     if (!referralClaims.empty) {
       await this.deleteRefsInBatches(db, referralClaims.docs.map((snapshot) => snapshot.ref));
     }
+    const referredUsers = await db.collection('users').where('referredBy', '==', uid).get();
+    for (let offset = 0; offset < referredUsers.docs.length; offset += 450) {
+      const batch = db.batch();
+      for (const snapshot of referredUsers.docs.slice(offset, offset + 450)) {
+        batch.update(snapshot.ref, { referredBy: FieldValue.delete() });
+      }
+      await batch.commit();
+    }
 
     if (typeof email === 'string' && email) {
       const sharedShares = await db.collection('shared_tasks')
