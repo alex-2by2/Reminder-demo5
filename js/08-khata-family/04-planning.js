@@ -45,7 +45,7 @@
         tasksEl.innerHTML = `<h5 style="font-size:13px;font-weight:700;margin:8px 0 10px;">${selectedLabel}</h5>` +
             (dayTasks.length ? dayTasks.map(t => {
                 const taskId = Number(t.id);
-                if (!Number.isSafeInteger(taskId) || taskId < 0) return '';
+                if (!Number.isFinite(taskId) || taskId < 0) return '';
                 const taskTime = new Date(t.time);
                 const timeLabel = Number.isFinite(taskTime.getTime()) ? taskTime.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) : '';
                 return `
