@@ -857,3 +857,10 @@ test("recipe deletion normalizes IDs and clears matching meal-plan slots", () =>
   assert.match(source, /Number\(recipe\.id\) !== safeId/);
   assert.match(source, /Number\(plan\[date\]\[slot\]\) === safeId/);
 });
+
+test("finance deletion allowlists data collections and normalizes entry IDs", () => {
+  const source = read("js/05-work-finance/02-finance.js");
+  assert.match(source, /const allowed=\['expenses','income','budgets','bills','emis','investments'\]/);
+  assert.match(source, /Number\.isFinite\(safeId\)/);
+  assert.match(source, /Number\(e\.id\)!==safeId/);
+});
