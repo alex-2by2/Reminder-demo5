@@ -492,7 +492,7 @@
                         <input type="checkbox" checked id="imp_${i}" style="margin:2px 0 0;flex-shrink:0;width:18px;height:18px;">
                         <div style="flex:1;">
                             <b style="font-size:13px;">${sanitizeHTML(t.task)}</b>
-                            <br><span style="font-size:11px;color:#8e8e93;">${t.time||'No time'} · ${t.priority||'medium'}</span>
+                            <br><span style="font-size:11px;color:#8e8e93;">${sanitizeHTML(String(t.time||'No time'))} · ${sanitizeHTML(String(t.priority||'medium'))}</span>
                             ${t.notes ? `<br><span style="font-size:11px;color:#8e8e93;font-style:italic;">${sanitizeHTML(t.notes)}</span>` : ''}
                         </div>
                     </div>`).join('') +
