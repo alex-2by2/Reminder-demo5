@@ -637,3 +637,18 @@ test("account deletion removes a user's shared workspace and wallet contribution
   assert.match(source, /offset \+= 450/);
   assert.match(source, /deleteRefsInBatches\(db, contributionRefs\)/);
 });
+
+test("core reminder and navigation behavior no longer depends on redundant override wrappers", () => {
+  const reminders = read("js/02-tasks/03-reminders-core.js");
+  const engagement = read("js/07-automation/03-engagement-reports.js");
+  const navigation = read("js/01-core/02-navigation-auth.js");
+  const more = read("js/08-khata-family/02-more-page.js");
+  const notifications = read("js/03-wellbeing/01-notifications-projects.js");
+  const family = read("js/08-khata-family/03-family-profile.js");
+  assert.match(reminders, /r\.updatedAt = Date\.now\(\)/);
+  assert.doesNotMatch(engagement, /_origToggleStatus|_origLoadReminders/);
+  assert.match(navigation, /typeof updateMorePageLabel === 'function'/);
+  assert.doesNotMatch(more, /_origSwitchPage/);
+  assert.match(notifications, /typeof isQuietHours === 'function' && isQuietHours\(\)/);
+  assert.doesNotMatch(family, /_origShowPush|_origCheckMorning/);
+});
