@@ -70,7 +70,7 @@
         setEl('shiftCardTime', shift.start ? shift.start + ' – ' + shift.end : 'Day off 🎉 Enjoy!');
         const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
         const nextShift = getShiftForDate(formatDateLocal(tomorrow));
-        setEl('shiftCardNext', nextShift ? 'Tomorrow<br>' + nextShift.icon + ' ' + nextShift.name : '', true);
+        setEl('shiftCardNext', nextShift ? 'Tomorrow<br>' + sanitizeHTML(String(nextShift.icon || '')) + ' ' + sanitizeHTML(String(nextShift.name || '')) : '', true);
     }
 
     // --- Shift Modal & Tabs ---
@@ -105,14 +105,20 @@
     }
 
     // --- Shift Types ---
+    function normalizeShiftColor(value) {
+        return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : '#007aff';
+    }
+
     function renderShiftTypes() {
         const cfg = getShiftConfig();
         const container = document.getElementById('shiftTypesContainer');
         if (!container) return;
-        container.innerHTML = cfg.types.map(t => `
+        container.innerHTML = cfg.types.map(t => {
+            const shiftColor = normalizeShiftColor(t.color);
+            return `
             <div style="display:flex; justify-content:space-between; align-items:center; background:#f2f2f7; padding:10px 12px; border-radius:10px; margin-bottom:6px;">
                 <div style="display:flex; align-items:center; gap:8px; font-size:13px;">
-                    <div style="width:10px; height:10px; border-radius:50%; background:${t.color}; flex-shrink:0;"></div>
+                    <div style="width:10px; height:10px; border-radius:50%; background:${shiftColor}; flex-shrink:0;"></div>
                     <span>${sanitizeHTML(t.icon||'')} <b>${sanitizeHTML(t.name||'')}</b></span>
                     <span style="font-size:11px; color:#8e8e93;">${t.start ? t.start+'–'+t.end : 'All day off'}</span>
                     ${t.rate ? `<span style="font-size:10px; color:#34c759; font-weight:700;">₹${t.rate}/hr</span>` : ''}
@@ -120,7 +126,8 @@
                 </div>
                 <button onclick="deleteShiftType(${t.id})" style="background:#ffe5e5; color:#ff3b30; border:none; border-radius:8px; padding:5px 9px; cursor:pointer; font-size:12px;">🗑️</button>
             </div>
-        `).join('');
+        `;
+        }).join('');
         renderShiftPatternBuilder();
     }
 
