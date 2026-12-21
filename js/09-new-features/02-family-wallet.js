@@ -120,7 +120,7 @@
             document.getElementById('familyWalletMemberCount').innerText = data.members.length;
             const entriesRef = db.collection('family_wallets').doc(active.code).collection('entries');
             const entrySnapshot = await entriesRef.get();
-            let entries = entrySnapshot.docs.map(entryDoc => ({ id: entryDoc.id, ...(entryDoc.data() || {}) }));
+            let entries = entrySnapshot.docs.map(entryDoc => ({ ...(entryDoc.data() || {}), id: entryDoc.id }));
             if (!entrySnapshot.size && Array.isArray(data.entries) && data.entries.length) {
                 const batch = db.batch();
                 data.entries.forEach(entry => batch.set(entriesRef.doc(String(entry.id)), entry));
