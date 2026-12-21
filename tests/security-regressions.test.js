@@ -841,3 +841,12 @@ test("vehicle reminder rendering validates IDs and deletion normalizes identifie
   assert.match(source, /function deleteVehicle\(id\)\{const safeId=Number\(id\)/);
   assert.match(source, /Number\(x\.id\)!==safeId/);
 });
+
+test("life event subscription and travel actions normalize stored IDs", () => {
+  const source = read("js/06-lifestyle/01-life-admin.js");
+  assert.match(source, /function deleteLifeEvent\(id\)\{const safeId=Number\(id\)/);
+  assert.match(source, /function deleteSub\(id\)\{const safeId=Number\(id\)/);
+  assert.match(source, /function deleteTrip\(id\)\{const safeId=Number\(id\)/);
+  assert.match(source, /function togglePackItem\(id\)\{const safeId=Number\(id\)/);
+  assert.match(source, /function deletePackItem\(id\)\{const safeId=Number\(id\)/);
+});
