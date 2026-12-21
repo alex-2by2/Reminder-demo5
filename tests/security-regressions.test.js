@@ -1018,5 +1018,6 @@ test("legal document revision and both consent gates stay in sync", () => {
   assert.match(privacy, /Firebase Cloud Messaging for push notifications/);
   assert.match(privacy, /MongoDB Atlas/);
   assert.match(privacy, /Render:/);
+  assert.match(privacy, /verified members/);
   assert.match(privacy, /workspace tasks and family-wallet entries/);
 });
