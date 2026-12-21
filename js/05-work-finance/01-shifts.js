@@ -3,6 +3,11 @@
 
     // SHIFT SCHEDULE
     // ============================================================
+    function validShiftTime(value) {
+        if (typeof value !== 'string' || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(value)) return false;
+        return true;
+    }
+
     function getShiftConfig() {
         const defaults = {
             types: [
@@ -26,7 +31,24 @@
         const types = Array.isArray(stored.types)
             ? stored.types
                 .filter(type => type && typeof type === 'object' && Number.isSafeInteger(Number(type.id)) && Number(type.id) >= 0)
-                .map(type => ({ ...type, id: Number(type.id) }))
+                .map(type => {
+                    const start = validShiftTime(type.start) ? type.start : null;
+                    const end = validShiftTime(type.end) ? type.end : null;
+                    const rate = Number(type.rate);
+                    const reminder = Number(type.reminderMinutes);
+                    return {
+                        ...type,
+                        id: Number(type.id),
+                        name: typeof type.name === 'string' ? type.name.slice(0, 64) : 'Shift',
+                        icon: typeof type.icon === 'string' ? type.icon.slice(0, 16) : '🔄',
+                        color: normalizeShiftColor(type.color),
+                        start: start && end ? start : null,
+                        end: start && end ? end : null,
+                        rate: Number.isFinite(rate) && rate >= 0 ? rate : 0,
+                        reminderMinutes: type.reminderMinutes == null ? null
+                            : Number.isInteger(reminder) && reminder >= 0 && reminder <= 1440 ? reminder : null
+                    };
+                })
             : defaults.types;
         const validTypeIds = new Set(types.map(type => Number(type.id)));
         const pattern = Array.isArray(stored.pattern)
