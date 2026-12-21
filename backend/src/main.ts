@@ -168,6 +168,15 @@ async function bootstrap(): Promise<void> {
     credentials: false,
   });
 
+  // API responses contain private account and Owner Console data. Do not allow
+  // browsers, shared proxies, or intermediary caches to retain those responses.
+  app.use((request: Request, response: Response, next: () => void) => {
+    if (request.path.startsWith('/api/v1/')) {
+      response.setHeader('Cache-Control', 'no-store, private');
+    }
+    next();
+  });
+
   app.useGlobalPipes(new ValidationPipe({
     whitelist: true,
     forbidNonWhitelisted: true,
