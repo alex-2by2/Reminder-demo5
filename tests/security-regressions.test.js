@@ -555,3 +555,10 @@ test("family member ID input supports the strengthened identifier length", () =>
   const html = read("index.html");
   assert.match(html, /id="familyMemberIdInput"[^>]*maxlength="32"/);
 });
+
+test("family member lookup refuses ambiguous legacy public IDs", () => {
+  const source = read("js/08-khata-family/03-family-profile.js");
+  assert.match(source, /where\('uniqueId', '==', id\)\.limit\(2\)/);
+  assert.match(source, /snap\.size === 1/);
+  assert.match(source, /snap\.size > 1/);
+});
