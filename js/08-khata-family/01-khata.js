@@ -106,7 +106,7 @@
                 <div>
                     <span style="font-weight:700; color:${e.type==='gave'?'#ff3b30':'#34c759'};">${e.type==='gave'?'You Gave':'You Got'}</span>
                     ${e.note ? `<br><span style="color:#8e8e93; font-style:italic;">${sanitizeHTML(e.note)}</span>` : ''}
-                    <br><span style="color:#8e8e93;">${e.date}</span>
+                    <br><span style="color:#8e8e93;">${sanitizeHTML(String(e.date || ''))}</span>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
                     <span style="font-weight:800; color:${e.type==='gave'?'#ff3b30':'#34c759'};">₹${Number(e.amount).toLocaleString('en-IN')}</span>
