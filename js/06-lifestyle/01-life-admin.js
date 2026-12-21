@@ -230,7 +230,7 @@
             showToast(`⚠️ ${s.name} attendance is ${pct}% — below the usual 75% requirement.`, 'error');
         }
     }
-    function deleteAttSubject(id){const d=getAttData();d.subjects=d.subjects.filter(x=>x.id!==id);saveAttData(d);renderAttSubjectList()}
+    function deleteAttSubject(id){const safeId=Number(id);if(!Number.isSafeInteger(safeId)||safeId<0)return;const d=getAttData();d.subjects=d.subjects.filter(x=>Number(x.id)!==safeId);saveAttData(d);renderAttSubjectList()}
 
     // LIFE EVENTS
     function getLifeEvents(){return safeStorage('lifeEvents', [])}
