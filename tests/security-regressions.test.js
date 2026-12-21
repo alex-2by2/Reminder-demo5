@@ -328,3 +328,15 @@ test("print export escapes profile names and task priority values", () => {
   assert.match(source, /sanitizeHTML\(userName\|\|'User'\)/);
   assert.match(source, /sanitizeHTML\(String\(r\.priority\|\|'medium'\)\)/);
 });
+
+test("shift, automation and medicine renderers escape persisted values and validate style or handler inputs", () => {
+  const shifts = read("js/05-work-finance/01-shifts.js");
+  const automation = read("js/07-automation/01-rules-notifications.js");
+  const lifeAdmin = read("js/06-lifestyle/01-life-admin.js");
+  assert.match(shifts, /function normalizeShiftColor\(value\)/);
+  assert.match(shifts, /sanitizeHTML\(String\(nextShift\.name \|\| ''\)\)/);
+  assert.match(shifts, /Number\.isSafeInteger\(shiftId\)/);
+  assert.match(automation, /sanitizeHTML\(String\(trigLabels\[r\.trigger\]/);
+  assert.match(automation, /Number\.isSafeInteger\(ruleId\)/);
+  assert.match(lifeAdmin, /sanitizeHTML\(times\.join\(', '\)\)/);
+});
