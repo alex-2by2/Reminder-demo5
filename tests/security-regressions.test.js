@@ -938,3 +938,11 @@ test("family wallet entry actions validate membership arrays and user email", ()
   assert.match(source, /typeof currentUser\.email === 'string'/);
   assert.match(source, /splitAmong: members/);
 });
+
+test("workspace sync filters malformed legacy tasks before migration", () => {
+  const source = read("js/04-ai-calendar/03-workspace.js");
+  assert.match(source, /const legacyTasks = Array\.isArray\(data\.tasks\)/);
+  assert.match(source, /task && typeof task === 'object'/);
+  assert.match(source, /tasks = Array\.isArray\(tasks\) \? tasks\.filter/);
+  assert.match(source, /if \(!container\) return/);
+});
