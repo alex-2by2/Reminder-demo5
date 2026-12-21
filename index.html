@@ -2478,8 +2478,8 @@
                     </div>
                     <div id="familyWalletBalances" style="background:var(--card-bg,#f7f7f9); border-radius:12px; padding:10px 12px; margin-bottom:14px;"></div>
                     <div style="display:flex; gap:8px; margin-bottom:10px;">
-                        <input type="text" id="familyWalletDescInput" placeholder="What was it for?" style="flex:2;">
-                        <input type="number" id="familyWalletAmtInput" placeholder="₹" style="flex:1;">
+                        <input type="text" id="familyWalletDescInput" placeholder="What was it for?" maxlength="200" style="flex:2;">
+                        <input type="number" id="familyWalletAmtInput" placeholder="₹" min="0.01" max="1000000000" step="0.01" style="flex:1;">
                     </div>
                     <button class="add-btn" onclick="addWalletEntry()">Add Expense</button>
                     <div id="familyWalletEntries" style="margin-top:14px; max-height:240px; overflow-y:auto;"></div>
