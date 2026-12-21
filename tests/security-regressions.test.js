@@ -497,3 +497,11 @@ test("student exam cards validate stored IDs before adding inline actions", () =
   assert.match(source, /const examId=Number\(e\.id\)/);
   assert.match(source, /deleteExam\(\$\{examId\}\)/);
 });
+
+test("life-admin renders persisted shopping, travel and medicine values safely", () => {
+  const source = read("js/06-lifestyle/01-life-admin.js");
+  assert.match(source, /toggleMedTaken\(\$\{Number\(m\.id\)\}\)/);
+  assert.match(source, /toggleShopItem\('\$\{lnAttr\}',\$\{Number\(i\.id\)\}\)/);
+  assert.match(source, /sanitizeHTML\(String\(t\.from\|\|''\)\)/);
+  assert.match(source, /sanitizeHTML\(String\(item\.cat\|\|''\)\.split\(' '\)\[0\]\)/);
+});
