@@ -30,7 +30,7 @@
     // ============================================================
     // FAMILY MEMBERS
     // ============================================================
-    function getFamilyMembers() { return safeStorage('familyMembers', []); }
+    function getFamilyMembers() { const stored = safeStorage('familyMembers', []); return Array.isArray(stored) ? stored.filter(item => item && typeof item === 'object') : []; }
     function saveFamilyMembers(d) { localStorage.setItem('familyMembers', JSON.stringify(d)); syncToCloud(); }
 
     function openFamilyModal() {
