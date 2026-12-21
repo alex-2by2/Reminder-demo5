@@ -782,3 +782,10 @@ test("recycle bin preserves fractional generated identifiers", () => {
   assert.match(source, /binId = Number\(entry\.binId\)/);
   assert.match(source, /Number\.isFinite\(binId\) \|\| binId < 0/);
 });
+
+test("Razorpay creates a unique receipt for each repeat purchase", () => {
+  const source = read("functions/index.js");
+  assert.match(source, /crypto\.randomBytes\(12\)\.toString\("hex"\)/);
+  assert.match(source, /receipt,\s*notes: \{ uid: request\.auth\.uid \}/);
+  assert.doesNotMatch(source, /receipt: "pro_" \+ receiptSuffix/);
+});
