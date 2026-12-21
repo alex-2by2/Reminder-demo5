@@ -1,5 +1,5 @@
 // Shared Family Wallet — a Firestore-backed shared expense ledger between family
-// members, addressed by a 6-char invite code. Mirrors the exact pattern already
+// members, addressed by a cryptographically random 12-character invite code (legacy 6-character codes remain joinable). Mirrors the exact pattern already
 // proven by workspaces/{code} in js/04-ai-calendar/03-workspace.js (members
 // keyed by email, join-by-code, single-doc-with-array-field storage) — same
 // tradeoffs and same KNOWN LIMITATION documented in firestore.rules apply here
@@ -17,10 +17,10 @@
     }
 
     function generateWalletCode() {
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        let code = '';
-        for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-        return code;
+        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const random = new Uint32Array(12);
+        crypto.getRandomValues(random);
+        return Array.from(random, value => alphabet[value % alphabet.length]).join('');
     }
 
     // Kept for backward compatibility — anyone who already pinned the old
