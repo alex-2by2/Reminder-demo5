@@ -118,7 +118,7 @@
                     <br><span style="color:#8e8e93;">${sanitizeHTML(String(e.date || ''))}</span>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
-                    <span style="font-weight:800; color:${e.type==='gave'?'#ff3b30':'#34c759'};">₹${Number(e.amount).toLocaleString('en-IN')}</span>
+                    <span style="font-weight:800; color:${e.type==='gave'?'#ff3b30':'#34c759'};">₹${Number.isFinite(Number(e.amount)) && Number(e.amount) >= 0 ? Number(e.amount).toLocaleString('en-IN') : '0'}</span>
                     <button onclick="deleteKhataEntry(${entryId})" style="background:none; border:none; color:#8e8e93; cursor:pointer; font-size:14px;">✖</button>
                 </div>
             </div>
@@ -130,7 +130,9 @@
         const amount = Number(document.getElementById('khataEntryAmt').value);
         const date = document.getElementById('khataEntryDate').value || getTodayStr();
         const note = document.getElementById('khataEntryNote').value.trim();
-        if (!amount) return showToast('Enter amount!', 'error');
+        if (!Number.isFinite(amount) || amount <= 0) return showToast('Enter a valid positive amount!', 'error');
+        if (!Number.isSafeInteger(Number(currentKhataPartyId)) || Number(currentKhataPartyId) < 0) return showToast('Select a valid party first!', 'error');
+        if (currentKhataEntryType !== 'gave' && currentKhataEntryType !== 'got') return showToast('Select a valid transaction type!', 'error');
 
         const d = getKhataData();
         d.entries.push({ id: Date.now(), partyId: currentKhataPartyId, type: currentKhataEntryType, amount, date, note });
