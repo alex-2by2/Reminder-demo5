@@ -130,11 +130,11 @@
     function invokeMorePinAction(id) {
         const action = MORE_PIN_ACTIONS[id];
         if (!action) return;
-        const page = action.match(/^switchPage\\('([^']+)'\\)$/);
+        const page = action.match(/^switchPage\('([^']+)'\)$/);
         if (page && typeof switchPage === 'function') return switchPage(page[1]);
-        const modal = action.match(/^openModal\\('([^']+)'\\)$/);
+        const modal = action.match(/^openModal\('([^']+)'\)$/);
         if (modal && typeof openModal === 'function') return openModal(modal[1]);
-        const functionName = action.match(/^([A-Za-z_$][\\w$]*)\\(\\)$/)?.[1];
+        const functionName = action.match(/^([A-Za-z_$][\w$]*)\(\)$/)?.[1];
         const candidate = functionName && window[functionName];
         if (typeof candidate === 'function') candidate.call(window);
     }
