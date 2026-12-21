@@ -156,20 +156,23 @@
         }
         const reminders = safeStorage('reminders', []);
         container.innerHTML = projects.map(p => {
-            const tasks = reminders.filter(r => String(r.project) === String(p.id) && !r.archived);
+            const projectId = Number(p.id);
+            if (!Number.isSafeInteger(projectId) || projectId < 0) return '';
+            const projectColor = normalizeProjectColor(p.color);
+            const tasks = reminders.filter(r => String(r.project) === String(projectId) && !r.archived);
             const completed = tasks.filter(r => r.status === 'completed').length;
             const pct = tasks.length > 0 ? Math.round((completed/tasks.length)*100) : 0;
             return `
             <div style="background:#f2f2f7; padding:12px 14px; border-radius:12px; margin-bottom:8px;">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <div style="display:flex; align-items:center; gap:10px; cursor:pointer; flex:1;" onclick="openProjectDetail(${p.id})">
-                        <div style="width:10px; height:10px; border-radius:50%; background:${p.color}; flex-shrink:0;"></div>
-                        <span style="font-size:18px;">${p.emoji}</span>
+                    <div style="display:flex; align-items:center; gap:10px; cursor:pointer; flex:1;" onclick="openProjectDetail(${projectId})">
+                        <div style="width:10px; height:10px; border-radius:50%; background:${projectColor}; flex-shrink:0;"></div>
+                        <span style="font-size:18px;">${sanitizeHTML(p.emoji||'')}</span>
                         <span style="font-weight:600; font-size:14px;">${sanitizeHTML(p.name||'')}</span>
                     </div>
-                    <button onclick="deleteProject(${p.id})" style="background:#ffe5e5; color:#ff3b30; border:none; border-radius:8px; padding:6px 10px; cursor:pointer; font-size:13px;">🗑️</button>
+                    <button onclick="deleteProject(${projectId})" style="background:#ffe5e5; color:#ff3b30; border:none; border-radius:8px; padding:6px 10px; cursor:pointer; font-size:13px;">🗑️</button>
                 </div>
-                <div class="project-progress-track"><div class="project-progress-fill" style="width:${pct}%; background:${p.color};"></div></div>
+                <div class="project-progress-track"><div class="project-progress-fill" style="width:${pct}%; background:${projectColor};"></div></div>
                 <p style="margin:5px 0 0; font-size:11px; color:#8e8e93;">${completed}/${tasks.length} tasks · ${pct}% · tap for details 👆</p>
             </div>
         `;
