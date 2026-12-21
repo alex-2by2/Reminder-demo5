@@ -110,6 +110,7 @@
     async function syncFamilyWallet() {
         const active = getActiveFamilyWallet();
         if (!active) return;
+        if (!currentUser?.email || !currentUser.emailVerified) return showToast('Verify your email to access family wallet data.', 'warning');
         try {
             const doc = await db.collection('family_wallets').doc(active.code).get();
             if (!doc.exists) { showToast('Wallet no longer exists', 'error'); leaveFamilyWallet(); return; }
@@ -220,6 +221,7 @@
     async function deleteWalletEntry(id) {
         const active = getActiveFamilyWallet();
         if (!active) return;
+        if (!currentUser?.email || !currentUser.emailVerified) return showToast('Verify your email before deleting shared expenses.', 'warning');
         try {
             const ref = db.collection('family_wallets').doc(active.code);
             const doc = await ref.get();
