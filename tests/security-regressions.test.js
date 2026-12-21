@@ -418,3 +418,12 @@ test("birthday, chore and quick-note renderers validate IDs, labels and colors",
   assert.match(source, /noteColor = typeof n\.color === 'string'/);
   assert.doesNotMatch(source, /background:\$\{n\.color/);
 });
+
+test("recipe planner escapes quantities and validates stored recipe and shopping IDs", () => {
+  const source = read("js/09-new-features/06-recipe-planner.js");
+  assert.match(source, /sanitizeHTML\(String\(ing\.qty \?\? ''\)\)/);
+  assert.match(source, /Number\.isSafeInteger\(recipeId\)/);
+  assert.match(source, /Number\.isSafeInteger\(itemId\)/);
+  assert.match(source, /sanitizeHTML\(String\(i\.qty\)\)/);
+  assert.match(source, /escInline\(d\)/);
+});
