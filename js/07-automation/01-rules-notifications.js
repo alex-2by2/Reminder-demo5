@@ -124,7 +124,7 @@
     // ============================================================
     // NOTIFICATION CENTRE
     // ============================================================
-    function getNotifLog() { return safeStorage('notifLog', []); }
+    function getNotifLog() { const stored = safeStorage('notifLog', []); return Array.isArray(stored) ? stored.filter(item => item && typeof item === 'object') : []; }
     function addNotifLog(title, body, type='info') {
         const log = getNotifLog();
         log.unshift({id:Date.now(), title, body, type, time:new Date().toISOString(), read:false});
