@@ -87,7 +87,15 @@ may include:</p>
   this — see Section 4).</li>
 </ul>
 
-<h3>1.5 AI Features</h3>
+<h3>1.5 Diagnostics and Crash Reports</h3>
+<p>To help us investigate reliability problems, the App may automatically send a limited crash report when
+an uncaught error or unhandled promise rejection occurs. A report can include the error message and stack
+trace, event type, current page path (without query strings or URL fragments), browser user-agent, app
+version, account UID when signed in, and the time of the error. Reports are stored in a restricted
+diagnostics collection and are not visible to other app users. Please avoid placing sensitive personal
+information in task titles or other text that could appear in an error message.</p>
+
+<h3>1.6 AI Features</h3>
 <p>Features like AI task suggestions, auto-categorization, the AI chat assistant, and smart import send the
 relevant text (e.g., a task description, or text you paste in) to Google's Gemini AI service through our
 own server, so that Google never receives your account's direct identity alongside the request beyond what
