@@ -145,6 +145,15 @@
         let projects = safeStorage('projects', []);
         projects = projects.filter(project => Number(project.id) !== safeId);
         localStorage.setItem('projects', JSON.stringify(projects));
+        const reminders = safeStorage('reminders', []);
+        let remindersChanged = false;
+        reminders.forEach(reminder => {
+            if (Number(reminder.project) === safeId) {
+                reminder.project = null;
+                remindersChanged = true;
+            }
+        });
+        if (remindersChanged) localStorage.setItem('reminders', JSON.stringify(reminders));
         renderProjectsList();
         renderProjectFilter();
         renderProjectDropdown();
