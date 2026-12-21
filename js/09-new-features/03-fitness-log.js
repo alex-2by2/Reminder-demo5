@@ -16,7 +16,7 @@
 // becomes possible then — flagging that as a future path, not something this
 // web build can do today.
 
-    function getFitnessLog() { return safeStorage('fitnessLog', {}); }
+    function getFitnessLog() { const stored = safeStorage('fitnessLog', {}); return stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {}; }
 
     function logFitnessToday() {
         const steps = parseInt(document.getElementById('fitStepsInput').value) || 0;
