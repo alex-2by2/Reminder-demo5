@@ -24,14 +24,16 @@
             return defaults;
         }
         const types = Array.isArray(stored.types)
-            ? stored.types.filter(type => type && typeof type === 'object' && Number.isSafeInteger(Number(type.id)) && Number(type.id) >= 0)
+            ? stored.types
+                .filter(type => type && typeof type === 'object' && Number.isSafeInteger(Number(type.id)) && Number(type.id) >= 0)
+                .map(type => ({ ...type, id: Number(type.id) }))
             : defaults.types;
         const validTypeIds = new Set(types.map(type => Number(type.id)));
         const pattern = Array.isArray(stored.pattern)
             ? stored.pattern.map(Number).filter(id => Number.isSafeInteger(id) && validTypeIds.has(id))
             : [];
         const overrides = stored.overrides && typeof stored.overrides === 'object' && !Array.isArray(stored.overrides)
-            ? Object.fromEntries(Object.entries(stored.overrides).filter(([date, id]) => /^\d{4}-\d{2}-\d{2}$/.test(date) && validTypeIds.has(Number(id))))
+            ? Object.fromEntries(Object.entries(stored.overrides).filter(([date, id]) => /^\d{4}-\d{2}-\d{2}$/.test(date) && validTypeIds.has(Number(id))).map(([date, id]) => [date, Number(id)]))
             : {};
         const notes = stored.notes && typeof stored.notes === 'object' && !Array.isArray(stored.notes) ? stored.notes : {};
         const reminderMinutes = Number(stored.reminderMinutes);
