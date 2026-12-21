@@ -2,7 +2,7 @@
 // Split from the original monolithic js/ files for maintainability — see CHANGELOG.md § "Project split".
 
     // MEDICINE
-    function getMeds(){return safeStorage('medicines', [])}
+    function getMeds(){const stored=safeStorage('medicines',[]);return Array.isArray(stored)?stored.filter(item=>item&&typeof item==='object'):[]}
     function saveMeds(data){localStorage.setItem('medicines',JSON.stringify(data));syncToCloud()}
     function openMedicineModal(){renderMedicineList();openModal('medicineModal')}
     function addMedicine(){
@@ -72,7 +72,7 @@
     function deleteMed(id){saveMeds(getMeds().filter(x=>x.id!==id));renderMedicineList()}
 
     // VEHICLE
-    function getVehicles(){return safeStorage('vehicleReminders', [])}
+    function getVehicles(){const stored=safeStorage('vehicleReminders',[]);return Array.isArray(stored)?stored.filter(item=>item&&typeof item==='object'):[]}
     function saveVehicles(d){localStorage.setItem('vehicleReminders',JSON.stringify(d));syncToCloud()}
     function openVehicleModal(){renderVehicleList();openModal('vehicleModal')}
     function addVehicleReminder(){
@@ -102,7 +102,7 @@
     function deleteVehicle(id){saveVehicles(getVehicles().filter(x=>x.id!==id));renderVehicleList()}
 
     // SHOPPING
-    function getShopData(){return safeStorage('shopData',{"lists":{},"activeList":""})}    function saveShopData(d){localStorage.setItem('shopData',JSON.stringify(d));syncToCloud()}
+    function getShopData(){const stored=safeStorage('shopData',{lists:{},activeList:''});if(!stored||typeof stored!=='object'||Array.isArray(stored))return {lists:{},activeList:''};const rawLists=stored.lists&&typeof stored.lists==='object'&&!Array.isArray(stored.lists)?stored.lists:{};const lists=Object.fromEntries(Object.entries(rawLists).map(([name,items])=>[name,Array.isArray(items)?items.filter(item=>item&&typeof item==='object'):[]]));return {...stored,lists,activeList:typeof stored.activeList==='string'?stored.activeList:''}}    function saveShopData(d){localStorage.setItem('shopData',JSON.stringify(d));syncToCloud()}
     function openShoppingModal(){renderShopListSelect();renderShoppingItems();openModal('shoppingModal')}
     function addShopList(){
         const nameInput = document.getElementById('shopNameInput');
@@ -233,7 +233,7 @@
     function deleteAttSubject(id){const safeId=Number(id);if(!Number.isSafeInteger(safeId)||safeId<0)return;const d=getAttData();d.subjects=d.subjects.filter(x=>Number(x.id)!==safeId);saveAttData(d);renderAttSubjectList()}
 
     // LIFE EVENTS
-    function getLifeEvents(){return safeStorage('lifeEvents', [])}
+    function getLifeEvents(){const stored=safeStorage('lifeEvents',[]);return Array.isArray(stored)?stored.filter(item=>item&&typeof item==='object'):[]}
     function saveLifeEvents(d){localStorage.setItem('lifeEvents',JSON.stringify(d));syncToCloud()}
     function openLifeEventsModal(){renderLifeEvents();openModal('lifeEventsModal')}
     function addLifeEvent(){
@@ -260,7 +260,7 @@
     function deleteLifeEvent(id){saveLifeEvents(getLifeEvents().filter(x=>x.id!==id));renderLifeEvents()}
 
     // SUBSCRIPTIONS
-    function getSubs(){return safeStorage('subscriptions', [])}
+    function getSubs(){const stored=safeStorage('subscriptions',[]);return Array.isArray(stored)?stored.filter(item=>item&&typeof item==='object'):[]}
     function saveSubs(d){localStorage.setItem('subscriptions',JSON.stringify(d));syncToCloud()}
     function openSubModal(){renderSubSummary();renderSubList();openModal('subModal')}
     function addSubscription(){
