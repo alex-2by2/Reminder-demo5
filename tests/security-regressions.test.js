@@ -789,3 +789,11 @@ test("Razorpay creates a unique receipt for each repeat purchase", () => {
   assert.match(source, /receipt,\s*notes: \{ uid: request\.auth\.uid \}/);
   assert.doesNotMatch(source, /receipt: "pro_" \+ receiptSuffix/);
 });
+
+test("permanent recycle-bin deletion syncs and removes orphan task dependencies", () => {
+  const source = read("js/02-tasks/04-recycle-bin.js");
+  assert.match(source, /function permanentlyDeleteFromBin[\s\S]*?syncToCloud\(\)/);
+  assert.match(source, /deletedReminderIds = new Set/);
+  assert.match(source, /deletedReminderIds\.has\(Number\(dep\.blocked\)\)/);
+  assert.match(source, /deletedReminderIds\.has\(Number\(dep\.required\)\)/);
+});
