@@ -31,7 +31,7 @@
         const picker = document.getElementById('widgetPagePicker');
         if (!grid) return;
         const pinned = getPinnedWidgets();
-        grid.innerHTML = pinned.filter(k => AVAILABLE_WIDGETS[k]).map(k => `
+        grid.innerHTML = pinned.filter(k => Object.prototype.hasOwnProperty.call(AVAILABLE_WIDGETS, k)).map(k => `
             <div style="background:var(--card-bg,#fff); border-radius:16px; padding:14px; box-shadow:0 1px 4px rgba(0,0,0,0.06);">
                 <div style="font-size:12px; font-weight:700; color:#8e8e93; margin-bottom:8px; display:flex; justify-content:space-between;">
                     <span>${AVAILABLE_WIDGETS[k].label}</span>
