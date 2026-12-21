@@ -962,3 +962,10 @@ test("project list deletion and detail lookup normalize project IDs", () => {
   assert.match(workspace, /function openProjectDetail\(projectId\)[\s\S]*?const safeId = Number\(projectId\)/);
   assert.match(workspace, /Number\(project\.id\) === safeId/);
 });
+
+test("project deletion preserves tasks by unassigning their removed project", () => {
+  const source = read("js/03-wellbeing/01-notifications-projects.js");
+  assert.match(source, /if \(Number\(reminder\.project\) === safeId\)/);
+  assert.match(source, /reminder\.project = null/);
+  assert.match(source, /if \(remindersChanged\) localStorage\.setItem\('reminders'/);
+});
