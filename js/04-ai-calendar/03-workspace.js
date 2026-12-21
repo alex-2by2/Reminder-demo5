@@ -353,7 +353,8 @@
         try {
             const ref = db.collection('workspaces').doc(active.code);
             const doc = await ref.get();
-            const members = doc.data().members || [];
+            const workspaceData = doc.data() || {};
+            const members = Array.isArray(workspaceData.members) ? workspaceData.members.filter(member => typeof member === 'string') : [];
             if (!members.includes(currentUser.email.toLowerCase())) {
                 throw new Error('You are not a member of this workspace.');
             }
@@ -371,7 +372,8 @@
         try {
             const ref = db.collection('workspaces').doc(active.code);
             const doc = await ref.get();
-            const members = doc.data().members || [];
+            const workspaceData = doc.data() || {};
+            const members = Array.isArray(workspaceData.members) ? workspaceData.members.filter(member => typeof member === 'string') : [];
             if (!members.includes(currentUser.email.toLowerCase())) {
                 throw new Error('You are not a member of this workspace.');
             }
@@ -388,7 +390,8 @@
         try {
             const ref = db.collection('workspaces').doc(active.code);
             const doc = await ref.get();
-            const members = doc.data().members || [];
+            const workspaceData = doc.data() || {};
+            const members = Array.isArray(workspaceData.members) ? workspaceData.members.filter(member => typeof member === 'string') : [];
             if (!members.includes(currentUser.email.toLowerCase())) {
                 throw new Error('You are not a member of this workspace.');
             }
