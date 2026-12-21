@@ -85,6 +85,9 @@ test("referral application validates input, rechecks atomically, and preserves p
   const functions = read("functions/index.js");
   const client = read("js/09-new-features/16-referral.js");
   assert.match(functions, /typeof request\.data\?\.referralCode !== "string"/);
+  assert.match(functions, /referralCode\.length > 32/);
+  assert.match(functions, /where\("uniqueId", "==", referralCode\)\.limit\(2\)/);
+  assert.match(functions, /matches\.size > 1/);
   assert.match(functions, /await db\.runTransaction[\s\S]*newUserDoc\.data\(\)\.referredBy/);
   assert.match(client, /sessionStorage\.removeItem\('pendingReferralCode'\)/);
   assert.match(client, /e\.code === 'already-exists'/);
