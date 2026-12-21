@@ -174,17 +174,17 @@
 
         if(f === 'all' || f === 'tasks') {
             const reminders = safeStorage('reminders', []);
-            reminders.filter(r => r.task?.toLowerCase().includes(q) || (r.notes||'').toLowerCase().includes(q)).slice(0,8).forEach(r => {
+            reminders.filter(r => (typeof r.task === 'string' && r.task.toLowerCase().includes(q)) || (typeof r.notes === 'string' && r.notes.toLowerCase().includes(q))).slice(0,8).forEach(r => {
                 results.push({ type:'Task', icon:'📋', title:r.task, sub:r.time?.slice(0,10)||'', color:'#007aff', kind:'task', id:r.id });
             });
         }
         if(f === 'all' || f === 'notes') {
             const notes = safeStorage('quickNotes', []);
-            notes.filter(n => n.text?.toLowerCase().includes(q)).slice(0,5).forEach(n => {
+            notes.filter(n => typeof n.text === 'string' && n.text.toLowerCase().includes(q)).slice(0,5).forEach(n => {
                 results.push({ type:'Note', icon:'📝', title:n.text.slice(0,60), sub:n.created?.slice(0,10)||'', color:'#ff9500', kind:'notes' });
             });
             const journal = safeStorage('journalEntries', {});
-            Object.entries(journal).filter(([_,e]) => e.text?.toLowerCase().includes(q)).slice(0,3).forEach(([date,e]) => {
+            Object.entries(journal).filter(([_,e]) => e && typeof e === 'object' && typeof e.text === 'string' && e.text.toLowerCase().includes(q)).slice(0,3).forEach(([date,e]) => {
                 results.push({ type:'Journal', icon:'📓', title:e.text.slice(0,60), sub:date, color:'#5e5ce6', kind:'journal' });
             });
         }
@@ -196,7 +196,7 @@
         }
         if(f === 'all' || f === 'journal') {
             const bdays = safeStorage('birthdays', []);
-            bdays.filter(b => b.name?.toLowerCase().includes(q)).forEach(b => {
+            bdays.filter(b => typeof b.name === 'string' && b.name.toLowerCase().includes(q)).forEach(b => {
                 results.push({ type:'Birthday', icon:'🎂', title:b.name, sub:b.date, color:'#ff2d55', kind:'birthday' });
             });
         }
