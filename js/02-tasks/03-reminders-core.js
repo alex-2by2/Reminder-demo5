@@ -351,7 +351,7 @@
             }
             
             let subHTML = "";
-            const subtasks = Array.isArray(reminder.subtasks) ? reminder.subtasks : [];
+            const subtasks = Array.isArray(reminder.subtasks) ? reminder.subtasks.filter(sub => sub && typeof sub === 'object' && !Array.isArray(sub)) : [];
             if(subtasks.length > 0) {
                 let doneCount = subtasks.filter(s=>s && s.done).length;
                 let totalCount = subtasks.length; 
