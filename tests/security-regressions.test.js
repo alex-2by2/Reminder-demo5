@@ -533,3 +533,11 @@ test("untrusted persisted maps are copied without Object.assign prototype setter
   assert.match(wallet, /const normalized = \{ \.\.\.data, entries \}/);
   assert.match(cloudSync, /Object\.create\(null\)/);
 });
+
+test("recycle bin validates stored IDs and deletion timestamps", () => {
+  const source = read("js/02-tasks/04-recycle-bin.js");
+  assert.match(source, /const binId = Number\(entry\.binId\)/);
+  assert.match(source, /const deletedAt = Number\(entry\.deletedAt\)/);
+  assert.match(source, /restoreFromRecycleBin\(\$\{binId\}\)/);
+  assert.match(source, /permanentlyDeleteFromBin\(\$\{binId\}\)/);
+});
