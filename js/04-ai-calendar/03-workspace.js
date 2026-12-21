@@ -307,14 +307,23 @@
             container.innerHTML = '<p style="text-align:center; font-size:12px; color:#8e8e93; padding:15px 0;">No shared tasks yet. Add one! 👆</p>';
             return;
         }
-        container.innerHTML = tasks.map(t => `
+        container.innerHTML = tasks.map(t => {
+            const taskId = String(t.id || '');
+            if (!/^[A-Za-z0-9_-]{1,128}$/.test(taskId)) return '';
+            return `
             <div class="workspace-task-item ${t.done ? 'done' : ''}">
-                <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleWorkspaceTask('${t.id}')" style="width:18px; height:18px; margin:0; flex-shrink:0;">
+                <input type="checkbox" data-workspace-toggle="${sanitizeHTML(taskId)}" ${t.done ? 'checked' : ''} style="width:18px; height:18px; margin:0; flex-shrink:0;">
                 <span class="workspace-task-text" style="flex:1; font-size:13px;">${sanitizeHTML(t.text||'')}</span>
                 <span style="font-size:10px; color:#8e8e93;">${sanitizeHTML(t.addedBy||'')}</span>
-                <button onclick="deleteWorkspaceTask('${t.id}')" style="background:none; border:none; color:#ff3b30; cursor:pointer; font-size:15px; padding:0;">✖</button>
-            </div>
-        `).join('');
+                <button data-workspace-delete="${sanitizeHTML(taskId)}" style="background:none; border:none; color:#ff3b30; cursor:pointer; font-size:15px; padding:0;">✖</button>
+            </div>`;
+        }).join('');
+        container.querySelectorAll('[data-workspace-toggle]').forEach(input => {
+            input.addEventListener('change', () => toggleWorkspaceTask(input.getAttribute('data-workspace-toggle')));
+        });
+        container.querySelectorAll('[data-workspace-delete]').forEach(button => {
+            button.addEventListener('click', () => deleteWorkspaceTask(button.getAttribute('data-workspace-delete')));
+        });
     }
 
     async function addWorkspaceTask() {
