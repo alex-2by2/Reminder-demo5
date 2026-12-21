@@ -206,6 +206,14 @@ test("frontend API origin is centrally configurable and account deletion is idem
   assert.match(service, /deleteStandaloneUserRecords/);
 });
 
+test("frontend API no longer rejects the sole NestJS Render service origin", () => {
+  const service = read("js/00-foundation/03-services.js");
+  const render = read("render.yaml");
+  assert.match(render, /name: reminder-demo5[\s\S]*?rootDir: backend/);
+  assert.match(service, /fetch\(baseUrl \+ '\/api\/v1\/me'/);
+  assert.doesNotMatch(service, /The Express admin service is not the NestJS API/);
+});
+
 test("production build receives the API origin and shared subcollections enforce ownership", () => {
   const build = read("build.js");
   const pages = read(".github/workflows/static.yml");
