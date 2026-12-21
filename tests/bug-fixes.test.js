@@ -126,6 +126,50 @@ test("logout clears local data only after a successful cloud save", async () => 
   assert.strictEqual(reloaded, true);
   assert.deepStrictEqual(store, {});
 });
+
+test("logout discards unsynced local data only after explicit confirmation", async () => {
+  let signedOut = false;
+  let reloaded = false;
+  const { context, store } = loadFunctionsInSandbox({
+    filePath: path.join(__dirname, "..", "js", "01-core", "02-navigation-auth.js"),
+    names: ["logoutUser"],
+    initialLocalStorage: { reminders: JSON.stringify([{ id: 1, task: "Discard only by choice" }]) },
+    extraContext: {
+      currentUser: { uid: "user-a" },
+      isLoggingOut: false,
+      syncToCloud: async () => false,
+      auth: { signOut: async () => { signedOut = true; } },
+      location: { reload: () => { reloaded = true; } },
+      window: { confirm: () => true },
+      showToast: () => {},
+    },
+  });
+  await context.logoutUser();
+  assert.strictEqual(signedOut, true);
+  assert.strictEqual(reloaded, true);
+  assert.deepStrictEqual(store, {});
+});
+
+test("logout failure keeps local data and permits another attempt", async () => {
+  const { context, store } = loadFunctionsInSandbox({
+    filePath: path.join(__dirname, "..", "js", "01-core", "02-navigation-auth.js"),
+    names: ["logoutUser"],
+    initialLocalStorage: { reminders: JSON.stringify([{ id: 1, task: "Keep on failure" }]) },
+    extraContext: {
+      currentUser: { uid: "user-a" },
+      isLoggingOut: false,
+      syncToCloud: async () => true,
+      auth: { signOut: async () => { throw new Error("sign-out unavailable"); } },
+      location: { reload: () => { throw new Error("must not reload"); } },
+      window: { confirm: () => false },
+      showToast: () => {},
+    },
+  });
+  await context.logoutUser();
+  assert.ok(store.reminders, "local records remain intact");
+  assert.strictEqual(context.isLoggingOut, false);
+});
+
 test("updateMiniDashboard calculates completion stats without throwing", () => {
   const { context, elements } = loadFunctionsInSandbox({
     filePath: path.join(__dirname, "..", "js", "02-tasks", "01-reminders-utils.js"),
