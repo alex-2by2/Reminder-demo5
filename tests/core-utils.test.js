@@ -43,6 +43,12 @@ function loadFunctionsInSandbox(names, initialLocalStorage) {
     Boolean,
   };
   vm.createContext(context);
+  if (names.includes("safeStorage")) {
+    const source = require("node:fs").readFileSync(CORE_FILE, "utf8");
+    const declaration = source.match(/const STORAGE_RECORD_ARRAY_KEYS = new Set\([\s\S]*?\);/);
+    if (!declaration) throw new Error("STORAGE_RECORD_ARRAY_KEYS declaration not found");
+    vm.runInContext(declaration[0], context);
+  }
   for (const name of names) {
     const source = extractFunction(CORE_FILE, name);
     vm.runInContext(source, context);
@@ -189,4 +195,13 @@ test("safeStorage preserves fallback collection shapes and filters null records"
   assert.strictEqual(JSON.stringify(context.safeStorage("expected-array", [])), "[]");
   assert.strictEqual(JSON.stringify(context.safeStorage("expected-object", {})), "{}");
   assert.strictEqual(JSON.stringify(context.safeStorage("records", [])), '[{"id":1}]');
+});
+
+test("safeStorage filters malformed records only for record-array keys", () => {
+  const { context } = loadFunctionsInSandbox(["safeStorage"], {
+    reminders: JSON.stringify([null, "bad", { id: 1 }, []]),
+    morePinnedFeatures: JSON.stringify([null, "tasks", "habits"]),
+  });
+  assert.strictEqual(JSON.stringify(context.safeStorage("reminders", [])), '[{"id":1}]');
+  assert.strictEqual(JSON.stringify(context.safeStorage("morePinnedFeatures", [])), '["tasks","habits"]');
 });
