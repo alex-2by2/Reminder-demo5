@@ -110,11 +110,17 @@
         try {
             const doc = await db.collection('family_wallets').doc(active.code).get();
             if (!doc.exists) { showToast('Wallet no longer exists', 'error'); leaveFamilyWallet(); return; }
-            const data = doc.data();
-            document.getElementById('familyWalletMemberCount').innerText = (data.members || []).length;
+            const rawData = doc.data() || {};
+            const data = {
+                ...rawData,
+                members: Array.isArray(rawData.members) ? rawData.members.filter(member => typeof member === 'string' && member.includes('@')) : [],
+                memberNames: rawData.memberNames && typeof rawData.memberNames === 'object' && !Array.isArray(rawData.memberNames) ? rawData.memberNames : {},
+                entries: Array.isArray(rawData.entries) ? rawData.entries.filter(entry => entry && typeof entry === 'object' && !Array.isArray(entry)) : []
+            };
+            document.getElementById('familyWalletMemberCount').innerText = data.members.length;
             const entriesRef = db.collection('family_wallets').doc(active.code).collection('entries');
             const entrySnapshot = await entriesRef.get();
-            let entries = entrySnapshot.docs.map(entryDoc => ({ id: entryDoc.id, ...entryDoc.data() }));
+            let entries = entrySnapshot.docs.map(entryDoc => ({ id: entryDoc.id, ...(entryDoc.data() || {}) }));
             if (!entrySnapshot.size && Array.isArray(data.entries) && data.entries.length) {
                 const batch = db.batch();
                 data.entries.forEach(entry => batch.set(entriesRef.doc(String(entry.id)), entry));
@@ -131,11 +137,14 @@
         const members = data.members || [];
         const paid = {}, fairShare = {};
         members.forEach(m => { paid[m] = 0; fairShare[m] = 0; });
-        (data.entries || []).forEach(e => {
-            const among = (e.splitAmong && e.splitAmong.length) ? e.splitAmong : members;
-            const share = Number(e.amount) / (among.length || 1);
-            if (paid[e.paidBy] !== undefined) paid[e.paidBy] += Number(e.amount);
-            among.forEach(m => { if (fairShare[m] !== undefined) fairShare[m] += share; });
+        (Array.isArray(data.entries) ? data.entries : []).forEach(e => {
+            if (!e || typeof e !== 'object') return;
+            const amount = Number(e.amount);
+            if (!Number.isFinite(amount) || amount < 0) return;
+            const among = Array.isArray(e.splitAmong) && e.splitAmong.length ? e.splitAmong.filter(member => members.includes(member)) : members;
+            const share = amount / (among.length || 1);
+            if (typeof e.paidBy === 'string' && paid[e.paidBy] !== undefined) paid[e.paidBy] += amount;
+            among.forEach(member => { if (fairShare[member] !== undefined) fairShare[member] += share; });
         });
         return members.map(m => ({ email: m, name: (data.memberNames || {})[m] || m, net: Math.round((paid[m] - fairShare[m]) * 100) / 100 }));
     }
@@ -155,14 +164,14 @@
     function renderWalletEntries(data) {
         const c = document.getElementById('familyWalletEntries');
         if (!c) return;
-        const entries = (data.entries || []).slice().reverse();
+        const entries = (Array.isArray(data.entries) ? data.entries : []).filter(entry => entry && typeof entry === 'object').slice().reverse();
         if (!entries.length) { c.innerHTML = '<p style="text-align:center; font-size:12px; color:#8e8e93; padding:15px 0;">No expenses yet. Add one below! 👇</p>'; return; }
         c.innerHTML = entries.map(e => `
             <div class="expense-item">
                 <div><b style="font-size:13px;">${sanitizeHTML(e.desc || '')}</b><br>
                 <span style="font-size:11px; color:#8e8e93;">Paid by ${sanitizeHTML((data.memberNames || {})[e.paidBy] || e.paidBy)} · ${sanitizeHTML(String(e.date || ''))}</span></div>
                 <div style="display:flex; align-items:center; gap:8px;">
-                    <span style="font-weight:700; color:#ff3b30;">₹${Number(e.amount).toLocaleString('en-IN')}</span>
+                    <span style="font-weight:700; color:#ff3b30;">₹${Number.isFinite(Number(e.amount)) && Number(e.amount) >= 0 ? Number(e.amount).toLocaleString('en-IN') : '0'}</span>
                     <button data-entry-index="${entries.indexOf(e)}" style="background:none; border:none; color:#ff3b30; cursor:pointer; font-size:16px;">✖</button>
                 </div>
             </div>
