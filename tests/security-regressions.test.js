@@ -322,3 +322,9 @@ test("Quick Access pins only invoke predefined actions and never render stored c
   assert.doesNotMatch(source, /onclick="\$\{p\.action\}"/);
   assert.match(source, /data-pin-id="\$\{p\.id\}"/);
 });
+
+test("print export escapes profile names and task priority values", () => {
+  const source = read("js/08-khata-family/02-more-page.js");
+  assert.match(source, /sanitizeHTML\(userName\|\|'User'\)/);
+  assert.match(source, /sanitizeHTML\(String\(r\.priority\|\|'medium'\)\)/);
+});
