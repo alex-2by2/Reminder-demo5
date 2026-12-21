@@ -102,7 +102,7 @@
             if (!Array.isArray(reminders) || reminders.length === 0) return;
             let changed = false;
             const normalized = reminders.map(r => {
-                const fixed = Object.assign({}, r);
+                const fixed = { ...r };
                 if (!Array.isArray(fixed.subtasks)) { fixed.subtasks = []; changed = true; }
                 if (typeof fixed.tags !== 'string') { fixed.tags = ''; changed = true; }
                 if (typeof fixed.notes !== 'string') { fixed.notes = ''; changed = true; }
