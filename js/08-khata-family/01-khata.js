@@ -53,7 +53,7 @@
             const bal = getKhataBalance(p.id);
             const color = bal > 0 ? '#34c759' : bal < 0 ? '#ff3b30' : '#8e8e93';
             const label = bal > 0 ? 'will get' : bal < 0 ? 'will give' : 'settled';
-            return `<div class="khata-party-card" onclick="openKhataPartyModal(${partyId})">
+            return `<div class="khata-party-card" onclick="openKhataPartyModal(${p.id})">
                 <div>
                     <b style="font-size:14px;">${sanitizeHTML(p.name||'')}</b>
                     ${p.phone ? `<br><span style="font-size:11px; color:#8e8e93;">${sanitizeHTML(p.phone)}</span>` : ''}
@@ -110,11 +110,10 @@
                 </div>
                 <div style="display:flex; align-items:center; gap:8px;">
                     <span style="font-weight:800; color:${e.type==='gave'?'#ff3b30':'#34c759'};">₹${Number(e.amount).toLocaleString('en-IN')}</span>
-                    <button onclick="deleteKhataEntry(${entryId})" style="background:none; border:none; color:#8e8e93; cursor:pointer; font-size:14px;">✖</button>
+                    <button onclick="deleteKhataEntry(${e.id})" style="background:none; border:none; color:#8e8e93; cursor:pointer; font-size:14px;">✖</button>
                 </div>
             </div>
-        `;
-        }).join('') || emptyStateHTML('🧾', 'No transactions yet.');
+        `).join('') || emptyStateHTML('🧾', 'No transactions yet.');
     }
 
     function addKhataEntry() {
