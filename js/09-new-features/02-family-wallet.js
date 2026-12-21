@@ -34,6 +34,13 @@
         else await loadActiveWallet();
     }
 
+    function getActiveFamilyWallet() {
+        const active = safeStorage('activeFamilyWallet', null);
+        if (!active || typeof active !== 'object' || Array.isArray(active)
+            || typeof active.code !== 'string' || !/^[A-Z0-9]{6,12}$/.test(active.code)) return null;
+        return { ...active, name: typeof active.name === 'string' ? active.name : 'Family wallet' };
+    }
+
     async function loadActiveWallet() {
         const active = safeStorage('activeFamilyWallet', null);
         const setup = document.getElementById('familyWalletSetup');
