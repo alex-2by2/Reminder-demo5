@@ -163,10 +163,14 @@ export function AuthGate({ children }: { children: ReactNode }) {
       }
     } catch (cause) {
       const code = (cause as { code?: string })?.code;
+      if (mode === "reset" && code === "auth/user-not-found") {
+        setMessage("If an account exists for this email, a password reset link has been sent.");
+        return;
+      }
       const messages: Record<string, string> = {
         "auth/email-already-in-use": "An account already exists with this email. Sign in instead.",
         "auth/invalid-credential": "Email or password is incorrect.",
-        "auth/user-not-found": "No account was found for this email.",
+        "auth/user-not-found": "Email or password is incorrect.",
         "auth/weak-password": "Choose a stronger password with at least 8 characters.",
         "auth/too-many-requests": "Too many attempts. Please wait and try again.",
         "auth/popup-closed-by-user": "Google sign-in was cancelled.",
