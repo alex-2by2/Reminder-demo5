@@ -1,2 +1,24 @@
+# Generated application output and dependencies
 dist/
 node_modules/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Local environment files and credentials (keep examples versionable)
+.env
+.env.*
+!.env.example
+*.pem
+service-account*.json
+*-service-account*.json
+
+# Firebase local tooling output
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# OS/editor noise
+.DS_Store
+*.log
