@@ -170,41 +170,70 @@
         if(f === 'all' || f === 'tasks') {
             const reminders = safeStorage('reminders', []);
             reminders.filter(r => r.task?.toLowerCase().includes(q) || (r.notes||'').toLowerCase().includes(q)).slice(0,8).forEach(r => {
-                results.push({ type:'Task', icon:'📋', title:r.task, sub:r.time?.slice(0,10)||'', color:'#007aff', action:`editReminder(${r.id}); closeModal('globalSearchModal');` });
+                results.push({ type:'Task', icon:'📋', title:r.task, sub:r.time?.slice(0,10)||'', color:'#007aff', kind:'task', id:r.id });
             });
         }
         if(f === 'all' || f === 'notes') {
             const notes = safeStorage('quickNotes', []);
             notes.filter(n => n.text?.toLowerCase().includes(q)).slice(0,5).forEach(n => {
-                results.push({ type:'Note', icon:'📝', title:n.text.slice(0,60), sub:n.created?.slice(0,10)||'', color:'#ff9500', action:`openQuickNotesModal(); closeModal('globalSearchModal');` });
+                results.push({ type:'Note', icon:'📝', title:n.text.slice(0,60), sub:n.created?.slice(0,10)||'', color:'#ff9500', kind:'notes' });
             });
             const journal = safeStorage('journalEntries', {});
             Object.entries(journal).filter(([_,e]) => e.text?.toLowerCase().includes(q)).slice(0,3).forEach(([date,e]) => {
-                results.push({ type:'Journal', icon:'📓', title:e.text.slice(0,60), sub:date, color:'#5e5ce6', action:`switchPage('journal'); closeModal('globalSearchModal');` });
+                results.push({ type:'Journal', icon:'📓', title:e.text.slice(0,60), sub:date, color:'#5e5ce6', kind:'journal' });
             });
         }
         if(f === 'all' || f === 'finance') {
             const fin = getFinData();
             [...fin.expenses, ...fin.income].filter(e => e.name?.toLowerCase().includes(q)).slice(0,5).forEach(e => {
-                results.push({ type:e.type==='income'?'Income':'Expense', icon:e.type==='income'?'💵':'💸', title:e.name, sub:'Rs '+Number(e.amount).toLocaleString('en-IN')+' · '+e.date, color:e.type==='income'?'#34c759':'#ff3b30', action:`switchPage('finance'); closeModal('globalSearchModal');` });
+                results.push({ type:e.type==='income'?'Income':'Expense', icon:e.type==='income'?'💵':'💸', title:e.name, sub:'Rs '+Number(e.amount).toLocaleString('en-IN')+' · '+e.date, color:e.type==='income'?'#34c759':'#ff3b30', kind:'finance' });
             });
         }
         if(f === 'all' || f === 'journal') {
             const bdays = safeStorage('birthdays', []);
             bdays.filter(b => b.name?.toLowerCase().includes(q)).forEach(b => {
-                results.push({ type:'Birthday', icon:'🎂', title:b.name, sub:b.date, color:'#ff2d55', action:`openBirthdayModal(); closeModal('globalSearchModal');` });
+                results.push({ type:'Birthday', icon:'🎂', title:b.name, sub:b.date, color:'#ff2d55', kind:'birthday' });
             });
         }
 
-        if(!results.length) { container.innerHTML = emptyStateHTML('🔍', 'No results found for "' + q + '"'); return; }
-        container.innerHTML = results.map(r => `
-            <div onclick="${r.action}" style="display:flex;align-items:center;gap:12px;padding:12px;background:#f2f2f7;border-radius:12px;margin-bottom:8px;cursor:pointer;">
-                <div style="width:36px;height:36px;border-radius:10px;background:${r.color}22;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">${r.icon}</div>
-                <div style="flex:1;min-width:0;">
-                    <div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${sanitizeHTML(r.title||'')}</div>
-                    <div style="font-size:11px;color:#8e8e93;">${sanitizeHTML(r.type||'')} · ${sanitizeHTML(String(r.sub||''))}</div>
-                </div>
-            </div>`).join('');
+        if(!results.length) { container.innerHTML = emptyStateHTML('🔍', 'No results found for "' + sanitizeHTML(q) + '"'); return; }
+        container.innerHTML = results.map(r => {
+            const resultId = r.kind === 'task' ? Number(r.id) : '';
+            if (r.kind === 'task' && (!Number.isSafeInteger(resultId) || resultId < 0)) return '';
+            return '<div data-search-action="' + sanitizeHTML(r.kind) + '" data-search-id="' + resultId + '" role="button" tabindex="0" style="display:flex;align-items:center;gap:12px;padding:12px;background:#f2f2f7;border-radius:12px;margin-bottom:8px;cursor:pointer;">' +
+                '<div style="width:36px;height:36px;border-radius:10px;background:' + r.color + '22;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">' + sanitizeHTML(r.icon||'') + '</div>' +
+                '<div style="flex:1;min-width:0;">' +
+                    '<div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + sanitizeHTML(r.title||'') + '</div>' +
+                    '<div style="font-size:11px;color:#8e8e93;">' + sanitizeHTML(r.type||'') + ' · ' + sanitizeHTML(String(r.sub||'')) + '</div>' +
+                '</div>' +
+            '</div>';
+        }).join('');
+        container.querySelectorAll('[data-search-action]').forEach(result => {
+            const activate = () => invokeGlobalSearchAction(result.getAttribute('data-search-action'), result.getAttribute('data-search-id'));
+            result.addEventListener('click', activate);
+            result.addEventListener('keydown', event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    activate();
+                }
+            });
+        });
+    }
+
+    function invokeGlobalSearchAction(kind, id) {
+        switch (kind) {
+            case 'task': {
+                const taskId = Number(id);
+                if (Number.isSafeInteger(taskId) && taskId >= 0) editReminder(taskId);
+                break;
+            }
+            case 'notes': openQuickNotesModal(); break;
+            case 'journal': switchPage('journal'); break;
+            case 'finance': switchPage('finance'); break;
+            case 'birthday': openBirthdayModal(); break;
+            default: return;
+        }
+        closeModal('globalSearchModal');
     }
 
     // ============================================================
@@ -213,7 +242,7 @@
     function openTaskDepsModal() {
         const reminders = safeStorage('reminders', []);
         const active = reminders.filter(r => r.status !== 'completed' && !r.archived);
-        const makeOpts = () => active.map(r => `<option value="${r.id}">${sanitizeHTML((r.task||'').slice(0,40))}</option>`).join('');
+        const makeOpts = () => active.map(r => { const taskId = Number(r.id); return Number.isSafeInteger(taskId) && taskId >= 0 ? `<option value="${taskId}">${sanitizeHTML((r.task||'').slice(0,40))}</option>` : ''; }).join('');
         const blockedEl = document.getElementById('depBlockedTask');
         const requiredEl = document.getElementById('depRequiredTask');
         if (blockedEl) blockedEl.innerHTML = makeOpts();
@@ -244,7 +273,7 @@
         const container = document.getElementById('dependenciesList'); if(!container) return;
         const deps = safeStorage('taskDeps', []);
         const reminders = safeStorage('reminders', []);
-        const getTitle = id => (reminders.find(r => r.id === id)?.task || 'Deleted Task').slice(0,30);
+        const getTitle = id => sanitizeHTML(String(reminders.find(r => r.id === id)?.task || 'Deleted Task').slice(0,30));
         container.innerHTML = deps.map(d => `
             <div style="background:#f2f2f7;border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
                 <span style="font-size:12px;">🔒 <b>${getTitle(d.blocked)}</b><br><span style="color:#8e8e93;font-size:11px;">needs: ${getTitle(d.required)}</span></span>
