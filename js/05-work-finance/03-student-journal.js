@@ -60,7 +60,7 @@
 
     function calculateJournalStreak() {
         const entries = getJournalEntries();
-        const dates = Object.keys(entries).filter(date => /^\\d{4}-\\d{2}-\\d{2}$/.test(date)
+        const dates = Object.keys(entries).filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date)
             && entries[date] && typeof entries[date] === 'object' && !Array.isArray(entries[date])
             && typeof entries[date].text === 'string');
         const dateSet = new Set(dates);
