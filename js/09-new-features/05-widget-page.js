@@ -58,14 +58,24 @@
     }
     function renderHabitsWidget() {
         const habits = safeStorage('habits', []);
-        const top = habits.slice().sort((a, b) => (b.streak || 0) - (a.streak || 0)).slice(0, 3);
+        const top = habits.filter(h => h && typeof h === 'object').slice()
+            .sort((a, b) => (Number(b.streak) || 0) - (Number(a.streak) || 0)).slice(0, 3);
         if (!top.length) return `<div style="font-size:11px; color:#8e8e93;">No habits yet</div>`;
-        return top.map(h => `<div style="font-size:12px; display:flex; justify-content:space-between;"><span>${sanitizeHTML(h.name)}</span><b>🔥${h.streak || 0}</b></div>`).join('');
+        return top.map(h => {
+            const streak = Number(h.streak);
+            const safeStreak = Number.isSafeInteger(streak) && streak >= 0 ? streak : 0;
+            return `<div style="font-size:12px; display:flex; justify-content:space-between;"><span>${sanitizeHTML(String(h.name || ''))}</span><b>🔥${safeStreak}</b></div>`;
+        }).join('');
     }
     function renderFinanceWidget() {
         const d = safeStorage('finData', { expenses: [] });
         const now = new Date(); const ms = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-        const mExp = (d.expenses || []).filter(e => e.date && e.date.startsWith(ms)).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const expenses = Array.isArray(d?.expenses) ? d.expenses : [];
+        const mExp = expenses.filter(e => e && typeof e.date === 'string' && e.date.startsWith(ms))
+            .reduce((sum, e) => {
+                const amount = Number(e.amount);
+                return sum + (Number.isFinite(amount) && amount > 0 ? amount : 0);
+            }, 0);
         return `<div style="font-size:20px; font-weight:700;">₹${mExp.toLocaleString('en-IN')}</div><div style="font-size:11px; color:#8e8e93;">spent this month</div>`;
     }
     function renderMoodWidget() {
@@ -75,8 +85,11 @@
     }
     function renderFitnessWidget() {
         const log = safeStorage('fitnessLog', {});
-        const today = log[getTodayStr()];
-        return today ? `<div style="font-size:18px; font-weight:700;">${(today.steps || 0).toLocaleString('en-IN')} steps</div>` : `<div style="font-size:11px; color:#8e8e93;">Not logged today</div>`;
+        const today = log && typeof log === 'object' ? log[getTodayStr()] : null;
+        if (!today || typeof today !== 'object') return `<div style="font-size:11px; color:#8e8e93;">Not logged today</div>`;
+        const steps = Number(today.steps);
+        const safeSteps = Number.isSafeInteger(steps) && steps >= 0 ? steps : 0;
+        return `<div style="font-size:18px; font-weight:700;">${safeSteps.toLocaleString('en-IN')} steps</div>`;
     }
     function renderCycleWidget() {
         if (typeof getCyclePrediction !== 'function') return `<div style="font-size:11px; color:#8e8e93;">—</div>`;
