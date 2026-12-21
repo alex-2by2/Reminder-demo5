@@ -141,7 +141,7 @@
     function deleteShopItem(list,id){const d=getShopData();if(d.lists[list])d.lists[list]=d.lists[list].filter(x=>x.id!==id);saveShopData(d);renderShoppingItems()}
 
     // TRAVEL
-    function getTravelData(){return safeStorage('travelData',{"trips":[],"packing":[]})}    function saveTravelData(d){localStorage.setItem('travelData',JSON.stringify(d));syncToCloud()}
+    function getTravelData(){const stored=safeStorage('travelData',{trips:[],packing:[]});return stored&&typeof stored==='object'&&!Array.isArray(stored)?{...stored,trips:Array.isArray(stored.trips)?stored.trips.filter(item=>item&&typeof item==='object'):[],packing:Array.isArray(stored.packing)?stored.packing.filter(item=>item&&typeof item==='object'):[]}: {trips:[],packing:[]}}    function saveTravelData(d){localStorage.setItem('travelData',JSON.stringify(d));syncToCloud()}
     function openTravelModal(){setTravelTab('trips');renderTrips();openModal('travelModal')}
     function setTravelTab(tab){
         document.querySelectorAll('[id^="traveltab-"]').forEach(b=>b.classList.remove('active'));
@@ -192,7 +192,7 @@
     function deletePackItem(id){const d=getTravelData();d.packing=d.packing.filter(x=>x.id!==id);saveTravelData(d);renderPackingList()}
 
     // ATTENDANCE
-    function getAttData(){return safeStorage('attData',{"subjects":[]})}    function saveAttData(d){localStorage.setItem('attData',JSON.stringify(d));syncToCloud()}
+    function getAttData(){const stored=safeStorage('attData',{subjects:[]});return stored&&typeof stored==='object'&&!Array.isArray(stored)?{...stored,subjects:Array.isArray(stored.subjects)?stored.subjects.filter(item=>item&&typeof item==='object'):[]}: {subjects:[]}}    function saveAttData(d){localStorage.setItem('attData',JSON.stringify(d));syncToCloud()}
     // Merged into the Shift Schedule modal as its "Attendance" tab — kept
     // under its original name for anyone who already pinned it before the
     // merge.
