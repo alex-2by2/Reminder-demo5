@@ -14,6 +14,7 @@
         const storedReminders = safeStorage('reminders', []);
         const active = (Array.isArray(storedReminders) ? storedReminders : []).filter(r =>
             r && typeof r === 'object' && !Array.isArray(r) && !r.archived &&
+            (typeof r.id === 'number' || (typeof r.id === 'string' && r.id.trim().length > 0)) &&
             Number.isSafeInteger(Number(r.id)) && Number(r.id) >= 0
         );
         const cols = { todo: [], inprogress: [], done: [] };
