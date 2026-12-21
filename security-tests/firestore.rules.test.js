@@ -128,6 +128,11 @@ test("shared tasks require the recipient's verified email", async () => {
     priority: "medium", sharedAt: "2026-12-21T08:00:00.000Z", status: "pending",
     privateData: "must not be shared implicitly",
   }));
+  await assertFails(setDoc(doc(sender, "shared_tasks/invalid-time"), {
+    fromUid: "sender", fromName: "Sender", toEmail: "recipient@example.com",
+    task: "Shared task", notes: "", time: "",
+    priority: "medium", sharedAt: "2026-12-21T08:00:00.000Z", status: "pending",
+  }));
   await assertSucceeds(getDoc(doc(verifiedRecipient, "shared_tasks/task-1")));
   await assertFails(getDoc(doc(unverifiedRecipient, "shared_tasks/task-1")));
   await assertFails(getDoc(doc(otherUser, "shared_tasks/task-1")));
