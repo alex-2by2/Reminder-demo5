@@ -131,6 +131,9 @@ their own security and privacy commitments:</p>
   <li><b>Razorpay:</b> processes the one-time Pro checkout. We receive payment identifiers, amount,
   currency, and payment status for server-side verification and billing history; payment credentials are
   handled by Razorpay through its checkout experience.</li>
+  <li><b>User-configured webhooks:</b> when you enable a webhook, the selected app event and its associated
+  payload are sent to the HTTP(S) endpoint you provide. That endpoint is operated by you or the third party
+  you choose; its own privacy and security practices apply. You can disable or delete a webhook in the App.</li>
 </ul>
 
 <h2>4. Data Storage &amp; Security</h2>
@@ -145,10 +148,10 @@ HTTPS. No system is perfectly secure, and we cannot guarantee absolute security.
   <li><b>Export:</b> the App includes built-in CSV, Excel, and PDF export, available from Settings or the
   Privacy Center.</li>
   <li><b>Delete your account:</b> open Profile → Privacy Center → Delete My Account. This permanently
-  deletes your reminders, habits, financial records, and every other data type in the App, your leaderboard
-  entry, and your sign-in account itself, immediately. Note: content you previously shared with a family
-  member (a task, a shared grocery list) remains in <i>their</i> account — deleting your account doesn't
-  retract data you already sent someone, the same way deleting your email doesn't unsend mail you've sent.</li>
+  deletes your account's private records and sign-in account, and removes shared-task invitations, your
+  workspace tasks and family-wallet entries, and your membership in shared workspaces/wallets owned by
+  others. Workspaces and wallets owned by your account are deleted with their contents. Information another
+  user independently copied or saved in their own private account remains under that user's control.</li>
   <li><b>Two-Factor Authentication:</b> you can enable or disable phone-based Two-Factor Authentication at
   any time from the Privacy Center.</li>
   <li><b>Analytics opt-out:</b> you can disable Google Analytics for Firebase at any time from the Privacy
