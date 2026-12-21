@@ -378,3 +378,14 @@ test("new referral IDs use cryptographic random suffixes in both production and 
   assert.match(react, /new Uint32Array\(10\)/);
   assert.match(react, /crypto\.getRandomValues\(random\)/);
 });
+
+test("shared workspace and wallet invites use 60-bit random codes with legacy compatibility", () => {
+  const workspace = read("js/04-ai-calendar/03-workspace.js");
+  const wallet = read("js/09-new-features/02-family-wallet.js");
+  const rules = read("firestore.rules");
+  assert.match(workspace, /new Uint32Array\(12\)/);
+  assert.match(workspace, /crypto\.getRandomValues\(random\)/);
+  assert.match(wallet, /new Uint32Array\(12\)/);
+  assert.match(wallet, /crypto\.getRandomValues\(random\)/);
+  assert.match(rules, /code\.matches\('\^\[A-HJ-NP-Z2-9\]\{6\}\(\[A-HJ-NP-Z2-9\]\{6\}\)\?\$'\)/);
+});
