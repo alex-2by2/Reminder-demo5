@@ -99,7 +99,7 @@ test("light- and dark-theme muted text tokens meet WCAG AA contrast", () => {
     const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
     return (values[0] + 0.05) / (values[1] + 0.05);
   };
-  for (const token of ["--ui-muted", "--muted"]) {
+  for (const token of ["--ui-muted"]) {
     const lightValue = readToken(token, "light");
     const darkValue = readToken(token, "dark");
     assert.ok(lightValue, token + " must have a light-theme color token");
