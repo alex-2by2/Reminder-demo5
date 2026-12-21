@@ -16,7 +16,7 @@ import { Button, Card, Input } from "./ui";
 import { firebaseAuth, firestore, authPersistenceReady } from "../lib/firebase";
 import { isValidEmail, normalizeEmail, passwordStrengthScore } from "../lib/auth-utils";
 
-const TERMS_VERSION = "2026-08-02";
+const TERMS_VERSION = "2026-12-21";
 
 function makeUniqueId() {
   const date = new Date();
