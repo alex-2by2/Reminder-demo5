@@ -82,4 +82,11 @@ describe("legacy storage integrity", () => {
   it("rejects a non-array shape instead of silently normalizing it to empty", () => {
     expect(() => parseStoredArray('{"task":"keep me"}', "reminders")).toThrow(StorageDataIntegrityError);
   });
+
+  it("rejects malformed record entries instead of passing them into the UI", () => {
+    expect(() => parseStoredArray("[null]", "reminders")).toThrow(StorageDataIntegrityError);
+    expect(() => parseStoredArray('[{"task":"missing id"}]', "reminders")).toThrow(StorageDataIntegrityError);
+    expect(() => parseStoredArray('[{"id":true,"task":"bad id"}]', "reminders")).toThrow(StorageDataIntegrityError);
+    expect(() => parseStoredArray('[[{"id":7}]]', "reminders")).toThrow(StorageDataIntegrityError);
+  });
 });
