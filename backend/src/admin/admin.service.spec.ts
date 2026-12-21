@@ -302,4 +302,58 @@ describe('AdminService', () => {
     });
   });
 
+
+  it('records only bounded Owner access-change activity fields', async () => {
+    const add = jest.fn().mockResolvedValue({ id: 'activity-1' });
+    const collection = jest.fn(() => ({ add }));
+    firebase.getFirestore.mockReturnValue({ collection });
+
+    await expect(service.recordOwnerActivity('owner-1', 'user_disable_attempted', 'user-2'))
+      .resolves.toEqual({ recorded: true });
+
+    expect(collection).toHaveBeenCalledWith('owner_activity');
+    expect(add).toHaveBeenCalledWith({
+      ownerId: 'owner-1',
+      action: 'user_disable_attempted',
+      targetUid: 'user-2',
+      createdAt: expect.any(String),
+    });
+    await expect(service.recordOwnerActivity('owner-1', 'arbitrary-action', 'user-2'))
+      .rejects.toThrow(BadRequestException);
+    await expect(service.recordOwnerActivity('owner-1', 'user_enable_attempted', 'x'.repeat(129)))
+      .rejects.toThrow(BadRequestException);
+    expect(add).toHaveBeenCalledTimes(1);
+  });
+
+  it('lists a bounded Owner activity history using an explicit field allowlist', async () => {
+    const docs = [{
+      id: 'activity-1',
+      data: () => ({
+        ownerId: 'owner-1',
+        action: 'user_disable_attempted',
+        targetUid: 'user-2',
+        createdAt: '2026-12-21T10:00:00.000Z',
+        password: 'must-not-leak',
+      }),
+    }];
+    const get = jest.fn().mockResolvedValue({ docs });
+    const limit = jest.fn(() => ({ get }));
+    const orderBy = jest.fn(() => ({ limit }));
+    firebase.getFirestore.mockReturnValue({
+      collection: () => ({ orderBy }),
+    });
+
+    await expect(service.listOwnerActivity('25')).resolves.toEqual({
+      activities: [{
+        id: 'activity-1',
+        ownerId: 'owner-1',
+        action: 'user_disable_attempted',
+        targetUid: 'user-2',
+        createdAt: '2026-12-21T10:00:00.000Z',
+      }],
+    });
+    expect(orderBy).toHaveBeenCalledWith('createdAt', 'desc');
+    expect(limit).toHaveBeenCalledWith(25);
+  });
+
 });
