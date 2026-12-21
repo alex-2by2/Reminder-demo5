@@ -24,7 +24,7 @@
         if (!c) return;
         c.innerHTML = recipeIngredientDraft.map((ing, i) => `
             <div style="display:flex; justify-content:space-between; font-size:12px; padding:3px 0;">
-                <span>${sanitizeHTML(ing.name)} — ${ing.qty}${sanitizeHTML(ing.unit || '')}</span>
+                <span>${sanitizeHTML(ing.name)} — ${sanitizeHTML(String(ing.qty ?? ''))}${sanitizeHTML(ing.unit || '')}</span>
                 <span onclick="recipeIngredientDraft.splice(${i},1); renderRecipeIngredientDraft();" role="button" tabindex="0" style="color:#ff3b30; cursor:pointer;">✖</span>
             </div>
         `).join('');
@@ -65,13 +65,17 @@
         const c = document.getElementById('recipeLibraryList');
         if (!c) return;
         const recipes = getRecipes();
-        c.innerHTML = recipes.map(r => `
+        c.innerHTML = recipes.map(r => {
+            const recipeId = Number(r.id);
+            if (!Number.isSafeInteger(recipeId) || recipeId < 0) return '';
+            const ingredients = Array.isArray(r.ingredients) ? r.ingredients : [];
+            return `
             <div style="background:var(--card-bg,#f7f7f9); border-radius:12px; padding:10px 12px; margin-bottom:8px;">
-                <div style="display:flex; justify-content:space-between;"><b style="font-size:13px;">${sanitizeHTML(r.name)}</b>
-                <span onclick="deleteRecipe(${r.id})" role="button" tabindex="0" style="color:#ff3b30; cursor:pointer;">✖</span></div>
-                <div style="font-size:11px; color:#8e8e93; margin-top:3px;">${r.ingredients.map(i => sanitizeHTML(i.name)).join(', ')}</div>
-            </div>
-        `).join('') || '<p style="text-align:center; font-size:12px; color:#8e8e93; padding:12px 0;">No recipes yet.</p>';
+                <div style="display:flex; justify-content:space-between;"><b style="font-size:13px;">${sanitizeHTML(r.name||'')}</b>
+                <span onclick="deleteRecipe(${recipeId})" role="button" tabindex="0" style="color:#ff3b30; cursor:pointer;">✖</span></div>
+                <div style="font-size:11px; color:#8e8e93; margin-top:3px;">${ingredients.map(i => sanitizeHTML(i.name||'')).join(', ')}</div>
+            </div>`;
+        }).join('') || '<p style="text-align:center; font-size:12px; color:#8e8e93; padding:12px 0;">No recipes yet.</p>';
     }
 
     function getMealWeekDates() {
@@ -100,9 +104,7 @@
         const plan = getMealPlan();
         const days = getMealWeekDates();
         const dayLabel = d => new Date(d + 'T00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric' });
-        const optionsFor = selectedId => `<option value="">—</option>` + recipes.map(r =>
-            `<option value="${r.id}" ${selectedId === r.id ? 'selected' : ''}>${sanitizeHTML(r.name)}</option>`
-        ).join('');
+        const optionsFor = selectedId => `<option value="">—</option>` + recipes.map(r => { const recipeId = Number(r.id); return Number.isSafeInteger(recipeId) && recipeId >= 0 ? `<option value="${recipeId}" ${Number(selectedId) === recipeId ? 'selected' : ''}>${sanitizeHTML(r.name||'')}</option>` : ''; }).join('');
         c.innerHTML = days.map(d => `
             <div style="background:var(--card-bg,#f7f7f9); border-radius:12px; padding:10px; margin-bottom:8px;">
                 <b style="font-size:12px;">${dayLabel(d)}</b>
@@ -111,7 +113,7 @@
                     return `
                     <div style="display:flex; align-items:center; gap:6px; margin-top:6px;">
                         <span style="font-size:11px; color:#8e8e93; width:60px; text-transform:capitalize;">${slot}</span>
-                        <select onchange="setMealSlot('${d}','${slot}', this.value)" style="flex:1; font-size:12px;">
+                        <select onchange="setMealSlot('${escInline(d)}','${slot}', this.value)" style="flex:1; font-size:12px;">
                             ${optionsFor(selectedId)}
                         </select>
                     </div>`;
@@ -184,12 +186,15 @@
         const c = document.getElementById('shoppingListContainer');
         if (!c) return;
         const list = getShoppingList();
-        c.innerHTML = list.map(i => `
+        c.innerHTML = list.map(i => {
+            const itemId = Number(i.id);
+            if (!Number.isSafeInteger(itemId) || itemId < 0) return '';
+            return `
             <div style="display:flex; align-items:center; gap:8px; padding:5px 0; ${i.checked ? 'opacity:0.5; text-decoration:line-through;' : ''}">
-                <input type="checkbox" ${i.checked ? 'checked' : ''} onchange="toggleShoppingItem(${i.id})">
-                <span style="flex:1; font-size:13px;">${sanitizeHTML(i.name)}${i.qty ? ` — ${i.qty}${sanitizeHTML(i.unit || '')}` : ''}</span>
-            </div>
-        `).join('') || '<p style="text-align:center; font-size:12px; color:#8e8e93; padding:12px 0;">List is empty.</p>';
+                <input type="checkbox" ${i.checked ? 'checked' : ''} onchange="toggleShoppingItem(${itemId})">
+                <span style="flex:1; font-size:13px;">${sanitizeHTML(i.name||'')}${i.qty ? ` — ${sanitizeHTML(String(i.qty))}${sanitizeHTML(i.unit || '')}` : ''}</span>
+            </div>`;
+        }).join('') || '<p style="text-align:center; font-size:12px; color:#8e8e93; padding:12px 0;">List is empty.</p>';
     }
 
     function openRecipePlannerModal() {
