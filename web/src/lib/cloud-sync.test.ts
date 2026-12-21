@@ -51,8 +51,12 @@ describe("local-first cloud record merging", () => {
 });
 
 describe("local account ownership guard", () => {
-  it("accepts a matching legacy profile ID", () => {
-    expect(isLocalDataOwnedBy("uid-a", "uid-old", "profile-a", "profile-a", true)).toBe(true);
+  it("rejects a different recorded Firebase UID even when legacy profile IDs collide", () => {
+    expect(isLocalDataOwnedBy("uid-a", "uid-old", "profile-a", "profile-a", true)).toBe(false);
+  });
+
+  it("accepts a matching legacy profile ID when no Firebase UID marker exists", () => {
+    expect(isLocalDataOwnedBy("uid-a", null, "profile-a", "profile-a", true)).toBe(true);
   });
 
   it("rejects local data whose profile ID belongs to another account", () => {
