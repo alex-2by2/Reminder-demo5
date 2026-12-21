@@ -318,11 +318,15 @@ describe('AdminService', () => {
       targetUid: 'user-2',
       createdAt: expect.any(String),
     });
+    await expect(service.recordOwnerActivity('owner-1', 'owner_login_succeeded'))
+      .resolves.toEqual({ recorded: true });
+    await expect(service.recordOwnerActivity('owner-1', 'owner_logout_succeeded'))
+      .resolves.toEqual({ recorded: true });
     await expect(service.recordOwnerActivity('owner-1', 'arbitrary-action', 'user-2'))
       .rejects.toThrow(BadRequestException);
     await expect(service.recordOwnerActivity('owner-1', 'user_enable_attempted', 'x'.repeat(129)))
       .rejects.toThrow(BadRequestException);
-    expect(add).toHaveBeenCalledTimes(1);
+    expect(add).toHaveBeenCalledTimes(3);
   });
 
   it('rejects malformed Owner activity cursors', async () => {
