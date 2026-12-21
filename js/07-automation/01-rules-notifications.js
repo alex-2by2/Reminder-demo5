@@ -143,7 +143,7 @@
     }
 
     function renderNotifCentre() {
-        const log = getNotifLog();
+        const log = getNotifLog().filter(n => n && typeof n === 'object');
         const unreadEl = document.getElementById('notifUnreadCount');
         const listEl = document.getElementById('notifCentreList');
         if(!listEl) return;
@@ -151,9 +151,13 @@
         if(unreadEl) unreadEl.innerText = `${unread} unread`;
         const colors = { error:'#ff3b30', warning:'#ff9500', success:'#34c759', info:'#007aff' };
         listEl.innerHTML = log.map(n => {
-            const dt = new Date(n.time).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
-            return `<div class="notif-item" onclick="markNotifRead(${n.id})" style="cursor:pointer;${n.read?'opacity:0.6':''}">
-                <div class="notif-dot" style="background:${colors[n.type]||'#8e8e93'}"></div>
+            const notifId = Number(n.id);
+            if (!Number.isSafeInteger(notifId) || notifId < 0) return '';
+            const date = new Date(n.time);
+            const dt = Number.isFinite(date.getTime()) ? date.toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
+            const color = Object.prototype.hasOwnProperty.call(colors, n.type) ? colors[n.type] : '#8e8e93';
+            return `<div class="notif-item" onclick="markNotifRead(${notifId})" style="cursor:pointer;${n.read?'opacity:0.6':''}">
+                <div class="notif-dot" style="background:${color}"></div>
                 <div style="flex:1;"><b style="font-size:13px">${sanitizeHTML(n.title||'')}</b><br><span style="color:#8e8e93">${sanitizeHTML(n.body||'')}</span></div>
                 <span style="font-size:10px;color:#8e8e93;flex-shrink:0">${dt}</span>
             </div>`;
@@ -165,7 +169,9 @@
     }
 
     function markNotifRead(id) {
-        const log = getNotifLog().map(n => n.id===id ? {...n,read:true} : n);
+        const safeId = Number(id);
+        if (!Number.isSafeInteger(safeId) || safeId < 0) return;
+        const log = getNotifLog().map(n => n && Number(n.id)===safeId ? {...n,read:true} : n);
         localStorage.setItem('notifLog', JSON.stringify(log));
         renderNotifCentre();
     }
