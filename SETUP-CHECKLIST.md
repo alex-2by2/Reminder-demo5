@@ -42,7 +42,8 @@ The Razorpay SDK is already declared in `functions/package.json`; do not install
 
 - [ ] Run the Firestore rules emulator suite before changing or deploying rules.
 - [ ] Verify private user data is inaccessible across accounts.
-- [ ] Verify sharing/member access and server-owned subscription fields cannot be escalated by clients.
+- [ ] Verify shared task and grocery payloads are restricted to the documented fields, only verified recipients can read them, and recipients can only accept pending shares.
+- [ ] Verify workspace/family-wallet membership boundaries and server-owned subscription fields cannot be escalated by clients.
 - [ ] Preserve existing user documents, localStorage keys and the root PWA's current Firestore sync behavior.
 - [ ] Back up and rehearse restore before any future data migration.
 
