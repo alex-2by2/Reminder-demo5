@@ -134,8 +134,8 @@
     }
 
     function computeWalletBalances(data) {
-        const members = data.members || [];
-        const paid = {}, fairShare = {};
+        const members = Array.isArray(data.members) ? data.members.filter(member => typeof member === 'string') : [];
+        const paid = Object.create(null), fairShare = Object.create(null);
         members.forEach(m => { paid[m] = 0; fairShare[m] = 0; });
         (Array.isArray(data.entries) ? data.entries : []).forEach(e => {
             if (!e || typeof e !== 'object') return;
