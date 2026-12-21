@@ -120,6 +120,43 @@ export class AdminService {
     };
   }
 
+  async recordOwnerActivity(ownerId: string, action: string, targetUid?: string) {
+    const allowedActions = ['user_disable_attempted', 'user_enable_attempted'];
+    if (!ownerId || ownerId.length > 128 || !allowedActions.includes(action)) {
+      throw new BadRequestException('Invalid Owner activity record.');
+    }
+    if (targetUid !== undefined && (typeof targetUid !== 'string' || !targetUid || targetUid.length > 128)) {
+      throw new BadRequestException('Invalid Owner activity target.');
+    }
+    await this.firebase.getFirestore().collection('owner_activity').add({
+      ownerId,
+      action,
+      targetUid: targetUid || null,
+      createdAt: new Date().toISOString(),
+    });
+    return { recorded: true };
+  }
+
+  async listOwnerActivity(limitValue?: string) {
+    const limit = this.parseLimit(limitValue, DEFAULT_PAGE_SIZE);
+    const snapshot = await this.firebase.getFirestore().collection('owner_activity')
+      .orderBy('createdAt', 'desc')
+      .limit(limit)
+      .get();
+    return {
+      activities: snapshot.docs.map((doc) => {
+        const data = doc.data() || {};
+        return {
+          id: doc.id,
+          ownerId: typeof data.ownerId === 'string' ? data.ownerId : null,
+          action: typeof data.action === 'string' ? data.action : 'unknown',
+          targetUid: typeof data.targetUid === 'string' ? data.targetUid : null,
+          createdAt: typeof data.createdAt === 'string' ? data.createdAt : null,
+        };
+      }),
+    };
+  }
+
   async listReferrals(limitValue?: string) {
     const limit = this.parseLimit(limitValue, 20);
     const snapshot = await this.firebase.getFirestore().collection('users')
