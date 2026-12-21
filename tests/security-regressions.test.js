@@ -818,3 +818,10 @@ test("account deletion clears referral pointers from remaining user profiles", (
   assert.match(source, /collection\('users'\)\.where\('referredBy', '==', uid\)/);
   assert.match(source, /referredBy: FieldValue\.delete\(\)/);
 });
+
+test("shared membership cleanup deletes email keys literally rather than as dotted field paths", () => {
+  const source = read("backend/src/users/users.service.ts");
+  assert.match(source, /const nextMemberNames = memberNames[\s\S]*?\.\.\.memberNames/);
+  assert.match(source, /delete nextMemberNames\[email\.toLowerCase\(\)\]/);
+  assert.match(source, /memberNames: nextMemberNames/);
+});
