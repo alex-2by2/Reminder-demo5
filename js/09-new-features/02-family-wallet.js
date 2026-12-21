@@ -189,7 +189,9 @@
         if (!active || !currentUser) return;
         const desc = document.getElementById('familyWalletDescInput').value.trim();
         const amount = safeNum(document.getElementById('familyWalletAmtInput').value);
-        if (!desc || !amount || amount < 0) return showToast('Enter valid description & amount!', 'error');
+        if (!desc || desc.length > 200 || !Number.isFinite(amount) || amount <= 0 || amount > 1000000000) {
+            return showToast('Enter a description (max 200 characters) and a valid amount.', 'error');
+        }
         try {
             const ref = db.collection('family_wallets').doc(active.code);
             const doc = await ref.get();
