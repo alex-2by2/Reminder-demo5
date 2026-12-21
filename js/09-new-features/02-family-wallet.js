@@ -190,13 +190,14 @@
         try {
             const ref = db.collection('family_wallets').doc(active.code);
             const doc = await ref.get();
-            const data = doc.data();
-            const email = currentUser.email.toLowerCase();
-            if (!(data.members || []).includes(email)) throw new Error('You are not a member of this wallet.');
+            const data = doc.data() || {};
+            const members = Array.isArray(data.members) ? data.members.filter(member => typeof member === 'string') : [];
+            const email = typeof currentUser.email === 'string' ? currentUser.email.toLowerCase() : '';
+            if (!email || !members.includes(email)) throw new Error('You are not a member of this wallet.');
             const id = db.collection('family_wallets').doc().id;
             const entry = {
                 id, desc, amount, paidBy: email, paidByUid: currentUser.uid,
-                date: getTodayStr(), splitAmong: data.members || []
+                date: getTodayStr(), splitAmong: members
             };
             await ref.collection('entries').doc(id).set(entry);
             document.getElementById('familyWalletDescInput').value = '';
@@ -213,9 +214,10 @@
         try {
             const ref = db.collection('family_wallets').doc(active.code);
             const doc = await ref.get();
-            const data = doc.data();
-            const email = currentUser.email.toLowerCase();
-            if (!(data.members || []).includes(email)) throw new Error('You are not a member of this wallet.');
+            const data = doc.data() || {};
+            const members = Array.isArray(data.members) ? data.members.filter(member => typeof member === 'string') : [];
+            const email = typeof currentUser.email === 'string' ? currentUser.email.toLowerCase() : '';
+            if (!email || !members.includes(email)) throw new Error('You are not a member of this wallet.');
             await ref.collection('entries').doc(id).delete();
             await syncFamilyWallet();
         } catch (e) { showToast('Error: ' + e.message, 'error'); }
