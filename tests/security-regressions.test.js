@@ -598,3 +598,13 @@ test("milestone, overtime and attendance actions validate stored IDs", () => {
   assert.match(lifeAdmin, /const subjectId=Number\(s\.id\)/);
   assert.match(lifeAdmin, /!\['P','A','H'\]\.includes\(status\)/);
 });
+
+test("notification centre and emergency contacts validate stored IDs and values", () => {
+  const notifications = read("js/07-automation/01-rules-notifications.js");
+  const contacts = read("js/06-lifestyle/07-emergency-contacts.js");
+  assert.match(notifications, /const notifId = Number\(n\.id\)/);
+  assert.match(notifications, /hasOwnProperty\.call\(colors, n\.type\)/);
+  assert.match(notifications, /const safeId = Number\(id\)/);
+  assert.match(contacts, /const contactId = Number\(ct\.id\)/);
+  assert.match(contacts, /ct\.phone\.replace\(\/\[\^\+0-9\(\)\. -\]\/g, ''\)/);
+});
