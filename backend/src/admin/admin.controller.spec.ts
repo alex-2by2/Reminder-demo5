@@ -29,10 +29,11 @@ describe('AdminController', () => {
     expect(controller.getAccess(request)).toEqual({ access: 'owner', uid: 'configured-owner-id' });
   });
 
-  it('rejects a missing or non-boolean disabled field before calling the service', () => {
+  it('rejects a missing or non-boolean disabled field before calling the service', async () => {
     const request = { ownerSession: { ownerId: 'owner-1' } } as any;
-    expect(() => controller.setUserDisabled('user-1', {}, request)).toThrow(BadRequestException);
-    expect(() => controller.setUserDisabled('user-1', { disabled: 'true' }, request)).toThrow(BadRequestException);
+    await expect(controller.setUserDisabled('user-1', {}, request)).rejects.toBeInstanceOf(BadRequestException);
+    await expect(controller.setUserDisabled('user-1', { disabled: 'true' }, request)).rejects.toBeInstanceOf(BadRequestException);
+    expect(admin.recordOwnerActivity).not.toHaveBeenCalled();
     expect(admin.setUserDisabled).not.toHaveBeenCalled();
   });
 
