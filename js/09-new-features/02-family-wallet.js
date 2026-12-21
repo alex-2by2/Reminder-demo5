@@ -34,8 +34,8 @@
         else await loadActiveWallet();
     }
 
-    function safeStorage('activeFamilyWallet', null) {
-        const active = getActiveFamilyWallet();
+    function getActiveFamilyWallet() {
+        const active = safeStorage('activeFamilyWallet', null);
         if (!active || typeof active !== 'object' || Array.isArray(active)
             || typeof active.code !== 'string' || !/^[A-Z0-9]{6,12}$/.test(active.code)) return null;
         return { ...active, name: typeof active.name === 'string' ? active.name : 'Family wallet' };
