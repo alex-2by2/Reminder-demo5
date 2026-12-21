@@ -36,6 +36,7 @@
         <button class="nav-item active" data-page="overview"><span>◫</span> Overview</button>
         <button class="nav-item" data-page="users"><span>♙</span> Users</button>
         <button class="nav-item" data-page="crashes"><span>⌁</span> Crash reports</button>
+        <button class="nav-item" data-page="activity"><span>◷</span> Activity log</button>
         <button class="nav-item" data-page="referrals"><span>↗</span> Referrals</button>
         <button class="nav-item" data-page="settings"><span>⚙</span> Connection & security</button>
       </nav>
@@ -74,6 +75,11 @@
         <section id="page-crashes" class="page hidden">
           <div class="page-heading"><div><p class="eyebrow">RELIABILITY</p><h1>Crash reports</h1><p class="muted">Review recent client error reports.</p></div><button class="button secondary" id="crashesReload">Refresh</button></div>
           <div class="panel glass"><div class="panel-heading"><div><h2>Recent reports</h2><p class="muted">Sensitive fields are filtered by the API.</p></div><span id="crashCount" class="status-chip neutral">0 reports</span></div><div id="crashList" class="report-list"><p class="empty-cell">Connect the API to load reports.</p></div><div class="pagination"><span id="crashPageInfo">No data loaded</span><button class="button secondary small" id="crashesNext" disabled>Next page →</button></div></div>
+        </section>
+
+        <section id="page-activity" class="page hidden">
+          <div class="page-heading"><div><p class="eyebrow">AUDIT TRAIL</p><h1>Owner activity log</h1><p class="muted">Review recorded attempts to change user account access.</p></div><button class="button secondary" id="activityReload">Refresh</button></div>
+          <div class="panel glass"><div class="panel-heading"><div><h2>Recent activity</h2><p class="muted">Only server-recorded owner actions are shown.</p></div><span id="activityCount" class="status-chip">Not loaded</span></div><div id="activityList" class="report-list"><p class="empty-cell">Connect the API to load activity.</p></div></div>
         </section>
 
         <section id="page-referrals" class="page hidden">
