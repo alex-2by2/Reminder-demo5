@@ -730,3 +730,8 @@ test("active workspace and family wallet metadata are validated before use", () 
   assert.match(wallet, /typeof active\.code !== 'string'/);
   assert.match(wallet, /getActiveFamilyWallet\(\);/);
 });
+
+test("Render API deployment installs the exact locked dependency graph", () => {
+  const render = read("render.yaml");
+  assert.match(render, /buildCommand: npm ci --include=dev && npm run build/);
+});
