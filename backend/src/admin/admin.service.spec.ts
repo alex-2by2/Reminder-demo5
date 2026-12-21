@@ -278,7 +278,26 @@ describe('AdminService', () => {
       uid: 'user-1',
       ts: '2026-01-01T00:00:00.000Z',
     }]);
-    expect(result.nextCursor).toBe(Buffer.from('report-2').toString('base64url'));
+    expect(result.nextCursor).toBeNull();
+    expect(query.get).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns a crash-report cursor only when an additional page exists', async () => {
+    const docs = [
+      { id: 'report-1', data: () => ({ message: 'first' }) },
+      { id: 'report-2', data: () => ({ message: 'second' }) },
+    ];
+    const get = jest.fn().mockResolvedValue({ docs });
+    const limit = jest.fn(() => ({ get }));
+    const orderBy = jest.fn(() => ({ limit }));
+    firebase.getFirestore.mockReturnValue({
+      collection: () => ({ orderBy }),
+    });
+
+    const result = await service.listCrashReports('1');
+    expect(limit).toHaveBeenCalledWith(2);
+    expect(result.reports).toEqual([{ id: 'report-1', message: 'first' }]);
+    expect(result.nextCursor).toBe(Buffer.from('report-1').toString('base64url'));
   });
 
   it('returns referrals ordered by referral count from Firestore', async () => {
