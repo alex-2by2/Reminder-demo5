@@ -5098,3 +5098,13 @@ body.dark-mode #authScreen > label {
 /* A dismissed notice must leave the focus order as well as the viewport. */
 .cookie-banner { visibility: hidden; pointer-events: none; }
 .cookie-banner.show { visibility: visible; pointer-events: auto; }
+
+/* Let the desktop rail scroll when zoom or a short window clips its entries. */
+@media (min-width: 900px) {
+  .bottom-nav {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .bottom-nav::before,
+  .bottom-nav > .sidebar-toggle { flex-shrink: 0; }
+}

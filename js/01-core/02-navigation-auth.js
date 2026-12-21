@@ -77,11 +77,13 @@
 
     // --- Navigation ---
     function switchPage(pageId) {
-        document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
-        document.querySelectorAll('.nav-item').forEach(n => { n.classList.remove('active'); n.removeAttribute('aria-current'); });
         const pageEl = document.getElementById('page-' + pageId);
         if (!pageEl) return;
+        const isNewPage = !pageEl.classList.contains('active');
+        document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => { n.classList.remove('active'); n.removeAttribute('aria-current'); });
         pageEl.classList.add('active');
+        if (isNewPage) window.scrollTo({ top: 0, behavior: 'instant' });
 
         // Sub-pages show "More" as active nav
         const navId = ['finance','student','journal'].includes(pageId) ? 'more' : pageId;
