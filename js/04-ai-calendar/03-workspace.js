@@ -230,15 +230,15 @@
         await loadActiveWorkspace();
     }
 
-    function getActiveWorkspace() {
-        const active = safeStorage('activeWorkspace', null);
+    function safeStorage('activeWorkspace', null) {
+        const active = getActiveWorkspace();
         if (!active || typeof active !== 'object' || Array.isArray(active)
             || typeof active.code !== 'string' || !/^[A-Z0-9]{6,12}$/.test(active.code)) return null;
         return { ...active, name: typeof active.name === 'string' ? active.name : 'Workspace' };
     }
 
     async function loadActiveWorkspace() {
-        const active = safeStorage('activeWorkspace', null);
+        const active = getActiveWorkspace();
         if (!active) {
             document.getElementById('workspaceSetup').style.display = 'block';
             document.getElementById('workspaceActive').style.display = 'none';
@@ -299,7 +299,7 @@
     }
 
     async function syncWorkspace() {
-        const active = safeStorage('activeWorkspace', null);
+        const active = getActiveWorkspace();
         if (!active) return;
         try {
             const doc = await db.collection('workspaces').doc(active.code).get();
@@ -345,7 +345,7 @@
     }
 
     async function addWorkspaceTask() {
-        const active = safeStorage('activeWorkspace', null);
+        const active = getActiveWorkspace();
         if (!active) return;
         const input = document.getElementById('workspaceTaskInput');
         const text = input.value.trim();
@@ -366,7 +366,7 @@
     }
 
     async function toggleWorkspaceTask(id) {
-        const active = safeStorage('activeWorkspace', null);
+        const active = getActiveWorkspace();
         if (!active) return;
         try {
             const ref = db.collection('workspaces').doc(active.code);
@@ -383,7 +383,7 @@
     }
 
     async function deleteWorkspaceTask(id) {
-        const active = safeStorage('activeWorkspace', null);
+        const active = getActiveWorkspace();
         if (!active) return;
         try {
             const ref = db.collection('workspaces').doc(active.code);
