@@ -452,3 +452,10 @@ test("habit list rendering validates IDs and numeric streaks", () => {
   assert.doesNotMatch(source, /\$\{habit\.id\}/);
   assert.doesNotMatch(source, /\$\{habit\.streak\}/);
 });
+
+test("extended reports normalize persisted streak, mood and sleep metrics", () => {
+  const source = read("js/02-tasks/01-reminders-utils.js");
+  assert.match(source, /Number\(moodLog\[d\]\)/);
+  assert.match(source, /Number\(sleepLog\[d\]\)/);
+  assert.match(source, /const safeStreak = Number\.isFinite\(streak\)/);
+});
