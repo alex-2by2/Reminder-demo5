@@ -15,9 +15,10 @@
             message: String(message || '').slice(0, 500),
             stack: String(stack || '').slice(0, 2000),
             source, // 'error' | 'unhandledrejection'
-            url: window.location.href,
-            userAgent: navigator.userAgent,
-            appVersion: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'unknown',
+            // Never attach query strings or fragments; they may contain auth codes.
+            url: String(window.location.pathname || '/').slice(0, 512),
+            userAgent: String(navigator.userAgent || '').slice(0, 512),
+            appVersion: String((typeof APP_VERSION !== 'undefined') ? APP_VERSION : 'unknown').slice(0, 64),
             uid: (typeof currentUser !== 'undefined' && currentUser) ? currentUser.uid : null,
             ts: new Date().toISOString()
         };
