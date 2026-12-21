@@ -125,6 +125,7 @@ export class AdminService {
   async recordOwnerActivity(ownerId: string, action: string, targetUid?: string) {
     const allowedActions = [
       'user_disable_attempted', 'user_enable_attempted',
+      'user_disable_succeeded', 'user_enable_succeeded',
       'owner_login_succeeded', 'owner_logout_succeeded',
     ];
     if (!ownerId || ownerId.length > 128 || !allowedActions.includes(action)) {
