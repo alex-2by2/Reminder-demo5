@@ -80,7 +80,7 @@
             const data = doc.data();
             const email = currentUser.email.toLowerCase();
             if (!(data.members || []).includes(email)) {
-                const memberNames = Object.assign({}, data.memberNames, { [email]: userName || 'Member' });
+                const memberNames = { ...(data.memberNames || {}), [email]: userName || 'Member' };
                 await ref.update({ members: [...(data.members || []), email], memberNames });
             }
             localStorage.setItem('activeFamilyWallet', JSON.stringify({ code, name: data.name }));
@@ -114,7 +114,7 @@
                 await batch.commit();
                 entries = data.entries;
             }
-            const normalized = Object.assign({}, data, { entries });
+            const normalized = { ...data, entries };
             renderWalletBalances(normalized);
             renderWalletEntries(normalized);
         } catch (e) { showToast('Sync error: ' + e.message, 'error'); }
