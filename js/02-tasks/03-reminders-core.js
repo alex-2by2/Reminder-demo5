@@ -347,7 +347,7 @@
             let repeatHTML = (reminder.repeat && reminder.repeat !== 'none') ? `<div style="background:#fff0f0; color:#ff3b30; padding:4px 8px; border-radius:8px; font-size:11px; font-weight:700; margin-bottom:5px; display:inline-block; margin-left:5px;">🔁 ${repeatText}</div>` : '';
 
             let tagsHTML = "";
-            if(reminder.tags) { 
+            if(typeof reminder.tags === 'string' && reminder.tags) { 
                 reminder.tags.split(',').forEach(tag => { 
                     if(tag.trim()) tagsHTML += `<span style="background:#e5e5ea; color:#8e8e93; padding:4px 8px; border-radius:8px; font-size:11px; font-weight:700; margin-bottom:5px; display:inline-block; margin-left:5px;">${sanitizeHTML(tag.trim())}</span> `; 
                 }); 
