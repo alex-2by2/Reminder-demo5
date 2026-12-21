@@ -439,6 +439,9 @@
         const today = getTodayStr();
         let processed = 0;
         exps.forEach(e => {
+            const amount = Number(e.amount);
+            if (typeof e.name !== 'string' || !e.name.trim() || !Number.isFinite(amount) || amount <= 0
+                || !['daily', 'weekly', 'monthly'].includes(e.freq)) return;
             const last = e.lastProcessed;
             let shouldProcess = false;
             if(!last) { shouldProcess = true; }
@@ -451,7 +454,7 @@
                 else if(e.freq === 'monthly' && diffDays >= 28) shouldProcess = true;
             }
             if(shouldProcess) {
-                addExpenseEntry(e.name, e.amount, e.category, today);
+                addExpenseEntry(e.name.trim(), amount, typeof e.category === 'string' ? e.category : 'Other', today);
                 e.lastProcessed = today;
                 processed++;
             }
