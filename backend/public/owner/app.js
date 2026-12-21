@@ -141,7 +141,13 @@
       setText('environmentPill', 'NestJS · Connected');
       setText('securityEnvironment', new URL(state.apiBase).host);
       setConnectionMessage('Owner access verified. Dashboard data can now load.', 'success');
-      if (state.page === 'overview' && state.authGeneration === generation && state.user === user) await loadOverview();
+      if (state.authGeneration === generation && state.user === user) {
+        if (state.page === 'overview') await loadOverview();
+        else if (state.page === 'users') await loadUsers(true);
+        else if (state.page === 'crashes') await loadCrashes(false);
+        else if (state.page === 'activity') await loadActivity();
+        else if (state.page === 'referrals') await loadReferrals();
+      }
       return true;
     } catch (error) {
       if (state.authGeneration !== generation || state.user !== user) return false;
