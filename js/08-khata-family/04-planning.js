@@ -26,7 +26,7 @@
         for (let i = 0; i < 7; i++) {
             const d = new Date(startOfWeek); d.setDate(startOfWeek.getDate() + i);
             const dStr = formatDateLocal(d);
-            const taskCount = reminders.filter(r => r.time?.startsWith(dStr) && r.status !== 'completed').length;
+            const taskCount = reminders.filter(r => typeof r.time === 'string' && r.time.startsWith(dStr) && r.status !== 'completed').length;
             const isToday = dStr === getTodayStr();
             const isSelected = dStr === weeklyPlannerSelectedDate;
 
@@ -38,7 +38,7 @@
         }
 
         // Show tasks for selected date
-        const dayTasks = reminders.filter(r => r.time?.startsWith(weeklyPlannerSelectedDate)).sort((a,b) => new Date(a.time)-new Date(b.time));
+        const dayTasks = reminders.filter(r => typeof r.time === 'string' && r.time.startsWith(weeklyPlannerSelectedDate)).sort((a,b) => new Date(a.time)-new Date(b.time));
         const selectedDt = new Date(weeklyPlannerSelectedDate + 'T00:00:00');
         const selectedLabel = selectedDt.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
 
