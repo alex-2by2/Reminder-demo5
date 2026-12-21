@@ -301,7 +301,7 @@
         // Rendering List Items
         reminders.forEach(reminder => {
             const reminderId = Number(reminder.id);
-            if (!Number.isSafeInteger(reminderId) || reminderId < 0) return;
+            if (!Number.isFinite(reminderId) || reminderId < 0) return;
             const li = document.createElement("li"); 
             const isCompleted = reminder.status === "completed"; 
             const priorityClass = ['high', 'medium', 'low'].includes(reminder.priority) ? `priority-${reminder.priority}` : 'priority-medium';
