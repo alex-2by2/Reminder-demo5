@@ -80,6 +80,8 @@ service cloud.firestore {
                     && request.resource.data.keys().hasOnly(['userName', 'habitXP_tasks', 'uniqueId'])
                     && request.resource.data.userName is string
                     && (request.resource.data.habitXP_tasks is int || request.resource.data.habitXP_tasks is float)
+                    && request.resource.data.habitXP_tasks >= 0
+                    && request.resource.data.userName.size() <= 40
                     && (request.resource.data.uniqueId == null
                         || (request.resource.data.uniqueId is string && request.resource.data.uniqueId.size() <= 32));
       allow update: if request.auth != null
@@ -89,6 +91,8 @@ service cloud.firestore {
                     && request.resource.data.keys().hasOnly(['userName', 'habitXP_tasks', 'uniqueId'])
                     && request.resource.data.userName is string
                     && (request.resource.data.habitXP_tasks is int || request.resource.data.habitXP_tasks is float)
+                    && request.resource.data.habitXP_tasks >= 0
+                    && request.resource.data.userName.size() <= 40
                     && (request.resource.data.uniqueId == null
                         || (request.resource.data.uniqueId is string && request.resource.data.uniqueId.size() <= 32))
                     && (!('uniqueId' in resource.data)
