@@ -235,6 +235,36 @@ test("family wallet entries require verified membership and matching payer UID",
   }));
 });
 
+
+test("crash reports are bounded, owner-attributed, and unreadable", async () => {
+  const alice = user("alice");
+  const bob = user("bob");
+  const report = {
+    message: "TypeError",
+    stack: "at renderApp",
+    source: "error",
+    url: "/app",
+    userAgent: "test browser",
+    appVersion: "1.0.0",
+    uid: "alice",
+    ts: "2026-12-21T00:00:00.000Z",
+  };
+  const reportRef = doc(alice, "crash_reports/report-1");
+  await assertSucceeds(setDoc(reportRef, report));
+  await assertFails(setDoc(doc(alice, "crash_reports/extra"), {
+    ...report, uid: "extra", privateData: "must not be stored",
+  }));
+  await assertFails(setDoc(doc(alice, "crash_reports/oversized"), {
+    ...report, message: "x".repeat(501),
+  }));
+  await assertFails(setDoc(doc(alice, "crash_reports/invalid-source"), {
+    ...report, source: "custom",
+  }));
+  await assertFails(setDoc(doc(bob, "crash_reports/forged"), report));
+  await assertFails(getDoc(reportRef));
+  await assertFails(getDoc(doc(bob, "crash_reports/report-1")));
+});
+
 test("payment controls and unlisted collections remain server-only", async () => {
   const alice = user("alice");
   await assertFails(setDoc(doc(alice, "payment_order_usage/alice"), { date: "2099-01-01", count: 0 }));
