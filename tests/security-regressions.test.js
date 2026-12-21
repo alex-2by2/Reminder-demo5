@@ -1094,3 +1094,13 @@ test("AI usage accounting fails closed when persisted counters are malformed", (
   assert.match(source, /Number\.isSafeInteger\(data\.count\)/);
   assert.match(source, /data\.count < 0/);
 });
+
+
+test("persisted error logs are shape-checked and always HTML-escaped before display", () => {
+  const source = read("js/00-foundation/02-logger.js");
+  assert.match(source, /Array\.isArray\(parsed\)/);
+  assert.match(source, /\.slice\(-MAX_ENTRIES\)/);
+  assert.match(source, /function escapeLogText\(value\)/);
+  assert.match(source, /replace\(\/</g, '&lt;'\)/);
+  assert.doesNotMatch(source, /function \(s\) \{ return s; \}/);
+});
