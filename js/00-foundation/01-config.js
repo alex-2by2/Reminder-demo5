@@ -210,9 +210,10 @@
 
     const Features = {
         isEnabled(name) {
-            return !!flags[name];
+            return Object.prototype.hasOwnProperty.call(DEFAULT_FLAGS, name) && !!flags[name];
         },
         set(name, enabled) {
+            if (!Object.prototype.hasOwnProperty.call(DEFAULT_FLAGS, name)) return;
             flags[name] = !!enabled;
             try {
                 if (typeof localStorage !== 'undefined' && localStorage && typeof localStorage.setItem === 'function') {
