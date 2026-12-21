@@ -140,8 +140,10 @@
     }
 
     function deleteProject(id) {
+        const safeId = Number(id);
+        if (!Number.isSafeInteger(safeId) || safeId < 0) return;
         let projects = safeStorage('projects', []);
-        projects = projects.filter(p => p.id !== id);
+        projects = projects.filter(project => Number(project.id) !== safeId);
         localStorage.setItem('projects', JSON.stringify(projects));
         renderProjectsList();
         renderProjectFilter();
