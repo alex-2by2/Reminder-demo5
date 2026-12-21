@@ -696,3 +696,12 @@ test("fitness recipe and family feature getters validate collection shapes", () 
   assert.match(recipes, /function getShoppingList\(\) \{ const stored = safeStorage/);
   assert.match(family, /function getFamilyMembers\(\) \{ const stored = safeStorage/);
 });
+
+test("shift configuration normalizes malformed types patterns overrides and reminder settings", () => {
+  const source = read("js/05-work-finance/01-shifts.js");
+  assert.match(source, /const defaults = \{/);
+  assert.match(source, /Number\.isSafeInteger\(Number\(type\.id\)\)/);
+  assert.match(source, /validTypeIds\.has\(id\)/);
+  assert.match(source, /Object\.fromEntries\(Object\.entries\(stored\.overrides\)/);
+  assert.match(source, /reminderMinutes <= 1440/);
+});
