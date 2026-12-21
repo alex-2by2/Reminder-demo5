@@ -211,6 +211,7 @@ test("frontend API no longer rejects the sole NestJS Render service origin", () 
   const render = read("render.yaml");
   assert.match(render, /name: reminder-demo5[\s\S]*?rootDir: backend/);
   assert.match(service, /fetch\(baseUrl \+ '\/api\/v1\/me'/);
+  assert.equal((service.match(/credentials: 'omit'/g) || []).length, 2);
   assert.doesNotMatch(service, /The Express admin service is not the NestJS API/);
 });
 
