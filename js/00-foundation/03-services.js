@@ -109,7 +109,8 @@
          */
         getBackendProfile: async function () {
             if (!currentUser) throw new Error('Not signed in.');
-            // Explicit opt-in: never send credentials to the existing Express admin service.
+            // Only the configured HTTPS origin is trusted. The former Express service
+            // is retired; the Render Blueprint now serves the NestJS API at its sole origin.
             const configured = window.EASY_LIFE_API_BASE_URL;
             if (typeof configured !== 'string' || !configured.trim()) {
                 throw new Error('NestJS API is not configured.');
@@ -117,9 +118,6 @@
             const parsed = new URL(configured);
             if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.search || parsed.hash || parsed.pathname !== '/' || (configured !== parsed.origin && configured !== parsed.origin + '/')) {
                 throw new Error('Invalid NestJS API origin.');
-            }
-            if (parsed.origin === 'https://reminder-demo5.onrender.com') {
-                throw new Error('The Express admin service is not the NestJS API.');
             }
             const signedInUser = currentUser;
             const idToken = await signedInUser.getIdToken();
