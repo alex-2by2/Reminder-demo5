@@ -1048,11 +1048,15 @@ test("Owner activity log is backed by an authenticated server endpoint", () => {
   const service = read("backend/src/admin/admin.service.ts");
   assert.match(html, /data-page="activity"/);
   assert.match(html, /id="page-activity"/);
-  assert.match(app, /api\('\/api\/v1\/admin\/activity\?limit=100'\)/);
+  assert.match(app, /api\('\/api\/v1\/admin\/activity\?' \+ query\.toString\(\)\)/);
   assert.match(app, /function loadActivity\(/);
-  assert.match(app, /state\.page === 'activity'\) await loadActivity\(\)/);
+  assert.match(app, /state\.page === 'activity'\) await loadActivity\(false\)/);
   assert.match(controller, /@Get\('activity'\)/);
   assert.match(controller, /recordOwnerActivity\(/);
   assert.match(service, /collection\('owner_activity'\)/);
   assert.match(service, /orderBy\('createdAt', 'desc'\)/);
+  assert.match(service, /startAfter\(cursorDoc\)/);
+  assert.match(service, /nextCursor: hasMore/);
+  assert.match(app, /activityNext/);
+  assert.match(html, /id="activityNext"/);
 });
