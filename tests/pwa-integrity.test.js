@@ -83,11 +83,12 @@ test("bundled PWA cache version changes when any deployed app-shell asset change
   assert.match(build, /-pages-\$\{assetVersion\}/);
 });
 
-test("light-theme muted text tokens meet WCAG AA contrast on the page surface", () => {
+test("light- and dark-theme muted text tokens meet WCAG AA contrast", () => {
   const styles = fs.readFileSync(path.join(root, "styles.css"), "utf8");
-  const readToken = (name) => {
+  const readToken = (name, theme) => {
     const matches = [...styles.matchAll(new RegExp(name + "\\s*:\\s*(#[0-9a-f]{6})\\s*;", "gi"))];
-    return matches.length >= 2 ? matches[matches.length - 2][1] : matches.length ? matches[0][1] : null;
+    if (!matches.length) return null;
+    return theme === "dark" ? matches[matches.length - 1][1] : matches.length >= 2 ? matches[matches.length - 2][1] : matches[0][1];
   };
   const luminance = (hex) => {
     const channels = [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16) / 255)
@@ -99,8 +100,11 @@ test("light-theme muted text tokens meet WCAG AA contrast on the page surface", 
     return (values[0] + 0.05) / (values[1] + 0.05);
   };
   for (const token of ["--ui-muted", "--muted"]) {
-    const value = readToken(token);
-    assert.ok(value, token + " must have a light-theme color token");
-    assert.ok(contrast(value, "#f4f1fb") >= 4.5, token + " must meet 4.5:1 normal-text contrast");
+    const lightValue = readToken(token, "light");
+    const darkValue = readToken(token, "dark");
+    assert.ok(lightValue, token + " must have a light-theme color token");
+    assert.ok(darkValue, token + " must have a dark-theme color token");
+    assert.ok(contrast(lightValue, "#f4f1fb") >= 4.5, token + " must meet light-theme 4.5:1 contrast");
+    assert.ok(contrast(darkValue, "#121121") >= 4.5, token + " must meet dark-theme 4.5:1 contrast");
   }
 });
