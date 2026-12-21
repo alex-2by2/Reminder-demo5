@@ -712,7 +712,7 @@
         
         pending.forEach(r => {
             const reminderId = Number(r.id);
-            if (!Number.isSafeInteger(reminderId) || reminderId < 0 || typeof r.time !== 'string') return;
+            if (!Number.isFinite(reminderId) || reminderId < 0 || typeof r.time !== 'string') return;
             const isUrgent = r.time.split('T')[0] <= today; 
             const isImportant = r.priority === 'high';
             const taskHtml = `<div style="font-size:12px; background:white; padding:8px; border-radius:8px; margin-bottom:6px; cursor:pointer;" onclick="editReminder(${reminderId}); closeModal('matrixModal')">👉 ${sanitizeHTML(r.task||'')}</div>`;
