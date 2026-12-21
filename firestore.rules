@@ -28,7 +28,9 @@ service cloud.firestore {
       // its expiry by editing its own profile document.
       allow create: if request.auth != null
                     && request.auth.uid == uid
-                    && !request.resource.data.keys().hasAny(['isProUser', 'proExpiresAt', 'referredBy', 'referralCount']);
+                    && !request.resource.data.keys().hasAny(['isProUser', 'proExpiresAt', 'referredBy', 'referralCount'])
+                    && (!('uniqueId' in request.resource.data)
+                        || (request.resource.data.uniqueId is string && request.resource.data.uniqueId.size() <= 32));
       allow update: if request.auth != null
                     && request.auth.uid == uid
                     && !request.resource.data.diff(resource.data).affectedKeys()
@@ -37,7 +39,9 @@ service cloud.firestore {
                     // be changed later to impersonate another account's identifier.
                     && (!('uniqueId' in resource.data)
                         || resource.data.uniqueId == null
-                        || request.resource.data.uniqueId == resource.data.uniqueId);
+                        || request.resource.data.uniqueId == resource.data.uniqueId)
+                    && (!('uniqueId' in request.resource.data)
+                        || (request.resource.data.uniqueId is string && request.resource.data.uniqueId.size() <= 32));
       allow delete: if request.auth != null && request.auth.uid == uid;
 
       // payments/{paymentId} — billing history, written ONLY by the
@@ -77,7 +81,7 @@ service cloud.firestore {
                     && request.resource.data.userName is string
                     && (request.resource.data.habitXP_tasks is int || request.resource.data.habitXP_tasks is float)
                     && (request.resource.data.uniqueId == null
-                        || request.resource.data.uniqueId is string);
+                        || (request.resource.data.uniqueId is string && request.resource.data.uniqueId.size() <= 32));
       allow update: if request.auth != null
                     && request.auth.uid == uid
                     && request.resource.data.diff(resource.data).affectedKeys()
