@@ -4,7 +4,9 @@
     // KHATA BOOK (LEDGER) - Party-wise debit/credit tracker
     // ============================================================
     function getKhataData() {
-        return safeStorage('khataData', {"parties":[],"entries":[]});
+        const stored = safeStorage('khataData', { parties: [], entries: [] });
+        if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return { parties: [], entries: [] };
+        return { ...stored, parties: Array.isArray(stored.parties) ? stored.parties.filter(item => item && typeof item === 'object') : [], entries: Array.isArray(stored.entries) ? stored.entries.filter(item => item && typeof item === 'object') : [] };
     }
     function saveKhataData(d) {
         localStorage.setItem('khataData', JSON.stringify(d));
