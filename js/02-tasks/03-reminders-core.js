@@ -210,14 +210,15 @@
     function loadReminders(filterText = "") {
         const reminderList = document.getElementById("reminderList");
         reminderList.innerHTML = "";
-        let reminders = safeStorage("reminders", []); 
+        let reminders = safeStorage("reminders", []);
+        reminders = Array.isArray(reminders) ? reminders.filter(r => r && typeof r === "object" && !Array.isArray(r)) : [];
         updateAnalyticsAndGamification(); 
         updateMiniDashboard();
 
         // Tag Filters Rendering
         let allTags = new Set();
         reminders.forEach(r => { 
-            if(r.tags) { 
+            if(typeof r.tags === 'string' && r.tags) { 
                 r.tags.split(',').forEach(t => { 
                     if(t.trim()) allTags.add(t.trim()); 
                 }); 
@@ -238,7 +239,7 @@
         } else {
             reminders = reminders.filter(r => !r.archived);
             if (selectedDateFilter) { 
-                reminders = reminders.filter(r => r.time && r.time.split('T')[0] === selectedDateFilter); 
+                reminders = reminders.filter(r => typeof r.time === 'string' && r.time.split('T')[0] === selectedDateFilter); 
             } else {
                 const today = new Date(); 
                 today.setHours(0,0,0,0);
@@ -264,9 +265,9 @@
         // Text & Active Tag Filtering
         if (filterText) {
             reminders = reminders.filter(r => 
-                r.task.toLowerCase().includes(filterText) || 
-                (r.notes && r.notes.toLowerCase().includes(filterText)) || 
-                (r.tags && r.tags.toLowerCase().includes(filterText))
+                String(r.task || '').toLowerCase().includes(filterText) || 
+                (typeof r.notes === 'string' && r.notes.toLowerCase().includes(filterText)) || 
+                (typeof r.tags === 'string' && r.tags.toLowerCase().includes(filterText))
             );
         }
               if (activeTagFilter) {
@@ -299,13 +300,15 @@
 
         // Rendering List Items
         reminders.forEach(reminder => {
+            const reminderId = Number(reminder.id);
+            if (!Number.isSafeInteger(reminderId) || reminderId < 0) return;
             const li = document.createElement("li"); 
             const isCompleted = reminder.status === "completed"; 
-            const priorityClass = reminder.priority ? `priority-${reminder.priority}` : 'priority-medium';
+            const priorityClass = ['high', 'medium', 'low'].includes(reminder.priority) ? `priority-${reminder.priority}` : 'priority-medium';
             li.className = `reminder-item ${priorityClass}${isCompleted ? ' completed-item' : ''}`;
             if(isCompleted) li.style.borderLeftColor = "#8e8e93";
-            li.id = `rem_card_${reminder.id}`; 
-            li.setAttribute('data-id', reminder.id);
+            li.id = `rem_card_${reminderId}`; 
+            li.setAttribute('data-id', String(reminderId));
             
             const formattedTime = new Date(reminder.time).toLocaleString("en-IN", { 
                 day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute:'2-digit' 
@@ -325,14 +328,18 @@
             }
 
             // Blocked badge for task dependencies
-            const blocked = !isCompleted && typeof isTaskBlocked === 'function' && isTaskBlocked(reminder.id);
+            const blocked = !isCompleted && typeof isTaskBlocked === 'function' && isTaskBlocked(reminderId);
             const blockedHTML = blocked ? `<div style="background:#ff3b3022;color:#ff3b30;padding:3px 8px;border-radius:8px;font-size:11px;font-weight:700;display:inline-block;margin-bottom:4px;">🔒 Blocked</div>` : '';
             
                         let repeatText = '';
-            if((reminder.repeat === 'custom' || reminder.repeat === 'hourly') && reminder.customRepeat) {
-                repeatText = `Every ${reminder.customRepeat.interval} ${reminder.customRepeat.type}`;
-            } else if (reminder.repeat && reminder.repeat !== 'none') {
-                repeatText = reminder.repeat.charAt(0).toUpperCase() + reminder.repeat.slice(1);
+            const repeatType = typeof reminder.repeat === 'string' ? reminder.repeat : 'none';
+            if((repeatType === 'custom' || repeatType === 'hourly') && reminder.customRepeat && typeof reminder.customRepeat === 'object') {
+                const interval = Number(reminder.customRepeat.interval);
+                const safeInterval = Number.isFinite(interval) && interval > 0 ? interval : 1;
+                const unit = ['minute','minutes','hour','hours','day','days','week','weeks'].includes(reminder.customRepeat.type) ? reminder.customRepeat.type : 'days';
+                repeatText = `Every ${safeInterval} ${unit}`;
+            } else if (repeatType !== 'none') {
+                repeatText = sanitizeHTML(repeatType.charAt(0).toUpperCase() + repeatType.slice(1));
             }
             let repeatHTML = (reminder.repeat && reminder.repeat !== 'none') ? `<div style="background:#fff0f0; color:#ff3b30; padding:4px 8px; border-radius:8px; font-size:11px; font-weight:700; margin-bottom:5px; display:inline-block; margin-left:5px;">🔁 ${repeatText}</div>` : '';
 
@@ -344,13 +351,14 @@
             }
             
             let subHTML = "";
-            if(reminder.subtasks && reminder.subtasks.length > 0) {
-                let doneCount = reminder.subtasks.filter(s=>s.done).length;
-                let totalCount = reminder.subtasks.length; 
+            const subtasks = Array.isArray(reminder.subtasks) ? reminder.subtasks : [];
+            if(subtasks.length > 0) {
+                let doneCount = subtasks.filter(s=>s && s.done).length;
+                let totalCount = subtasks.length; 
                 let pct = (doneCount/totalCount)*100;
                 subHTML = `<div style="width:100%; height:6px; background:#e5e5ea; border-radius:6px; margin:8px 0; overflow:hidden;"><div style="height:100%; width:${pct}%; background:#34c759;"></div></div><ul style="list-style:none; padding:0; margin:0;">`;
-                reminder.subtasks.forEach((sub, idx) => { 
-                    subHTML += `<li style="display:flex; align-items:center; gap:8px; font-size:13px; margin-bottom:4px; color:#666;"><input type="checkbox" style="width:16px;height:16px;margin:0;" ${sub.done?'checked':''} onchange="toggleSubtaskLocal(${reminder.id}, ${idx}, this)" ${isCompleted?'disabled':''}> <span style="${sub.done?'text-decoration:line-through;opacity:0.6;':''} font-weight:500;">${sanitizeHTML(sub.text||'')}</span></li>`; 
+                subtasks.forEach((sub, idx) => { 
+                    subHTML += `<li style="display:flex; align-items:center; gap:8px; font-size:13px; margin-bottom:4px; color:#666;"><input type="checkbox" style="width:16px;height:16px;margin:0;" ${sub.done?'checked':''} onchange="toggleSubtaskLocal(${reminderId}, ${idx}, this)" ${isCompleted?'disabled':''}> <span style="${sub.done?'text-decoration:line-through;opacity:0.6;':''} font-weight:500;">${sanitizeHTML(sub.text||'')}</span></li>`; 
                 });
                 subHTML += `</ul>`;
             }
@@ -360,7 +368,7 @@
             let actionBtns;
             if (reminder.archived) {
                 actionBtns = `<div style="display:flex; gap:8px; width:100%;">
-                    <button style="flex:1; background:#5e5ce6; color:white; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="unarchiveTask(${reminder.id})">📤 Unarchive</button>
+                    <button style="flex:1; background:#5e5ce6; color:white; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="unarchiveTask(${reminderId})">📤 Unarchive</button>
                     <button style="flex:1; background:#ff3b30; color:white; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="deleteReminder(${reminder.id})">🗑️ Delete</button>
                    </div>`;
             } else if (isCompleted) {
@@ -382,7 +390,7 @@
             let completedDetailsHTML = isCompleted ? `<div style="margin-top:8px; display:inline-block; background:#e5f9e9; color:#34c759; padding:4px 8px; border-radius:8px; font-size:11px; font-weight:700;">✅ Done</div>` : `<div id="timer-${reminder.id}" style="margin-top:8px; display:inline-block; background:#f2f2f7; color:#1c1c1e; padding:4px 8px; border-radius:8px; font-size:11px; font-weight:700;">Loading...</div>`;
             
             const leftControl = bulkMode 
-                ? `<input type="checkbox" onchange="toggleBulkSelect(${reminder.id}, this.checked)" ${selectedBulkIds.has(reminder.id) ? 'checked' : ''} style="width:22px; height:22px; margin-right:10px; flex-shrink:0; cursor:pointer;">`
+                ? `<input type="checkbox" onchange="toggleBulkSelect(${reminder.id}, this.checked)" ${selectedBulkIds.has(reminderId) ? 'checked' : ''} style="width:22px; height:22px; margin-right:10px; flex-shrink:0; cursor:pointer;">`
                 : `<div class="drag-handle" style="cursor:grab; font-size:20px; color:#aaa; margin-right:10px; padding-top:5px;">☰</div>`;
 
             li.innerHTML = `
