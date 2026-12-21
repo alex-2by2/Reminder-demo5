@@ -608,3 +608,10 @@ test("notification centre and emergency contacts validate stored IDs and values"
   assert.match(contacts, /const contactId = Number\(ct\.id\)/);
   assert.match(contacts, /ct\.phone\.replace\(\/\[\^\+0-9\(\)\. -\]\/g, ''\)/);
 });
+
+test("attendance date validation accepts YYYY-MM-DD and normalizes delete IDs", () => {
+  const source = read("js/06-lifestyle/01-life-admin.js");
+  assert.match(source, /!\/\^\\d\{4\}-\\d\{2\}-\\d\{2\}\$\/\.test\(dateStr\)/);
+  assert.match(source, /function deleteAttSubject\(id\)\{const safeId=Number\(id\)/);
+  assert.match(source, /Number\(x\.id\)!==safeId/);
+});
