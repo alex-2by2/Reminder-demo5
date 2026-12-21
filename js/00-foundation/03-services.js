@@ -125,6 +125,8 @@
             const baseUrl = parsed.origin;
             const response = await fetch(baseUrl + '/api/v1/me', {
                 method: 'GET',
+                credentials: 'omit',
+                cache: 'no-store',
                 headers: {
                     'Authorization': 'Bearer ' + idToken,
                     'Accept': 'application/json'
@@ -152,6 +154,8 @@
             if (currentUser !== signedInUser) throw new Error('Authentication changed during account deletion.');
             const response = await fetch(parsed.origin + '/api/v1/me', {
                 method: 'DELETE',
+                credentials: 'omit',
+                cache: 'no-store',
                 headers: {
                     'Authorization': 'Bearer ' + idToken,
                     'Accept': 'application/json'
