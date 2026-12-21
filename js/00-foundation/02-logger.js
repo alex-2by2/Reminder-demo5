@@ -32,10 +32,29 @@
 
     function readLog() {
         try {
-            return JSON.parse(localStorage.getItem(KEY) || '[]');
+            const parsed = JSON.parse(localStorage.getItem(KEY) || '[]');
+            if (!Array.isArray(parsed)) return [];
+            return parsed.filter(function (entry) {
+                return entry && typeof entry === 'object' && !Array.isArray(entry);
+            }).slice(-MAX_ENTRIES).map(function (entry) {
+                return {
+                    level: typeof entry.level === 'string' ? entry.level.slice(0, 16) : 'info',
+                    message: String(entry.message == null ? '' : entry.message).slice(0, 500),
+                    extra: entry.extra == null ? '' : String(entry.extra).slice(0, 2000),
+                    page: typeof entry.page === 'string' ? entry.page.slice(0, 300) : '',
+                    time: typeof entry.time === 'string' ? entry.time.slice(0, 40) : ''
+                };
+            });
         } catch (e) {
             return [];
         }
+    }
+
+    function escapeLogText(value) {
+        const text = String(value == null ? '' : value);
+        if (typeof sanitizeHTML === 'function') return sanitizeHTML(text);
+        return text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function persist(entry) {
@@ -99,9 +118,8 @@
             if (!entries.length) {
                 container.innerHTML = '<p style="text-align:center;color:#8e8e93;margin:0;">No errors logged. 🎉</p>';
             } else {
-                const esc = typeof sanitizeHTML === 'function' ? sanitizeHTML : function (s) { return s; };
                 container.innerHTML = entries.slice().reverse().map(function (e) {
-                    return esc('[' + e.time + '] ' + e.level.toUpperCase() + ': ' + e.message + (e.extra ? ' (' + e.extra + ')' : ''));
+                    return escapeLogText('[' + e.time + '] ' + e.level.toUpperCase() + ': ' + e.message + (e.extra ? ' (' + e.extra + ')' : ''));
                 }).join('\n\n');
             }
         }
