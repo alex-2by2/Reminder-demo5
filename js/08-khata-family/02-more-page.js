@@ -22,7 +22,8 @@
         chips.forEach(chip => {
             try {
                 const data = JSON.parse(chip.getAttribute('data-pin'));
-                if (!pins.some(p => p.id === data.id) && pins.length < 6) pins.push(data);
+                const pin = normalizeMorePin(data);
+                if (pin && !pins.some(p => p.id === pin.id) && pins.length < 6) pins.push(pin);
             } catch(e) {}
         });
         localStorage.setItem('morePinnedFeatures', JSON.stringify(pins));
@@ -75,19 +76,80 @@
         renderGettingStartedCard();
     }
 
+    const MORE_PIN_ACTIONS = Object.freeze({
+        finance: "switchPage('finance')",
+        student: "switchPage('student')",
+        journal: "switchPage('journal')",
+        medicine: "openMedicineModal()",
+        vehicle: "openVehicleModal()",
+        shopping: "openShoppingModal()",
+        travel: "openTravelModal()",
+        lifeevents: "openLifeEventsModal()",
+        subscriptions: "openSubModal()",
+        secret: "openSecretModal()",
+        import: "openModal('smartImportModal')",
+        weekly: "openWeeklyPlanner()",
+        habitcal: "openHabitCalendarModal()",
+        fullcal: "openFullCalendarModal()",
+        taskstats: "openTaskStatsModal()",
+        health: "openHealthTipsModal()",
+        family: "openFamilyModal()",
+        smart: "openModal('smartReminderModal')",
+        shift: "openShiftModal()",
+        focus: "openFocusModeFromHome()",
+        cycle: "openCycleModal()",
+        fitness: "openFitnessModal()",
+        widgets: "openModal('widgetPageModal')",
+        meals: "openRecipePlannerModal()",
+        webhooks2: "openWebhooksModal()",
+        myplan: "openSubscriptionModal()",
+        webpush: "openModal('webPushModal')"
+    });
+
+    function normalizeMorePin(value) {
+        if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+        const id = typeof value.id === 'string' ? value.id : '';
+        const action = MORE_PIN_ACTIONS[id];
+        if (!action || value.action !== action || typeof value.icon !== 'string' || typeof value.label !== 'string') return null;
+        const label = value.label.trim();
+        if (!label || label.length > 64 || value.icon.length > 16) return null;
+        return { id, icon: value.icon, label, action };
+    }
+
     function getMorePins() {
-        return safeStorage('morePinnedFeatures', []);
+        const stored = safeStorage('morePinnedFeatures', []);
+        if (!Array.isArray(stored)) return [];
+        const seen = new Set();
+        return stored.map(normalizeMorePin).filter(pin => {
+            if (!pin || seen.has(pin.id) || seen.size >= 6) return false;
+            seen.add(pin.id);
+            return true;
+        });
+    }
+
+    function invokeMorePinAction(id) {
+        const action = MORE_PIN_ACTIONS[id];
+        if (!action) return;
+        const page = action.match(/^switchPage\\('([^']+)'\\)$/);
+        if (page && typeof switchPage === 'function') return switchPage(page[1]);
+        const modal = action.match(/^openModal\\('([^']+)'\\)$/);
+        if (modal && typeof openModal === 'function') return openModal(modal[1]);
+        const functionName = action.match(/^([A-Za-z_$][\\w$]*)\\(\\)$/)?.[1];
+        const candidate = functionName && window[functionName];
+        if (typeof candidate === 'function') candidate.call(window);
     }
 
     function toggleMorePin(id, icon, label, action) {
+        const pin = normalizeMorePin({ id, icon, label, action });
+        if (!pin) { showToast('This feature cannot be pinned.', 'error'); return; }
         let pins = getMorePins();
-        const idx = pins.findIndex(p => p.id === id);
+        const idx = pins.findIndex(p => p.id === pin.id);
         if (idx > -1) {
             pins.splice(idx, 1);
             showToast('Removed from Quick Access', 'info');
         } else {
             if (pins.length >= 6) { showToast('Max 6 pins - remove one first!', 'error'); return; }
-            pins.push({ id, icon, label, action });
+            pins.push(pin);
             showToast('Pinned to Quick Access! ⭐', 'success');
         }
         localStorage.setItem('morePinnedFeatures', JSON.stringify(pins));
@@ -117,11 +179,21 @@
         if (!pins.length) { container.innerHTML = ''; return; }
         container.innerHTML = `<h5 style="font-size:11px; color:#8e8e93; text-transform:uppercase; font-weight:700; letter-spacing:0.5px; margin:0 0 8px;">⭐ Quick Access</h5>
             <div style="display:flex; gap:8px; overflow-x:auto; padding-bottom:4px;">
-                ${pins.map(p => `<div onclick="${p.action}" style="flex-shrink:0; background:linear-gradient(135deg, var(--primary), #5e5ce6); color:white; border-radius:14px; padding:12px 16px; text-align:center; cursor:pointer; min-width:72px;">
-                    <span style="font-size:22px; display:block; margin-bottom:4px;">${sanitizeHTML(p.icon||'')}</span>
-                    <span style="font-size:10px; font-weight:700;">${sanitizeHTML(p.label||'')}</span>
+                ${pins.map(p => `<div data-pin-id="${p.id}" role="button" tabindex="0" style="flex-shrink:0; background:linear-gradient(135deg, var(--primary), #5e5ce6); color:white; border-radius:14px; padding:12px 16px; text-align:center; cursor:pointer; min-width:72px;">
+                    <span style="font-size:22px; display:block; margin-bottom:4px;">${sanitizeHTML(p.icon)}</span>
+                    <span style="font-size:10px; font-weight:700;">${sanitizeHTML(p.label)}</span>
                 </div>`).join('')}
             </div>`;
+        container.querySelectorAll('[data-pin-id]').forEach(el => {
+            const activate = () => invokeMorePinAction(el.getAttribute('data-pin-id'));
+            el.addEventListener('click', activate);
+            el.addEventListener('keydown', event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    activate();
+                }
+            });
+        });
     }
 
 
