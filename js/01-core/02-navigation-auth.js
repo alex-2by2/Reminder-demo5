@@ -341,11 +341,11 @@
     function generateUniqueId() {
         const now = new Date();
         const yyyymm = now.getFullYear() + String(now.getMonth()+1).padStart(2,'0');
-        const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-        const l1 = letters[Math.floor(Math.random()*letters.length)];
-        const l2 = letters[Math.floor(Math.random()*letters.length)];
-        const num = String(Math.floor(Math.random()*900)+100);
-        return yyyymm + l1 + l2 + num;
+        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const random = new Uint32Array(10);
+        crypto.getRandomValues(random);
+        const suffix = Array.from(random, value => alphabet[value % alphabet.length]).join('');
+        return yyyymm + suffix;
     }
 
     function loginWithGoogle() { 
