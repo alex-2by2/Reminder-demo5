@@ -348,3 +348,12 @@ test("shared task cards escape grocery quantities and bind validated IDs without
   assert.match(source, /querySelectorAll\('\[data-shared-task-id\]'\)/);
   assert.doesNotMatch(source, /onclick="acceptSharedTask\('\$\{doc\.id\}'\)"/);
 });
+
+test("shared workspace task IDs are validated and never interpolated into inline handlers", () => {
+  const source = read("js/04-ai-calendar/03-workspace.js");
+  assert.match(source, /const taskId = String\(t\.id \|\| ''\)/);
+  assert.match(source, /data-workspace-toggle="\$\{sanitizeHTML\(taskId\)\}"/);
+  assert.match(source, /data-workspace-delete="\$\{sanitizeHTML\(taskId\)\}"/);
+  assert.doesNotMatch(source, /onchange="toggleWorkspaceTask\('\$\{t\.id\}'\)"/);
+  assert.doesNotMatch(source, /onclick="deleteWorkspaceTask\('\$\{t\.id\}'\)"/);
+});
