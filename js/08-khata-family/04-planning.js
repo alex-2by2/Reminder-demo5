@@ -43,15 +43,21 @@
         const selectedLabel = selectedDt.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
 
         tasksEl.innerHTML = `<h5 style="font-size:13px;font-weight:700;margin:8px 0 10px;">${selectedLabel}</h5>` +
-            (dayTasks.length ? dayTasks.map(t => `
+            (dayTasks.length ? dayTasks.map(t => {
+                const taskId = Number(t.id);
+                if (!Number.isSafeInteger(taskId) || taskId < 0) return '';
+                const taskTime = new Date(t.time);
+                const timeLabel = Number.isFinite(taskTime.getTime()) ? taskTime.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) : '';
+                return `
                 <div style="display:flex;align-items:center;gap:10px;padding:10px;background:#f2f2f7;border-radius:12px;margin-bottom:8px;border-left:4px solid ${t.priority==='high'?'#ff3b30':t.priority==='low'?'#34c759':'#ff9500'};">
-                    <input type="checkbox" ${t.status==='completed'?'checked':''} onchange="toggleStatus(${t.id}); renderWeeklyPlanner();" style="width:18px;height:18px;flex-shrink:0;">
+                    <input type="checkbox" ${t.status==='completed'?'checked':''} onchange="toggleStatus(${taskId}); renderWeeklyPlanner();" style="width:18px;height:18px;flex-shrink:0;">
                     <div style="flex:1;min-width:0;">
                         <div style="font-size:13px;font-weight:600;${t.status==='completed'?'text-decoration:line-through;opacity:0.5':''}">${sanitizeHTML(t.task)}</div>
-                        <div style="font-size:11px;color:#8e8e93;">${new Date(t.time).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</div>
+                        <div style="font-size:11px;color:#8e8e93;">${timeLabel}</div>
                     </div>
-                    <button onclick="editReminder(${t.id});closeModal('weeklyPlannerModal');" style="background:none;border:none;cursor:pointer;font-size:16px;opacity:0.5;">✏️</button>
-                </div>`).join('')
+                    <button onclick="editReminder(${taskId});closeModal('weeklyPlannerModal');" style="background:none;border:none;cursor:pointer;font-size:16px;opacity:0.5;">✏️</button>
+                </div>`;
+            }).join('')
             : emptyStateHTML('🗓️', 'No tasks for this day. Tap + to add!'));
     }
 
@@ -67,7 +73,7 @@
         const sel = document.getElementById('habitCalSelect');
         if (sel) {
             sel.innerHTML = '<option value="">Select a habit...</option>' +
-                habits.map(h => `<option value="${h.id}">${sanitizeHTML(h.name||'')}</option>`).join('');
+                habits.map(h => { const habitId = Number(h.id); return Number.isSafeInteger(habitId) && habitId >= 0 ? `<option value="${habitId}">${sanitizeHTML(h.name||'')}</option>` : ''; }).join('');
         }
         habitCalYear = new Date().getFullYear();
         habitCalMonth = new Date().getMonth();
@@ -86,7 +92,7 @@
         const sel = document.getElementById('habitCalSelect');
         selectedHabitId = sel ? Number(sel.value) : null;
         const habits = safeStorage('habits', []);
-        const habit = habits.find(h => h.id === selectedHabitId);
+        const habit = habits.find(h => Number(h.id) === selectedHabitId);
 
         const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
         const displayEl = document.getElementById('habitCalMonthDisplay');
@@ -96,13 +102,16 @@
         const stats = document.getElementById('habitCalStats');
         if (!grid) return;
 
-        if (!habit) {
+        if (!habit || !Number.isSafeInteger(Number(habit.id)) || Number(habit.id) < 0) {
             grid.innerHTML = '<p style="text-align:center;color:#8e8e93;font-size:13px;grid-column:span 7;">Select a habit above</p>';
             if (stats) stats.innerHTML = '';
             return;
         }
 
-        const history = habit.history || [];
+        const habitId = Number(habit.id);
+        const streakValue = Number(habit.streak);
+        const streak = Number.isFinite(streakValue) && streakValue >= 0 ? streakValue : 0;
+        const history = Array.isArray(habit.history) ? habit.history.filter(value => typeof value === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(value)) : [];
         const firstDay = new Date(habitCalYear, habitCalMonth, 1).getDay();
         const daysInMonth = new Date(habitCalYear, habitCalMonth + 1, 0).getDate();
         const todayStr = getTodayStr();
@@ -125,14 +134,14 @@
                 isToday ? 'background:#e5f1ff;color:var(--primary);border:2px solid var(--primary);' :
                 isFuture ? 'background:#f2f2f7;color:#c7c7cc;' :
                 'background:#ffe5e5;color:#ff3b30;'
-            }" onclick="toggleHabitDayManual('${dStr}','${habit.id}')">${d}</div>`;
+            }" onclick="toggleHabitDayManual('${dStr}','${habitId}')">${d}</div>`;
         }
         grid.innerHTML = html;
 
         const rate = Math.round((checkIns / Math.max(1, daysInMonth - (daysInMonth - Math.min(daysInMonth, new Date().getDate())))) * 100);
         if (stats) stats.innerHTML = `
             <div class="stat-box"><div class="stat-num" style="color:var(--primary);">${checkIns}</div><div class="stat-lbl">Check-ins</div></div>
-            <div class="stat-box"><div class="stat-num" style="color:#34c759;">${habit.streak||0}🔥</div><div class="stat-lbl">Streak</div></div>
+            <div class="stat-box"><div class="stat-num" style="color:#34c759;">${streak}🔥</div><div class="stat-lbl">Streak</div></div>
             <div class="stat-box"><div class="stat-num" style="color:#ff9500;">${rate}%</div><div class="stat-lbl">Rate</div></div>`;
     }
 
