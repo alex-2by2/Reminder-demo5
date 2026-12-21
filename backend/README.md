@@ -37,7 +37,7 @@ Consumer routes verify the Firebase ID token and derive user identity from that 
 
 Reminder endpoints currently include create, paginated list, read, update, soft-delete and restore operations under `/api/v1/reminders`. Check the controllers and DTOs for the current exact contract before adding clients.
 
-Owner-only endpoints are protected by the dedicated Owner ID session and include `GET /api/v1/admin/activity` for paginated user-access change attempts (bounded page size with an opaque cursor). Activity records are written server-side to the restricted Firestore `owner_activity` collection; client Firestore access remains denied.
+Owner-only endpoints are protected by the dedicated Owner ID session and include `GET /api/v1/admin/activity` for paginated owner sign-in/sign-out events and user-access change attempts (bounded page size with an opaque cursor). Activity records are written server-side to the restricted Firestore `owner_activity` collection; client Firestore access remains denied.
 
 The production PWA continues using its existing Firestore/local-storage path. The presence of this API does not mean that consumer records have been migrated to MongoDB.
 
