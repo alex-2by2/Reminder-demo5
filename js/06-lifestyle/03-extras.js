@@ -188,10 +188,6 @@
     // on every connectivity change — see CHANGELOG.md).
 
     // ============================================================
-    // POMODORO AUTO-LOG (patch existing pomo complete)
-    // ============================================================
-    const _origStartPomo = typeof startPomo !== 'undefined' ? startPomo : null;
-    // ============================================================
     // APP STATISTICS
     // ============================================================
     let taskTrendChartInst = null;
