@@ -83,11 +83,15 @@ export class OwnerSessionService {
     const cookie = (request.headers.cookie || '').split(';').map(v => v.trim())
       .find(v => v.startsWith(COOKIE + '='));
     const token = cookie?.slice(COOKIE.length + 1);
-    if (token && /^[A-Za-z0-9_-]{43}$/.test(token)) {
-      await this.ensureIndexes();
-      await this.sessions().deleteOne({ tokenHash: this.digest(token) });
+    try {
+      if (token && /^[A-Za-z0-9_-]{43}$/.test(token)) {
+        await this.ensureIndexes();
+        await this.sessions().deleteOne({ tokenHash: this.digest(token) });
+      }
+    } finally {
+      // Always expire the browser cookie, even if MongoDB is temporarily unavailable.
+      response.clearCookie(COOKIE, { httpOnly: true, secure: true, sameSite: 'strict', path: '/' });
     }
-    response.clearCookie(COOKIE, { httpOnly: true, secure: true, sameSite: 'strict', path: '/' });
   }
 
   async revokeAll(): Promise<void> {
