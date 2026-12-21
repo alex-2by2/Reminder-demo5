@@ -120,7 +120,7 @@
     // ============================================================
     // BIRTHDAY TRACKER
     // ============================================================
-    function getBirthdays() { const stored = safeStorage('birthdays', []); return Array.isArray(stored) ? stored.filter(b => { if (!b || typeof b !== 'object' || typeof b.date !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(b.date)) return false; const date = new Date(b.date + 'T00:00:00Z'); return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === b.date; }) : []; }
+    function getBirthdays() { const stored = safeStorage('birthdays', []); return Array.isArray(stored) ? stored.filter(b => { if (!b || typeof b !== 'object' || typeof b.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.date)) return false; const date = new Date(b.date + 'T00:00:00Z'); return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === b.date; }) : []; }
     function saveBirthdays(d) { localStorage.setItem('birthdays', JSON.stringify(d)); syncToCloud(); }
     function openBirthdayModal() { renderBirthdayList(); openModal('birthdayModal'); }
 
