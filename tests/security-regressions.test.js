@@ -675,3 +675,13 @@ test("finance student journal and lifestyle getters normalize stored collection 
   assert.match(life, /function getMeds\(\)\{const stored=safeStorage/);
   assert.match(settings, /function getPomoHistory\(\) \{ const stored = safeStorage/);
 });
+
+test("rewards widgets savings goals and dependencies normalize stored arrays", () => {
+  const rewards = read("js/07-automation/04-gamification.js");
+  const widgets = read("js/09-new-features/05-widget-page.js");
+  const analytics = read("js/07-automation/02-analytics-search.js");
+  assert.match(rewards, /function getRewards\(\) \{ const stored = safeStorage/);
+  assert.match(widgets, /Array\.isArray\(stored\)[\s\S]*stored\.filter\(key => typeof key === 'string'\)/);
+  assert.match(analytics, /function getSavingsGoals\(\) \{ const stored = safeStorage/);
+  assert.match(analytics, /const deps = Array\.isArray\(storedDeps\)/);
+});
