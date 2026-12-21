@@ -41,25 +41,30 @@
         const c = document.getElementById('savingsGoalList'); if(!c) return;
         const goals = getSavingsGoals();
         c.innerHTML = goals.map(g => {
-            const pct = Math.round((g.saved/g.target)*100);
-            const remaining = g.target - g.saved;
+            const goalId = Number(g.id);
+            const saved = Number(g.saved);
+            const target = Number(g.target);
+            if (!Number.isSafeInteger(goalId) || goalId < 0 || !Number.isFinite(saved) || !Number.isFinite(target) || target <= 0) return '';
+            const safeSaved = Math.max(0, saved);
+            const pct = Math.max(0, Math.min(100, Math.round((safeSaved/target)*100)));
             const color = pct >= 100 ? '#34c759' : pct >= 60 ? '#007aff' : pct >= 30 ? '#ff9500' : '#ff3b30';
-            const daysLeft = g.deadline ? Math.ceil((new Date(g.deadline)-new Date())/86400000) : null;
+            const deadlineTime = g.deadline ? new Date(g.deadline).getTime() : NaN;
+            const daysLeft = Number.isFinite(deadlineTime) ? Math.ceil((deadlineTime-new Date())/86400000) : null;
             return `<div class="savings-goal-card" style="background:#f2f2f7;">
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
                     <div><h4 style="margin:0;font-size:16px;">${sanitizeHTML(g.emoji||'')} ${sanitizeHTML(g.name||'')}</h4>
-                        <p style="margin:3px 0 0;font-size:12px;color:#8e8e93;">₹${g.saved.toLocaleString('en-IN')} / ₹${g.target.toLocaleString('en-IN')}${daysLeft!==null?` · ${daysLeft}d left`:''}</p>
+                        <p style="margin:3px 0 0;font-size:12px;color:#8e8e93;">₹${safeSaved.toLocaleString('en-IN')} / ₹${target.toLocaleString('en-IN')}${daysLeft!==null?` · ${daysLeft}d left`:''}</p>
                     </div>
                     <div style="text-align:right;">
                         <span style="font-size:20px;font-weight:800;color:${color}">${pct}%</span><br>
-                        <button onclick="deleteGoal(${g.id})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:13px;">✖ Remove</button>
+                        <button onclick="deleteGoal(${goalId})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:13px;">✖ Remove</button>
                     </div>
                 </div>
                 <div class="project-progress-track" style="height:8px;"><div class="project-progress-fill" style="width:${pct}%;background:${color}"></div></div>
                 ${pct < 100 ? `<div style="display:flex;gap:6px;margin-top:10px;">
-                    <button onclick="addToGoal(${g.id},500)" style="flex:1;background:var(--primary);color:white;border:none;border-radius:8px;padding:7px;font-weight:700;cursor:pointer;font-size:12px;">+₹500</button>
-                    <button onclick="addToGoal(${g.id},1000)" style="flex:1;background:var(--primary);color:white;border:none;border-radius:8px;padding:7px;font-weight:700;cursor:pointer;font-size:12px;">+₹1000</button>
-                    <button onclick="addToGoal(${g.id},5000)" style="flex:1;background:var(--primary);color:white;border:none;border-radius:8px;padding:7px;font-weight:700;cursor:pointer;font-size:12px;">+₹5000</button>
+                    <button onclick="addToGoal(${goalId},500)" style="flex:1;background:var(--primary);color:white;border:none;border-radius:8px;padding:7px;font-weight:700;cursor:pointer;font-size:12px;">+₹500</button>
+                    <button onclick="addToGoal(${goalId},1000)" style="flex:1;background:var(--primary);color:white;border:none;border-radius:8px;padding:7px;font-weight:700;cursor:pointer;font-size:12px;">+₹1000</button>
+                    <button onclick="addToGoal(${goalId},5000)" style="flex:1;background:var(--primary);color:white;border:none;border-radius:8px;padding:7px;font-weight:700;cursor:pointer;font-size:12px;">+₹5000</button>
                 </div>` : '<p style="text-align:center;color:#34c759;font-weight:800;margin:8px 0 0;">🎉 Goal Achieved!</p>'}
             </div>`;
         }).join('') || emptyStateHTML('🎯', 'No savings goals yet.');
@@ -257,6 +262,7 @@
         if (!blockedEl || !requiredEl) return showToast('Dependency form unavailable.', 'error');
         const blocked = Number(blockedEl.value);
         const required = Number(requiredEl.value);
+        if (!Number.isSafeInteger(blocked) || blocked < 0 || !Number.isSafeInteger(required) || required < 0) return showToast('Select valid tasks first!', 'error');
         if(blocked === required) return showToast('Cannot depend on itself!', 'error');
         let deps = safeStorage('taskDeps', []);
         if(deps.find(d => d.blocked === blocked && d.required === required)) return showToast('Dependency already exists!', 'error');
@@ -273,12 +279,16 @@
         const container = document.getElementById('dependenciesList'); if(!container) return;
         const deps = safeStorage('taskDeps', []);
         const reminders = safeStorage('reminders', []);
-        const getTitle = id => sanitizeHTML(String(reminders.find(r => r.id === id)?.task || 'Deleted Task').slice(0,30));
-        container.innerHTML = deps.map(d => `
+        const getTitle = id => sanitizeHTML(String(reminders.find(r => Number(r.id) === Number(id))?.task || 'Deleted Task').slice(0,30));
+        container.innerHTML = deps.map(d => {
+            const dependencyId = Number(d.id);
+            if (!Number.isSafeInteger(dependencyId) || dependencyId < 0) return '';
+            return `
             <div style="background:#f2f2f7;border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
                 <span style="font-size:12px;">🔒 <b>${getTitle(d.blocked)}</b><br><span style="color:#8e8e93;font-size:11px;">needs: ${getTitle(d.required)}</span></span>
-                <button onclick="removeDependency(${d.id})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px;">✖</button>
-            </div>`).join('') || emptyStateHTML('🔗', 'No dependencies set.');
+                <button onclick="removeDependency(${dependencyId})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px;">✖</button>
+            </div>`;
+        }).join('') || emptyStateHTML('🔗', 'No dependencies set.');
     }
 
     function removeDependency(id) {
