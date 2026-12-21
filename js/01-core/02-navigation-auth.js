@@ -330,6 +330,7 @@
             loadSharedWithMe();
             if (typeof runPostLoginHooks === 'function') runPostLoginHooks();
         } else {
+            if (typeof stopCloudSync === "function") stopCloudSync();
             currentUser = null;
             window.backendUserProfile = null;
             localStorage.setItem("loggedIn", "false");
