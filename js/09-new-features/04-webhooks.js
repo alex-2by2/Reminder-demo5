@@ -17,7 +17,21 @@
         } catch (_) { return false; }
     }
 
-    function getWebhooks() { const stored = safeStorage('webhooks', []); return Array.isArray(stored) ? stored.filter(item => item && typeof item === 'object') : []; }
+    const MAX_WEBHOOKS = 50;
+    const MAX_WEBHOOK_PAYLOAD_CHARS = 16_384;
+
+    function normalizeWebhook(item) {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+        if (!(typeof item.id === 'string' || (typeof item.id === 'number' && Number.isFinite(item.id)))) return null;
+        if (typeof item.label !== 'string' || !item.label.trim() || item.label.length > 80) return null;
+        if (!validWebhookUrl(item.url) || !WEBHOOK_EVENTS.includes(item.event)) return null;
+        return { id: item.id, label: item.label.trim(), url: item.url, event: item.event, enabled: item.enabled === true };
+    }
+
+    function getWebhooks() {
+        const stored = safeStorage('webhooks', []);
+        return Array.isArray(stored) ? stored.map(normalizeWebhook).filter(Boolean).slice(0, MAX_WEBHOOKS) : [];
+    }
     function saveWebhooks(list) { localStorage.setItem('webhooks', JSON.stringify(list)); syncToCloud(); }
     function getWebhookLog() { const stored = safeStorage('webhookLog', []); return Array.isArray(stored) ? stored.filter(item => item && typeof item === 'object') : []; }
     function pushWebhookLog(entry) {
@@ -33,9 +47,14 @@
         const url = document.getElementById('newWebhookUrlInput').value.trim();
         const event = document.getElementById('webhookEventInput').value;
         if (!label || !url) return showToast('Enter a label and URL!', 'error');
+        if (label.length > 80) return showToast('Webhook label must be 80 characters or fewer.', 'error');
         if (!validWebhookUrl(url)) return showToast('URL must start with http(s)://', 'error');
+        if (!WEBHOOK_EVENTS.includes(event)) return showToast('Choose a valid webhook event.', 'error');
         const list = getWebhooks();
-        list.push({ id: Date.now(), label, url, event, enabled: true });
+        if (list.length >= MAX_WEBHOOKS) return showToast('You have reached the webhook limit.', 'error');
+        let id = Date.now();
+        while (list.some(item => item.id === id)) id += 1;
+        list.push({ id, label, url, event, enabled: true });
         saveWebhooks(list);
         document.getElementById('webhookLabelInput').value = '';
         document.getElementById('newWebhookUrlInput').value = '';
@@ -66,11 +85,14 @@
     async function deliverWebhook(webhook, payload) {
         let status = 'sent';
         try {
-            if (!validWebhookUrl(webhook.url)) throw new Error('Invalid webhook URL');
-            const response = await fetch(webhook.url, {
+            const safeWebhook = normalizeWebhook(webhook);
+            if (!safeWebhook || !safeWebhook.enabled && !payload?.test) throw new Error('Invalid or disabled webhook');
+            const body = JSON.stringify(payload);
+            if (typeof body !== 'string' || body.length > MAX_WEBHOOK_PAYLOAD_CHARS) throw new Error('Webhook payload too large');
+            const response = await fetch(safeWebhook.url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload),
+                body,
                 credentials: 'omit',
                 redirect: 'error',
                 referrerPolicy: 'no-referrer',
@@ -78,15 +100,28 @@
             });
             if (!response.ok) status = 'failed';
         } catch (e) { status = 'failed'; }
-        pushWebhookLog({ id: Date.now(), label: webhook.label, event: payload.event || 'test', status, time: new Date().toLocaleString('en-IN') });
+        pushWebhookLog({ id: Date.now(), label: typeof webhook?.label === 'string' ? webhook.label.slice(0, 80) : 'Webhook', event: typeof payload?.event === 'string' ? payload.event.slice(0, 40) : 'test', status, time: new Date().toLocaleString('en-IN') });
     }
 
     // Call this from anywhere in the app to notify all subscribed webhooks.
     // e.g. fireWebhookEvent('habit.checkedIn', { habit: name, streak: n })
     function fireWebhookEvent(eventName, payload) {
+        if (!WEBHOOK_EVENTS.includes(eventName) || eventName === 'any') return;
+        if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return;
         const list = getWebhooks().filter(w => w.enabled && (w.event === eventName || w.event === 'any'));
         if (!list.length) return;
-        const body = { ...payload, event: eventName };
+        let body;
+        try {
+            body = JSON.stringify({ ...payload, event: eventName });
+            if (body.length > MAX_WEBHOOK_PAYLOAD_CHARS) {
+                console.warn('Webhook event skipped: payload exceeds the size limit.');
+                return;
+            }
+            body = JSON.parse(body);
+        } catch (_) {
+            console.warn('Webhook event skipped: payload is not valid JSON.');
+            return;
+        }
         list.forEach(w => deliverWebhook(w, body));
     }
 
