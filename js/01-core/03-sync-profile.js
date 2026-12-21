@@ -140,9 +140,11 @@
         });
     }
 
-    function syncToCloud() {
-        if(!currentUser) return;
-        if(!navigator || !navigator.onLine) return;
+    function syncToCloud(force = false) {
+        if (isLoggingOut && !force) return Promise.resolve(false);
+        if (!currentUser) return Promise.resolve(false);
+        if (!navigator || !navigator.onLine) return Promise.resolve(false);
+        const syncUid = currentUser.uid;
         const statusEl = document && document.getElementById ? document.getElementById("syncStatusText") : null;
         if (statusEl) {
             statusEl.innerText = "☁️ Saving...";
@@ -150,7 +152,12 @@
         }
         
         clearTimeout(syncTimeout);
-        syncTimeout = setTimeout(() => {
+        if (typeof syncPromiseResolve === "function") syncPromiseResolve(false);
+        return new Promise((resolve) => {
+            syncPromiseResolve = resolve;
+            syncTimeout = setTimeout(() => {
+                if (syncPromiseResolve === resolve) syncPromiseResolve = null;
+                syncTimeout = null;
             const dataToSave = {
                 reminders: safeStorage("reminders", []), 
                 habits: safeStorage("habits", []),
@@ -208,28 +215,31 @@
                 recurringExps: safeStorage("recurringExps", []),
                 ratingFeedback: safeStorage("ratingFeedback", [])
             };
-            db.collection("users").doc(currentUser.uid).set(dataToSave, {merge: true}).then(() => { 
+            db.collection("users").doc(syncUid).set(dataToSave, {merge: true}).then(() => { 
                 const statusEl = document && document.getElementById ? document.getElementById("syncStatusText") : null;
                 if (statusEl) {
                     statusEl.innerText = "Synced";
                     if (statusEl.dataset) statusEl.dataset.state = "success";
                 }
+                resolve(true);
             }).catch((e) => { 
                 const statusEl = document && document.getElementById ? document.getElementById("syncStatusText") : null;
                 if (statusEl) {
                     statusEl.innerText = "Sync Error";
                     if (statusEl.dataset) statusEl.dataset.state = "error";
                 }
+                resolve(false);
             });
             // SECURITY: public_profiles holds ONLY the fields other users legitimately need to read
             // (leaderboard, family-member lookup by uniqueId). Everything else above — khataData,
             // moodLog, finance, journal, etc. — stays exclusively in the owner-only `users` document.
-            db.collection("public_profiles").doc(currentUser.uid).set({
+            db.collection("public_profiles").doc(syncUid).set({
                 userName: userName,
                 habitXP_tasks: dataToSave.habitXP_tasks,
                 uniqueId: localStorage.getItem("uniqueId") || null
             }, {merge: true}).catch(() => {});
-        }, 2000);
+            }, 2000);
+        });
     }
 
     // --- Settings & UI Helpers -->
