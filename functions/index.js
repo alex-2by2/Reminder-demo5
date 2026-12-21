@@ -205,10 +205,10 @@ exports.sendDueReminderPushes = onSchedule("every 5 minutes", async () => {
     if (!tokens.length || !reminders.length) continue;
 
     for (const reminder of reminders) {
-      if (!reminder || typeof reminder !== "object" ||
-          !(typeof reminder.id === "string" && reminder.id.trim()) &&
-          !(typeof reminder.id === "number" && Number.isFinite(reminder.id)) ||
-          reminder.archived || reminder.status === "completed" || reminder.pushSent) continue;
+      if (!reminder || typeof reminder !== "object" || Array.isArray(reminder)) continue;
+      const hasValidReminderId = (typeof reminder.id === "string" && reminder.id.trim().length > 0)
+        || (typeof reminder.id === "number" && Number.isFinite(reminder.id));
+      if (!hasValidReminderId || reminder.archived || reminder.status === "completed" || reminder.pushSent) continue;
       const scheduledAt = parseReminderTimestamp(reminder.time, reminder.timeZone);
       if (!Number.isFinite(scheduledAt) || scheduledAt < windowStart || scheduledAt > windowEnd) continue;
 
