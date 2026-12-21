@@ -15,9 +15,9 @@
         } catch (_) { return false; }
     }
 
-    function getWebhooks() { return safeStorage('webhooks', []); }
+    function getWebhooks() { const stored = safeStorage('webhooks', []); return Array.isArray(stored) ? stored.filter(item => item && typeof item === 'object') : []; }
     function saveWebhooks(list) { localStorage.setItem('webhooks', JSON.stringify(list)); syncToCloud(); }
-    function getWebhookLog() { return safeStorage('webhookLog', []); }
+    function getWebhookLog() { const stored = safeStorage('webhookLog', []); return Array.isArray(stored) ? stored.filter(item => item && typeof item === 'object') : []; }
     function pushWebhookLog(entry) {
         const log = getWebhookLog();
         log.unshift(entry);
