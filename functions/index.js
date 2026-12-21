@@ -100,21 +100,34 @@ exports.callGeminiProxy = onCall(
     await checkAndIncrementUsage(request.auth.uid);
 
     const apiKey = GEMINI_API_KEY.value();
-    const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
-      }
-    );
+    let response;
+    try {
+      response = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey,
+          },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+          signal: AbortSignal.timeout(30_000),
+        }
+      );
+    } catch (error) {
+      console.error("Gemini API request failed:", error?.name || "network-error");
+      throw new HttpsError("unavailable", "AI service is temporarily unavailable. Please try again.");
+    }
 
-    const data = await response.json();
-    if (data.error) {
-      throw new HttpsError("internal", data.error.message || "Gemini API error.");
+    let data;
+    try {
+      data = await response.json();
+    } catch (_error) {
+      throw new HttpsError("unavailable", "AI service returned an unreadable response.");
+    }
+    if (!response.ok || data?.error) {
+      console.error("Gemini API returned an unsuccessful response:", response.status);
+      throw new HttpsError("unavailable", "AI service could not complete the request.");
     }
 
     const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
