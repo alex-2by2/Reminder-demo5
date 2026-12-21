@@ -119,8 +119,13 @@
     function getAllJournalTags() {
         const entries = getJournalEntries();
         const tagSet = new Set();
-        Object.values(entries).forEach(e => (e.tags||[]).forEach(t => tagSet.add(t)));
-        return [...tagSet];
+        Object.values(entries).forEach(entry => {
+            if (!entry || typeof entry !== 'object' || Array.isArray(entry) || !Array.isArray(entry.tags)) return;
+            entry.tags.forEach(tag => {
+                if (typeof tag === 'string' && tag.trim()) tagSet.add(tag.trim().slice(0, 40));
+            });
+        });
+        return [...tagSet].slice(0, 30);
     }
 
     let activeJournalTagFilter = null;
@@ -137,7 +142,37 @@
         container.innerHTML = tags.map(t => `<button onclick="filterJournalByTag('${escInline(t)}')" class="fin-tab-btn${activeJournalTagFilter===t?' active':''}" style="font-size:11px;">#${sanitizeHTML(t)}</button>`).join('');
     }
 
-    function renderJournalEntries(){const c=document.getElementById('journalEntriesContainer');if(!c)return;const entries=getJournalEntries();const search=(document.getElementById('journalSearchInput')?.value||'').toLowerCase();const me=['😄','😊','😐','😔','😢'];let sorted=Object.entries(entries).sort((a,b)=>b[0].localeCompare(a[0])).filter(([_,e])=>!search||e.text.toLowerCase().includes(search));if(activeJournalTagFilter)sorted=sorted.filter(([_,e])=>(e.tags||[]).includes(activeJournalTagFilter));renderJournalTagFilters();if(!sorted.length){c.innerHTML=emptyStateHTML('✍️', 'No entries yet. Start writing!');return}c.innerHTML=sorted.slice(0,30).map(([date,entry])=>{const ms=entry.mood!==undefined?me[entry.mood]:'';const dt=new Date(date+'T00:00:00');const tagsHtml=(entry.tags||[]).map(t=>`<span style="background:#e5f1ff;color:var(--primary);font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;margin-right:4px;">#${sanitizeHTML(t)}</span>`).join('');return`<div class="journal-entry"><div class="journal-date">${dt.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} ${ms}</div><p style="margin:0 0 6px;font-size:13px;line-height:1.6;color:inherit">${sanitizeHTML(entry.text.slice(0,200))}${entry.text.length>200?'...':''}</p>${tagsHtml?`<div style="margin-bottom:6px;">${tagsHtml}</div>`:''}<div style="display:flex;gap:8px;margin-top:8px"><button onclick="editJournalEntry('${escInline(date)}')" style="background:#f2f2f7;border:none;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer">✏️ Edit</button><button onclick="deleteJournalEntry('${escInline(date)}')" style="background:#ffe5e5;color:#ff3b30;border:none;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer">🗑️</button></div></div>`}).join('')}
+    function renderJournalEntries() {
+        const c = document.getElementById('journalEntriesContainer');
+        if (!c) return;
+        const entries = getJournalEntries();
+        const search = (document.getElementById('journalSearchInput')?.value || '').toLowerCase();
+        const moods = ['😄', '😊', '😐', '😔', '😢'];
+        const sorted = Object.entries(entries)
+            .filter(([date, entry]) => /^\\d{4}-\\d{2}-\\d{2}$/.test(date)
+                && entry && typeof entry === 'object' && !Array.isArray(entry)
+                && typeof entry.text === 'string')
+            .sort((a, b) => b[0].localeCompare(a[0]))
+            .filter(([_, entry]) => !search || entry.text.toLowerCase().includes(search))
+            .filter(([_, entry]) => !activeJournalTagFilter
+                || (Array.isArray(entry.tags) && entry.tags.includes(activeJournalTagFilter)));
+        renderJournalTagFilters();
+        if (!sorted.length) {
+            c.innerHTML = emptyStateHTML('✍️', 'No entries yet. Start writing!');
+            return;
+        }
+        c.innerHTML = sorted.slice(0, 30).map(([date, entry]) => {
+            const moodIndex = Number(entry.mood);
+            const mood = Number.isInteger(moodIndex) && moodIndex >= 0 && moodIndex < moods.length ? moods[moodIndex] : '';
+            const dt = new Date(date + 'T00:00:00');
+            const tags = Array.isArray(entry.tags)
+                ? entry.tags.filter(tag => typeof tag === 'string').slice(0, 30)
+                : [];
+            const tagsHtml = tags.map(tag => `<span style="background:#e5f1ff;color:var(--primary);font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;margin-right:4px;">#${sanitizeHTML(tag.slice(0, 40))}</span>`).join('');
+            const safeDate = escInline(date);
+            return `<div class="journal-entry"><div class="journal-date">${dt.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} ${mood}</div><p style="margin:0 0 6px;font-size:13px;line-height:1.6;color:inherit">${sanitizeHTML(entry.text.slice(0,200))}${entry.text.length>200?'...':''}</p>${tagsHtml?`<div style="margin-bottom:6px;">${tagsHtml}</div>`:''}<div style="display:flex;gap:8px;margin-top:8px"><button onclick="editJournalEntry('${safeDate}')" style="background:#f2f2f7;border:none;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer">✏️ Edit</button><button onclick="deleteJournalEntry('${safeDate}')" style="background:#ffe5e5;color:#ff3b30;border:none;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer">🗑️</button></div></div>`;
+        }).join('');
+    }
     function editJournalEntry(date){const e=getJournalEntries();const el=document.getElementById('journalEntryInput');if(el&&e[date])el.value=e[date].text;const tagsEl=document.getElementById('journalTagsInput');if(tagsEl&&e[date])tagsEl.value=(e[date].tags||[]).join(', ');showToast('Editing...','info')}
     function deleteJournalEntry(date){const e=getJournalEntries();delete e[date];saveJournalEntries(e);renderJournalEntries();renderJournalStats()}
 
