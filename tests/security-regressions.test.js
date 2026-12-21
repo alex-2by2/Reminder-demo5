@@ -1025,10 +1025,14 @@ test("legal document revision and both consent gates stay in sync", () => {
 test("Owner Console markup stays compatible with the backend strict style CSP", () => {
   const html = read("backend/public/owner/index.html");
   const css = read("backend/public/owner/styles.css");
+  const app = read("backend/public/owner/app.js");
   const main = read("backend/src/main.ts");
   assert.doesNotMatch(html, /\sstyle\s*=/i);
   assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/i);
   assert.match(html, /class="owner-login-form"/);
   assert.match(css, /\.owner-login-form\s*\{/);
+  assert.match(css, /\.inline-message\.error\s*\{/);
+  assert.match(css, /\.inline-message\.success\s*\{/);
+  assert.doesNotMatch(app, /\.style\.[A-Za-z]+\s*=/);
   assert.match(main, /styleSrc:\s*\["'self'"\]/);
 });
