@@ -850,3 +850,10 @@ test("life event subscription and travel actions normalize stored IDs", () => {
   assert.match(source, /function togglePackItem\(id\)\{const safeId=Number\(id\)/);
   assert.match(source, /function deletePackItem\(id\)\{const safeId=Number\(id\)/);
 });
+
+test("recipe deletion normalizes IDs and clears matching meal-plan slots", () => {
+  const source = read("js/09-new-features/06-recipe-planner.js");
+  assert.match(source, /function deleteRecipe\(id\)[\s\S]*?const safeId = Number\(id\)/);
+  assert.match(source, /Number\(recipe\.id\) !== safeId/);
+  assert.match(source, /Number\(plan\[date\]\[slot\]\) === safeId/);
+});
