@@ -571,3 +571,39 @@ test("Kanban rendering rejects malformed IDs and unknown persisted columns", () 
   assert.match(elements.kanbanColTodo.innerHTML, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.equal(elements.kanbanCountTodo.innerText, 2);
 });
+
+test("webhooks reject malformed URLs and omit credentials while failing closed on redirects", async () => {
+  const requests = [];
+  const logs = [];
+  const { context } = loadFunctionsInSandbox({
+    filePath: "js/09-new-features/04-webhooks.js",
+    names: ["validWebhookUrl", "deliverWebhook"],
+    extraContext: {
+      URL,
+      AbortSignal,
+      fetch: async (url, options) => {
+        requests.push({ url, options });
+        return { ok: true };
+      },
+      pushWebhookLog: (entry) => logs.push(entry),
+    },
+  });
+
+  assert.equal(context.validWebhookUrl("https://hooks.example.com/events"), true);
+  assert.equal(context.validWebhookUrl("http://localhost:3000/hook"), true);
+  assert.equal(context.validWebhookUrl("javascript:alert(1)"), false);
+  assert.equal(context.validWebhookUrl("ftp://hooks.example.com/events"), false);
+  assert.equal(context.validWebhookUrl("https://user:password@hooks.example.com"), false);
+  assert.equal(context.validWebhookUrl("x".repeat(2049)), false);
+
+  await context.deliverWebhook(
+    { url: "https://hooks.example.com/events", label: "Test hook" },
+    { test: true },
+  );
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].options.credentials, "omit");
+  assert.equal(requests[0].options.redirect, "error");
+  assert.equal(requests[0].options.referrerPolicy, "no-referrer");
+  assert.ok(requests[0].options.signal instanceof AbortSignal);
+  assert.equal(logs[0].status, "sent");
+});
