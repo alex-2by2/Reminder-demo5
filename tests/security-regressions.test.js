@@ -1020,6 +1020,8 @@ test("legal document revision and both consent gates stay in sync", () => {
   assert.match(privacy, /Render:/);
   assert.match(privacy, /verified members/);
   assert.match(privacy, /workspace tasks and family-wallet entries/);
+  assert.match(privacy, /Administrative Security Audit Records/);
+  assert.match(privacy, /target account UID/);
 });
 
 test("Owner Console markup stays compatible with the backend strict style CSP", () => {
