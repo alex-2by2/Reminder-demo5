@@ -1124,6 +1124,8 @@ test("journal rendering validates stored entries, tags, and date-key handlers", 
   assert.match(source, /Array\.isArray\(entry\.tags\)/);
   assert.match(source, /const safeDate = escInline\(date\)/);
   assert.match(source, /Number\.isInteger\(moodIndex\)/);
+  assert.match(source, /const dateSet = new Set\(dates\)/);
+  assert.match(source, /dateSet\.has\(formatDateLocal\(d\)\)/);
 });
 
 
