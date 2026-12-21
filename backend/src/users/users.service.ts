@@ -95,9 +95,7 @@ export class UsersService {
       sharedTaskIds.add(snapshot.id);
     }
     if (sharedTaskIds.size) {
-      const batch = db.batch();
-      for (const id of sharedTaskIds) batch.delete(db.doc(`shared_tasks/${id}`));
-      await batch.commit();
+      await this.deleteRefsInBatches(db, [...sharedTaskIds].map((id) => db.doc(`shared_tasks/${id}`)));
     }
 
     await this.removeUserFromSharedCollections(db, token.uid, token.email);
@@ -127,11 +125,7 @@ export class UsersService {
 
     for (const collectionName of ['crash_reports', 'processed_payments', 'push_deliveries']) {
       const snapshots = await db.collection(collectionName).where('uid', '==', uid).get();
-      if (!snapshots.empty) {
-        const batch = db.batch();
-        for (const snapshot of snapshots.docs) batch.delete(snapshot.ref);
-        await batch.commit();
-      }
+      if (!snapshots.empty) await this.deleteRefsInBatches(db, snapshots.docs.map((snapshot) => snapshot.ref));
     }
 
     if (typeof email === 'string' && email) {
@@ -145,11 +139,34 @@ export class UsersService {
     }
   }
 
+  private async deleteRefsInBatches(db: Firestore, refs: Array<{ path: string }>): Promise<void> {
+    // Firestore write batches are limited to 500 operations. Leave headroom
+    // so account deletion remains reliable for users with large histories.
+    for (let offset = 0; offset < refs.length; offset += 450) {
+      const batch = db.batch();
+      for (const ref of refs.slice(offset, offset + 450)) batch.delete(db.doc(ref.path));
+      await batch.commit();
+    }
+  }
+
   private async removeUserFromSharedCollections(
     db: Firestore,
     uid: string,
     email?: string,
   ): Promise<void> {
+    // Remove the departing user's own contributions before removing membership.
+    // Otherwise their task and wallet-entry documents would remain in other
+    // members' shared collections after the account and private profile vanish.
+    const [createdTasks, paidEntries] = await Promise.all([
+      db.collectionGroup('tasks').where('addedByUid', '==', uid).get(),
+      db.collectionGroup('entries').where('paidByUid', '==', uid).get(),
+    ]);
+    const contributionRefs = [
+      ...createdTasks.docs.map((snapshot) => snapshot.ref),
+      ...paidEntries.docs.map((snapshot) => snapshot.ref),
+    ];
+    if (contributionRefs.length) await this.deleteRefsInBatches(db, contributionRefs);
+
     for (const collectionName of ['workspaces', 'family_wallets']) {
       const owned = await db.collection(collectionName).where('ownerUid', '==', uid).get();
       for (const snapshot of owned.docs) {
