@@ -60,16 +60,19 @@
 
     function calculateJournalStreak() {
         const entries = getJournalEntries();
-        const dates = Object.keys(entries);
+        const dates = Object.keys(entries).filter(date => /^\\d{4}-\\d{2}-\\d{2}$/.test(date)
+            && entries[date] && typeof entries[date] === 'object' && !Array.isArray(entries[date])
+            && typeof entries[date].text === 'string');
+        const dateSet = new Set(dates);
         if (!dates.length) return { current: 0, longest: 0 };
 
         let current = 0;
         const todayStr = getTodayStr();
         const yesterdayStr = formatDateLocal(new Date(Date.now() - 86400000));
 
-        if (entries[todayStr] || entries[yesterdayStr]) {
-            let d = entries[todayStr] ? new Date(todayStr+'T00:00:00') : new Date(yesterdayStr+'T00:00:00');
-            while (entries[formatDateLocal(d)]) {
+        if (dateSet.has(todayStr) || dateSet.has(yesterdayStr)) {
+            let d = dateSet.has(todayStr) ? new Date(todayStr+'T00:00:00') : new Date(yesterdayStr+'T00:00:00');
+            while (dateSet.has(formatDateLocal(d))) {
                 current++;
                 d.setDate(d.getDate() - 1);
             }
