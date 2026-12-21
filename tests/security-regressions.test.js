@@ -541,3 +541,12 @@ test("recycle bin validates stored IDs and deletion timestamps", () => {
   assert.match(source, /restoreFromRecycleBin\(\$\{binId\}\)/);
   assert.match(source, /permanentlyDeleteFromBin\(\$\{binId\}\)/);
 });
+
+test("reminder cards validate persisted IDs, repeat metadata and subtasks", () => {
+  const source = read("js/02-tasks/03-reminders-core.js");
+  assert.match(source, /const reminderId = Number\(reminder\.id\)/);
+  assert.match(source, /Number\.isSafeInteger\(reminderId\)/);
+  assert.match(source, /const repeatType = typeof reminder\.repeat === 'string'/);
+  assert.match(source, /const subtasks = Array\.isArray\(reminder\.subtasks\) \? reminder\.subtasks\.filter/);
+  assert.doesNotMatch(source, /onclick="deleteReminder\(\$\{reminder\.id\}\)"/);
+});
