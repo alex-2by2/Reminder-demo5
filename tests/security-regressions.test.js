@@ -1083,6 +1083,8 @@ test("webhook storage, event names, and delivery payloads are bounded and valida
   assert.match(source, /WEBHOOK_EVENTS\.includes\(item\.event\)/);
   assert.match(source, /label\.length > 80/);
   assert.match(source, /list\.length >= MAX_WEBHOOKS/);
+  assert.match(source, /\.slice\(0, MAX_WEBHOOKS\)/);
+  assert.doesNotMatch(source, /stored\.map\(normalizeWebhook\)\.filter\(Boolean\)\.slice/);
   assert.match(source, /eventName === 'any'/);
   assert.match(source, /body\.length > MAX_WEBHOOK_PAYLOAD_CHARS/);
 });
