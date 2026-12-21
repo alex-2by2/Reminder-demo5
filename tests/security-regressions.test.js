@@ -1073,3 +1073,24 @@ test("crash-report and Owner activity pagination emit cursors only when another 
   assert.match(source, /finally\s*\{[\s\S]*?response\.clearCookie\(COOKIE/);
   assert.match(controller, /session lookup failed during logout/);
 });
+
+
+test("webhook storage, event names, and delivery payloads are bounded and validated", () => {
+  const source = read("js/09-new-features/04-webhooks.js");
+  assert.match(source, /const MAX_WEBHOOKS = 50/);
+  assert.match(source, /const MAX_WEBHOOK_PAYLOAD_CHARS = 16_384/);
+  assert.match(source, /function normalizeWebhook\(item\)/);
+  assert.match(source, /WEBHOOK_EVENTS\.includes\(item\.event\)/);
+  assert.match(source, /label\.length > 80/);
+  assert.match(source, /list\.length >= MAX_WEBHOOKS/);
+  assert.match(source, /eventName === 'any'/);
+  assert.match(source, /body\.length > MAX_WEBHOOK_PAYLOAD_CHARS/);
+});
+
+test("AI usage accounting fails closed when persisted counters are malformed", () => {
+  const source = read("functions/index.js");
+  assert.match(source, /Number\.isSafeInteger\(globalCount\)/);
+  assert.match(source, /globalCount < 0/);
+  assert.match(source, /Number\.isSafeInteger\(data\.count\)/);
+  assert.match(source, /data\.count < 0/);
+});
