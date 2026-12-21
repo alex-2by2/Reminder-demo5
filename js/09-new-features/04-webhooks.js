@@ -80,7 +80,7 @@
     function fireWebhookEvent(eventName, payload) {
         const list = getWebhooks().filter(w => w.enabled && (w.event === eventName || w.event === 'any'));
         if (!list.length) return;
-        const body = Object.assign({ event: eventName }, payload);
+        const body = { ...payload, event: eventName };
         list.forEach(w => deliverWebhook(w, body));
     }
 
