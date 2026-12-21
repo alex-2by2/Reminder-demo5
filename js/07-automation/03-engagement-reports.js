@@ -426,14 +426,21 @@
     function renderRecurringExpList() {
         const c = document.getElementById('recurringExpList'); if(!c) return;
         const exps = getRecurringExps();
-        c.innerHTML = exps.map(e => `
+        c.innerHTML = exps.map(e => {
+            const expenseId = Number(e.id);
+            if (!Number.isSafeInteger(expenseId) || expenseId < 0) return '';
+            const frequency = ['daily','weekly','monthly'].includes(e.freq) ? e.freq : 'monthly';
+            const amount = Number(e.amount);
+            const amountLabel = Number.isFinite(amount) ? amount.toLocaleString('en-IN') : '0';
+            return `
             <div class="bill-item">
                 <div><b style="font-size:13px">${sanitizeHTML(e.name||'')}</b><br>
-                    <span style="font-size:11px;color:#8e8e93">${sanitizeHTML(e.category||'')} · Rs ${Number(e.amount).toLocaleString('en-IN')} · ${e.freq}</span>
-                    ${e.lastProcessed ? '<br><span style="font-size:11px;color:#8e8e93">Last: '+e.lastProcessed+'</span>' : ''}
+                    <span style="font-size:11px;color:#8e8e93">${sanitizeHTML(e.category||'')} · Rs ${amountLabel} · ${frequency}</span>
+                    ${e.lastProcessed ? '<br><span style="font-size:11px;color:#8e8e93">Last: '+sanitizeHTML(String(e.lastProcessed))+'</span>' : ''}
                 </div>
-                <button onclick="deleteRecurringExp(${e.id})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px;">X</button>
-            </div>`).join('') || emptyStateHTML('🔁', 'No recurring expenses.');
+                <button onclick="deleteRecurringExp(${expenseId})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px;">X</button>
+            </div>`;
+        }).join('') || emptyStateHTML('🔁', 'No recurring expenses.');
     }
 
     function deleteRecurringExp(id) {
@@ -610,6 +617,9 @@
         const today = getTodayStr();
         const sorted = [...list].sort((a,b) => a.expiry.localeCompare(b.expiry));
         c.innerHTML = sorted.map(w => {
+            const warrantyId = Number(w.id);
+            if (!Number.isSafeInteger(warrantyId) || warrantyId < 0) return '';
+            const price = Number(w.price);
             const daysLeft = Math.ceil((new Date(w.expiry) - new Date(today)) / 86400000);
             let cls = 'warranty-card';
             let statusText = '';
@@ -621,11 +631,11 @@
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;">
                     <div>
                         <b style="font-size:13px;">${sanitizeHTML(w.cat||'')} ${sanitizeHTML(w.item||'')}</b><br>
-                        <span style="font-size:11px;color:#8e8e93;">Expires: ${w.expiry} · ${statusText}</span>
+                        <span style="font-size:11px;color:#8e8e93;">Expires: ${sanitizeHTML(String(w.expiry||''))} · ${statusText}</span>
                         ${w.seller ? `<br><span style="font-size:11px;color:#8e8e93;">Seller: ${sanitizeHTML(w.seller)}</span>` : ''}
-                        ${w.price ? `<br><span style="font-size:11px;color:#8e8e93;">Price: Rs ${w.price.toLocaleString('en-IN')}</span>` : ''}
+                        ${w.price ? `<br><span style="font-size:11px;color:#8e8e93;">Price: Rs ${Number.isFinite(price) ? price.toLocaleString('en-IN') : '0'}</span>` : ''}
                     </div>
-                    <button onclick="deleteWarranty(${w.id})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px;">✖</button>
+                    <button onclick="deleteWarranty(${warrantyId})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px;">✖</button>
                 </div>
             </div>`;
         }).join('') || emptyStateHTML('🛡️', 'No warranties tracked yet.');
@@ -737,16 +747,22 @@
         const fuelCost = logs.filter(l => l.type.includes('Fuel')).reduce((s,l) => s + Number(l.cost), 0);
         if(summaryEl) summaryEl.innerHTML = `<b style="font-size:14px;">Total Spent: Rs ${totalCost.toLocaleString('en-IN')}</b><br><span style="font-size:11px;color:#8e8e93;">Fuel: Rs ${fuelCost.toLocaleString('en-IN')} · ${logs.length} entries</span>`;
 
-        c.innerHTML = logs.slice(0,30).map(l => `
+        c.innerHTML = logs.slice(0,30).map(l => {
+            const logId = Number(l.id);
+            if (!Number.isSafeInteger(logId) || logId < 0) return '';
+            const odometer = Number(l.odo);
+            const cost = Number(l.cost);
+            return `
             <div class="vlog-item">
                 <div><b style="font-size:13px;">${sanitizeHTML(l.type||'')} ${sanitizeHTML(l.veh||'')}</b><br>
-                    <span style="font-size:11px;color:#8e8e93;">${l.date}${l.odo ? ' · '+l.odo.toLocaleString('en-IN')+' km' : ''}</span>
+                    <span style="font-size:11px;color:#8e8e93;">${sanitizeHTML(String(l.date||''))}${Number.isFinite(odometer) && odometer > 0 ? ' · '+odometer.toLocaleString('en-IN')+' km' : ''}</span>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;">
-                    <span style="font-weight:700;color:#ff3b30;">Rs ${Number(l.cost).toLocaleString('en-IN')}</span>
-                    <button onclick="deleteVehicleLog(${l.id})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px;">✖</button>
+                    <span style="font-weight:700;color:#ff3b30;">Rs ${Number.isFinite(cost) ? cost.toLocaleString('en-IN') : '0'}</span>
+                    <button onclick="deleteVehicleLog(${logId})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px;">✖</button>
                 </div>
-            </div>`).join('') || emptyStateHTML('📜', 'No log entries yet.');
+            </div>`;
+        }).join('') || emptyStateHTML('📜', 'No log entries yet.');
     }
 
     function deleteVehicleLog(id) {
