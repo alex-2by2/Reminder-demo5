@@ -313,3 +313,12 @@ test("project list rendering escapes emoji and validates stored IDs and colors",
   assert.doesNotMatch(source, /<span style="font-size:18px;">\$\{p\.emoji\}<\/span>/);
   assert.doesNotMatch(source, /filterByProject\(\$\{p\.id\}\)/);
 });
+
+test("Quick Access pins only invoke predefined actions and never render stored code as inline handlers", () => {
+  const source = read("js/08-khata-family/02-more-page.js");
+  assert.match(source, /const MORE_PIN_ACTIONS = Object\.freeze/);
+  assert.match(source, /value\.action !== action/);
+  assert.match(source, /function invokeMorePinAction\(id\)/);
+  assert.doesNotMatch(source, /onclick="\$\{p\.action\}"/);
+  assert.match(source, /data-pin-id="\$\{p\.id\}"/);
+});
