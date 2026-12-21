@@ -51,12 +51,36 @@
     }
 
     function permanentlyDeleteFromBin(binId) {
-        localStorage.setItem('recycleBin', JSON.stringify(getRecycleBin().filter(e => e.binId !== binId)));
+        const safeId = Number(binId);
+        if (!Number.isFinite(safeId) || safeId < 0) return;
+        const bin = getRecycleBin();
+        const entry = bin.find(item => Number(item.binId) === safeId);
+        const remaining = bin.filter(item => Number(item.binId) !== safeId);
+        localStorage.setItem('recycleBin', JSON.stringify(remaining));
+        if (entry?.type === 'reminder' && entry.item) {
+            const reminderId = Number(entry.item.id);
+            if (Number.isFinite(reminderId) && reminderId >= 0) {
+                const dependencies = safeStorage('taskDeps', []);
+                const kept = dependencies.filter(dep => Number(dep.blocked) !== reminderId && Number(dep.required) !== reminderId);
+                localStorage.setItem('taskDeps', JSON.stringify(kept));
+            }
+        }
+        syncToCloud();
         renderRecycleBin();
     }
 
     function emptyRecycleBin() {
-        if (!getRecycleBin().length) return;
+        const bin = getRecycleBin();
+        if (!bin.length) return;
+        const deletedReminderIds = new Set(bin
+            .filter(entry => entry.type === 'reminder' && entry.item)
+            .map(entry => Number(entry.item.id))
+            .filter(id => Number.isFinite(id) && id >= 0));
+        if (deletedReminderIds.size) {
+            const dependencies = safeStorage('taskDeps', []);
+            const kept = dependencies.filter(dep => !deletedReminderIds.has(Number(dep.blocked)) && !deletedReminderIds.has(Number(dep.required)));
+            localStorage.setItem('taskDeps', JSON.stringify(kept));
+        }
         localStorage.setItem('recycleBin', JSON.stringify([]));
         syncToCloud();
         renderRecycleBin();
