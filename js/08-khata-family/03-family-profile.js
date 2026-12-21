@@ -124,7 +124,24 @@
     // ============================================================
     // SMART REMINDERS SETTINGS
     // ============================================================
-    function getSmartSettings() { return safeStorage('smartSettings', { morning:false, overdue:true, birthday:true, budget:true, habit:true, evening:false, quietFrom:'22:00', quietTo:'07:00' }); }
+    function getSmartSettings() {
+        const defaults = { morning:false, overdue:true, birthday:true, budget:true, habit:true, evening:false, quietFrom:'22:00', quietTo:'07:00' };
+        const stored = safeStorage('smartSettings', defaults);
+        if (!stored || typeof stored !== 'object' || Array.isArray(stored)) return defaults;
+        const validTime = value => typeof value === 'string' && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(value);
+        return {
+            ...defaults,
+            ...stored,
+            morning: typeof stored.morning === 'boolean' ? stored.morning : defaults.morning,
+            overdue: typeof stored.overdue === 'boolean' ? stored.overdue : defaults.overdue,
+            birthday: typeof stored.birthday === 'boolean' ? stored.birthday : defaults.birthday,
+            budget: typeof stored.budget === 'boolean' ? stored.budget : defaults.budget,
+            habit: typeof stored.habit === 'boolean' ? stored.habit : defaults.habit,
+            evening: typeof stored.evening === 'boolean' ? stored.evening : defaults.evening,
+            quietFrom: validTime(stored.quietFrom) ? stored.quietFrom : defaults.quietFrom,
+            quietTo: validTime(stored.quietTo) ? stored.quietTo : defaults.quietTo
+        };
+    }
 
     function saveSmartSettings() {
         const s = {
