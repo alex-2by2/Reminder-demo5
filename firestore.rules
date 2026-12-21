@@ -305,7 +305,23 @@ service cloud.firestore {
     // (Firestore data tab) instead.
     // ------------------------------------------------------------------------
     match /crash_reports/{reportId} {
-      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow create: if request.auth != null
+                    && request.resource.data.keys().hasOnly(['message', 'stack', 'source', 'url', 'userAgent', 'appVersion', 'uid', 'ts'])
+                    && request.resource.data.keys().hasAll(['message', 'stack', 'source', 'url', 'userAgent', 'appVersion', 'uid', 'ts'])
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.message is string
+                    && request.resource.data.message.size() <= 500
+                    && request.resource.data.stack is string
+                    && request.resource.data.stack.size() <= 2000
+                    && request.resource.data.source in ['error', 'unhandledrejection']
+                    && request.resource.data.url is string
+                    && request.resource.data.url.size() <= 512
+                    && request.resource.data.userAgent is string
+                    && request.resource.data.userAgent.size() <= 512
+                    && request.resource.data.appVersion is string
+                    && request.resource.data.appVersion.size() <= 64
+                    && request.resource.data.ts is string
+                    && request.resource.data.ts.size() == 24;
       allow read, update, delete: if false;
     }
 
