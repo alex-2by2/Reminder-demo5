@@ -75,6 +75,8 @@
         c.innerHTML = bin.map(entry => {
             const binId = Number(entry.binId);
             if (!Number.isSafeInteger(binId) || binId < 0) return '';
+            if (!entry || typeof entry !== 'object' || !entry.item || typeof entry.item !== 'object') return '';
+            if (entry.type !== 'habit' && entry.type !== 'reminder') return '';
             const deletedAt = Number(entry.deletedAt);
             const label = entry.type === 'habit' ? (entry.item.name || 'Habit') : (entry.item.task || 'Task');
             const icon = entry.type === 'habit' ? '🔥' : '✅';
