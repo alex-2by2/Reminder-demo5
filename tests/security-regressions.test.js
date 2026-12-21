@@ -396,3 +396,15 @@ test("workspace and wallet creation never overwrite an existing invite-code docu
   assert.match(workspace, /db\.runTransaction\(async transaction => \{[\s\S]*existing\.exists[\s\S]*transaction\.set\(workspaceRef/);
   assert.match(wallet, /db\.runTransaction\(async transaction => \{[\s\S]*existing\.exists[\s\S]*transaction\.set\(walletRef/);
 });
+
+test("global search, savings, student subjects and journal keys are safe in generated HTML", () => {
+  const analytics = read("js/07-automation/02-analytics-search.js");
+  const student = read("js/05-work-finance/03-student-journal.js");
+  assert.match(analytics, /sanitizeHTML\(q\)/);
+  assert.match(analytics, /data-search-action=/);
+  assert.doesNotMatch(analytics, /onclick="\$\{r\.action\}"/);
+  assert.match(analytics, /Number\.isSafeInteger\(goalId\)/);
+  assert.match(analytics, /Number\.isSafeInteger\(dependencyId\)/);
+  assert.match(student, /subjectColor=typeof s\.color==='string'/);
+  assert.match(student, /escInline\(date\)/);
+});
