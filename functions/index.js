@@ -335,14 +335,14 @@ exports.createRazorpayOrder = onCall(
     await checkPaymentOrderRateLimit(request.auth.uid);
     const Razorpay = require("razorpay");
     const instance = new Razorpay({ key_id: RAZORPAY_KEY_ID.value(), key_secret: RAZORPAY_KEY_SECRET.value() });
-    const receiptSuffix = crypto.createHash("sha256")
-      .update(request.auth.uid)
-      .digest("hex")
-      .slice(0, 24);
+    // Razorpay receipts identify individual orders and must be unique.
+    // A UID-only receipt prevented the same user from creating later renewal
+    // orders, so use a compact timestamp plus cryptographically random suffix.
+    const receipt = "pro_" + Date.now().toString(36) + "_" + crypto.randomBytes(12).toString("hex");
     const order = await instance.orders.create({
       amount: PRO_PRICE_PAISE,
       currency: "INR",
-      receipt: "pro_" + receiptSuffix,
+      receipt,
       notes: { uid: request.auth.uid }
     });
     return { orderId: order.id, amount: order.amount, currency: order.currency, keyId: RAZORPAY_KEY_ID.value() };
