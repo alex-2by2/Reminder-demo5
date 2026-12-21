@@ -90,7 +90,12 @@
         const navEl = document.getElementById('nav-' + navId);
         if (navEl) { navEl.classList.add('active'); navEl.setAttribute('aria-current', 'page'); }
 
-        if(pageId === 'add') { loadDraft(); loadCustomTemplates(); }
+        if(pageId === 'add') {
+            loadDraft();
+            loadCustomTemplates();
+            const advancedPanel = document.getElementById('advancedOptionsPanel');
+            if (advancedPanel && !window._editMode) advancedPanel.style.display = 'none';
+        }
         if(pageId === 'home') {
             setVal("taskInput", "");
             setTxt("notesInput", "");
