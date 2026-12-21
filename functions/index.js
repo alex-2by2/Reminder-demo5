@@ -460,12 +460,19 @@ exports.applyReferral = onCall(async (request) => {
     throw new HttpsError("invalid-argument", "Missing referral code.");
   }
   const referralCode = request.data.referralCode.trim().toUpperCase();
-  if (!referralCode) throw new HttpsError("invalid-argument", "Missing referral code.");
+  if (!referralCode || referralCode.length > 32) {
+    throw new HttpsError("invalid-argument", "Invalid referral code.");
+  }
 
   const newUserRef = db.collection("users").doc(request.auth.uid);
 
-  const matches = await db.collection("public_profiles").where("uniqueId", "==", referralCode).limit(1).get();
+  // Legacy IDs have a limited random space. Refuse ambiguous codes rather
+  // than crediting whichever duplicate Firestore happens to return first.
+  const matches = await db.collection("public_profiles").where("uniqueId", "==", referralCode).limit(2).get();
   if (matches.empty) throw new HttpsError("not-found", "Referral code not found.");
+  if (matches.size > 1) {
+    throw new HttpsError("failed-precondition", "This referral code is not unique. Ask the referrer to refresh their code.");
+  }
   const referrerUid = matches.docs[0].id;
   if (referrerUid === request.auth.uid) throw new HttpsError("invalid-argument", "You can't refer yourself.");
 
