@@ -101,4 +101,13 @@ describe('OwnerSessionService', () => {
       httpOnly: true, secure: true, sameSite: 'strict', path: '/',
     });
   });
+
+  it('clears the browser cookie even when MongoDB cannot revoke the session', async () => {
+    deleteOne.mockRejectedValueOnce(new Error('MongoDB unavailable'));
+    const request = { headers: { cookie: '__Host-easy_owner=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' } } as any;
+    await expect(service.logout(request, response)).rejects.toThrow('MongoDB unavailable');
+    expect(response.clearCookie).toHaveBeenCalledWith('__Host-easy_owner', {
+      httpOnly: true, secure: true, sameSite: 'strict', path: '/',
+    });
+  });
 });
