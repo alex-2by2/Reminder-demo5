@@ -68,7 +68,9 @@ describe('AdminController', () => {
 
   it('returns a successful account change even if the completion audit write fails', async () => {
     (admin.setUserDisabled as jest.Mock).mockResolvedValue({ uid: 'user-4', disabled: false });
-    (admin.recordOwnerActivity as jest.Mock).mockRejectedValueOnce(new Error('audit unavailable'));
+    (admin.recordOwnerActivity as jest.Mock)
+      .mockResolvedValueOnce({ recorded: true })
+      .mockRejectedValueOnce(new Error('audit unavailable'));
     await expect(controller.setUserDisabled('user-4', { disabled: false }, {
       ownerSession: { ownerId: 'owner-1' },
     } as any)).resolves.toEqual({ uid: 'user-4', disabled: false });
