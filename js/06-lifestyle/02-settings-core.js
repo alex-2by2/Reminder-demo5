@@ -317,7 +317,7 @@
         const sel = document.getElementById('qrTaskSelect');
         const reminders = safeStorage('reminders', []);
         const active = reminders.filter(r=>r.status!=='completed'&&!r.archived).slice(0,30);
-        sel.innerHTML = '<option value="">-- Select Task to Share --</option>' + active.map(r=>{const taskId=Number(r.id);return Number.isSafeInteger(taskId)&&taskId>=0?`<option value="${taskId}">${sanitizeHTML(r.task||'')}</option>`:''}).join('');
+        sel.innerHTML = '<option value="">-- Select Task to Share --</option>' + active.map(r=>{const taskId=Number(r.id);return Number.isFinite(taskId)&&taskId>=0?`<option value="${taskId}">${sanitizeHTML(r.task||'')}</option>`:''}).join('');
         openModal('qrModal');
     }
 
