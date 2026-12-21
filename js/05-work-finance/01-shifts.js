@@ -114,17 +114,23 @@
         const container = document.getElementById('shiftTypesContainer');
         if (!container) return;
         container.innerHTML = cfg.types.map(t => {
+            const shiftId = Number(t.id);
+            if (!Number.isSafeInteger(shiftId) || shiftId < 0) return '';
             const shiftColor = normalizeShiftColor(t.color);
+            const shiftStart = sanitizeHTML(String(t.start || ''));
+            const shiftEnd = sanitizeHTML(String(t.end || ''));
+            const shiftRate = Number(t.rate);
+            const reminderMinutes = Number(t.reminderMinutes);
             return `
             <div style="display:flex; justify-content:space-between; align-items:center; background:#f2f2f7; padding:10px 12px; border-radius:10px; margin-bottom:6px;">
                 <div style="display:flex; align-items:center; gap:8px; font-size:13px;">
                     <div style="width:10px; height:10px; border-radius:50%; background:${shiftColor}; flex-shrink:0;"></div>
                     <span>${sanitizeHTML(t.icon||'')} <b>${sanitizeHTML(t.name||'')}</b></span>
-                    <span style="font-size:11px; color:#8e8e93;">${t.start ? t.start+'–'+t.end : 'All day off'}</span>
-                    ${t.rate ? `<span style="font-size:10px; color:#34c759; font-weight:700;">₹${t.rate}/hr</span>` : ''}
-                    ${t.reminderMinutes != null ? `<span style="font-size:10px; color:#5e5ce6; font-weight:700;">🔔 ${t.reminderMinutes}m</span>` : ''}
+                    <span style="font-size:11px; color:#8e8e93;">${shiftStart ? shiftStart+'–'+shiftEnd : 'All day off'}</span>
+                    ${Number.isFinite(shiftRate) && shiftRate > 0 ? `<span style="font-size:10px; color:#34c759; font-weight:700;">₹${shiftRate.toLocaleString('en-IN')}/hr</span>` : ''}
+                    ${t.reminderMinutes != null && Number.isFinite(reminderMinutes) && reminderMinutes >= 0 ? `<span style="font-size:10px; color:#5e5ce6; font-weight:700;">🔔 ${reminderMinutes}m</span>` : ''}
                 </div>
-                <button onclick="deleteShiftType(${t.id})" style="background:#ffe5e5; color:#ff3b30; border:none; border-radius:8px; padding:5px 9px; cursor:pointer; font-size:12px;">🗑️</button>
+                <button onclick="deleteShiftType(${shiftId})" style="background:#ffe5e5; color:#ff3b30; border:none; border-radius:8px; padding:5px 9px; cursor:pointer; font-size:12px;">🗑️</button>
             </div>
         `;
         }).join('');
