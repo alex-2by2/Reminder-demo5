@@ -175,13 +175,13 @@
         if(f === 'all' || f === 'tasks') {
             const reminders = safeStorage('reminders', []);
             reminders.filter(r => (typeof r.task === 'string' && r.task.toLowerCase().includes(q)) || (typeof r.notes === 'string' && r.notes.toLowerCase().includes(q))).slice(0,8).forEach(r => {
-                results.push({ type:'Task', icon:'📋', title:r.task, sub:r.time?.slice(0,10)||'', color:'#007aff', kind:'task', id:r.id });
+                results.push({ type:'Task', icon:'📋', title:r.task, sub:typeof r.time === 'string' ? r.time.slice(0,10) : '', color:'#007aff', kind:'task', id:r.id });
             });
         }
         if(f === 'all' || f === 'notes') {
             const notes = safeStorage('quickNotes', []);
             notes.filter(n => typeof n.text === 'string' && n.text.toLowerCase().includes(q)).slice(0,5).forEach(n => {
-                results.push({ type:'Note', icon:'📝', title:n.text.slice(0,60), sub:n.created?.slice(0,10)||'', color:'#ff9500', kind:'notes' });
+                results.push({ type:'Note', icon:'📝', title:n.text.slice(0,60), sub:typeof n.created === 'string' ? n.created.slice(0,10) : '', color:'#ff9500', kind:'notes' });
             });
             const journal = safeStorage('journalEntries', {});
             Object.entries(journal).filter(([_,e]) => e && typeof e === 'object' && typeof e.text === 'string' && e.text.toLowerCase().includes(q)).slice(0,3).forEach(([date,e]) => {
@@ -190,7 +190,7 @@
         }
         if(f === 'all' || f === 'finance') {
             const fin = getFinData();
-            [...fin.expenses, ...fin.income].filter(e => e.name?.toLowerCase().includes(q)).slice(0,5).forEach(e => {
+            [...fin.expenses, ...fin.income].filter(e => typeof e.name === 'string' && e.name.toLowerCase().includes(q)).slice(0,5).forEach(e => {
                 results.push({ type:e.type==='income'?'Income':'Expense', icon:e.type==='income'?'💵':'💸', title:e.name, sub:'Rs '+Number(e.amount).toLocaleString('en-IN')+' · '+e.date, color:e.type==='income'?'#34c759':'#ff3b30', kind:'finance' });
             });
         }
@@ -247,7 +247,7 @@
     function openTaskDepsModal() {
         const reminders = safeStorage('reminders', []);
         const active = reminders.filter(r => r.status !== 'completed' && !r.archived);
-        const makeOpts = () => active.map(r => { const taskId = Number(r.id); return Number.isSafeInteger(taskId) && taskId >= 0 ? `<option value="${taskId}">${sanitizeHTML((r.task||'').slice(0,40))}</option>` : ''; }).join('');
+        const makeOpts = () => active.map(r => { const taskId = Number(r.id); return Number.isSafeInteger(taskId) && taskId >= 0 ? `<option value="${taskId}">${sanitizeHTML(String(r.task||'').slice(0,40))}</option>` : ''; }).join('');
         const blockedEl = document.getElementById('depBlockedTask');
         const requiredEl = document.getElementById('depRequiredTask');
         if (blockedEl) blockedEl.innerHTML = makeOpts();
