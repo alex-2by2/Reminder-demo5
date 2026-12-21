@@ -340,3 +340,11 @@ test("shift, automation and medicine renderers escape persisted values and valid
   assert.match(automation, /Number\.isSafeInteger\(ruleId\)/);
   assert.match(lifeAdmin, /sanitizeHTML\(times\.join\(', '\)\)/);
 });
+
+test("shared task cards escape grocery quantities and bind validated IDs without inline JavaScript", () => {
+  const source = read("js/03-wellbeing/02-mood-sharing.js");
+  assert.match(source, /Number\(i\.qty\) > 1 \? ' ×' \+ sanitizeHTML\(String\(i\.qty\)\)/);
+  assert.match(source, /data-shared-task-id="\$\{sanitizeHTML\(shareId\)\}"/);
+  assert.match(source, /querySelectorAll\('\[data-shared-task-id\]'\)/);
+  assert.doesNotMatch(source, /onclick="acceptSharedTask\('\$\{doc\.id\}'\)"/);
+});
