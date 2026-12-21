@@ -4027,7 +4027,7 @@ body.dark-mode .bottom-nav { background:rgba(20,25,46,.92); border-color:var(--l
   --surface-muted: rgba(248,246,252,.82);
   --line: rgba(255,255,255,.9);
   --ink: #29263b;
-  --muted: #77758c;
+  --muted: #6d687d;
   --glass-bg: rgba(255,255,255,.62);
   --glass-bg-strong: rgba(255,255,255,.82);
   --glass-border: rgba(255,255,255,.88);
@@ -4280,7 +4280,7 @@ body:not(.dark-mode) {
   --primary: #765bc7;
   --primary-hover: #6047b0;
   --ink: #29263b;
-  --muted: #706d83;
+  --muted: #6d687d;
 }
 body.dark-mode {
   --primary: #b7a8ff;
