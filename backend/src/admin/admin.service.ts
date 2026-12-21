@@ -137,12 +137,18 @@ export class AdminService {
     return { recorded: true };
   }
 
-  async listOwnerActivity(limitValue?: string) {
+  async listOwnerActivity(limitValue?: string, cursor?: string) {
     const limit = this.parseLimit(limitValue, DEFAULT_PAGE_SIZE);
-    const snapshot = await this.firebase.getFirestore().collection('owner_activity')
-      .orderBy('createdAt', 'desc')
-      .limit(limit)
-      .get();
+    const collection = this.firebase.getFirestore().collection('owner_activity');
+    let query = collection.orderBy('createdAt', 'desc').limit(limit);
+    if (cursor) {
+      const cursorId = this.decodeCursor(cursor);
+      const cursorDoc = await collection.doc(cursorId).get();
+      if (!cursorDoc.exists) throw new BadRequestException('Invalid cursor.');
+      query = query.startAfter(cursorDoc);
+    }
+    const snapshot = await query.get();
+    const last = snapshot.docs[snapshot.docs.length - 1];
     return {
       activities: snapshot.docs.map((doc) => {
         const data = doc.data() || {};
@@ -154,6 +160,7 @@ export class AdminService {
           createdAt: typeof data.createdAt === 'string' ? data.createdAt : null,
         };
       }),
+      nextCursor: last ? Buffer.from(last.id, 'utf8').toString('base64url') : null,
     };
   }
 
