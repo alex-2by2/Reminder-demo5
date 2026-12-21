@@ -89,6 +89,24 @@ describe('UsersService', () => {
     expect(update.$set).not.toHaveProperty('displayName');
   });
 
+  it('keeps the Firebase identity active when initial MongoDB cleanup fails', async () => {
+    const cleanupError = new Error('MongoDB unavailable');
+    const reminderDeleteExec = jest.fn().mockRejectedValue(cleanupError);
+    reminderModel.deleteMany.mockReturnValue({ exec: reminderDeleteExec });
+    const deleteUser = jest.fn();
+    firebase.getAuth.mockReturnValue({ deleteUser });
+
+    await expect(service.deleteAccount({
+      uid: 'verified-user',
+      email: 'person@example.com',
+    } as unknown as DecodedIdToken)).rejects.toBe(cleanupError);
+
+    expect(reminderModel.deleteMany).toHaveBeenCalledWith({ firebaseUid: 'verified-user' });
+    expect(model.deleteMany).not.toHaveBeenCalled();
+    expect(firebase.getFirestore).not.toHaveBeenCalled();
+    expect(deleteUser).not.toHaveBeenCalled();
+  });
+
   it('deletes shared task and wallet contributions in bounded Firestore batches', async () => {
     const taskDocs = Array.from({ length: 451 }, (_, index) => ({
       ref: { path: `workspaces/workspace/tasks/task-${index}` },
