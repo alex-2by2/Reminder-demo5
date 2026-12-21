@@ -569,3 +569,20 @@ test("account deletion removes all user-scoped standalone Firebase records", () 
   assert.match(source, /collection\('referral_claims'\)\.doc\(uid\)\.delete\(\)/);
   assert.match(source, /\['crash_reports', 'processed_payments', 'push_deliveries'\]/);
 });
+
+test("recycle bin and webhook renderers validate persisted record shapes", () => {
+  const recycle = read("js/02-tasks/04-recycle-bin.js");
+  const webhooks = read("js/09-new-features/04-webhooks.js");
+  assert.match(recycle, /entry\.type !== 'habit' && entry\.type !== 'reminder'/);
+  assert.match(recycle, /!entry\.item \|\| typeof entry\.item !== 'object'/);
+  assert.match(webhooks, /typeof w\.label !== 'string'/);
+  assert.match(webhooks, /data-hook-index="\$\{hookIndex\}"/);
+  assert.match(webhooks, /Array\.isArray\(log\) \? log : \[\]/);
+});
+
+test("billing history normalizes Firestore timestamps and amounts", () => {
+  const source = read("js/09-new-features/14-subscription-page.js");
+  assert.match(source, /p\.createdAt\.toDate\(\)/);
+  assert.match(source, /Number\.isFinite\(amount\) && amount >= 0/);
+  assert.match(source, /typeof p\.status === 'string'/);
+});
