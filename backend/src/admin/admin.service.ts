@@ -136,14 +136,16 @@ export class AdminService {
   }
 
   private sanitizeCrashUrl(value: unknown): string | null {
-    if (typeof value !== 'string') return null;
+    if (typeof value !== 'string' || value.length > 2048) return null;
     try {
-      const url = new URL(value);
+      const isSafeRelativePath = value.startsWith('/') && !value.startsWith('//');
+      if (!isSafeRelativePath && !/^https?:\/\//i.test(value)) return null;
+      const url = new URL(value, 'https://local.invalid');
       if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
       // Query strings and fragments can contain tokens, identifiers, or user-entered data.
       url.search = '';
       url.hash = '';
-      return url.toString();
+      return isSafeRelativePath ? url.pathname : url.origin + url.pathname;
     } catch {
       return null;
     }
