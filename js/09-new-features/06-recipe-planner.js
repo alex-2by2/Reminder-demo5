@@ -68,7 +68,7 @@
         c.innerHTML = recipes.map(r => {
             const recipeId = Number(r.id);
             if (!Number.isSafeInteger(recipeId) || recipeId < 0) return '';
-            const ingredients = Array.isArray(r.ingredients) ? r.ingredients : [];
+            const ingredients = Array.isArray(r.ingredients) ? r.ingredients.filter(item => item && typeof item === 'object') : [];
             return `
             <div style="background:var(--card-bg,#f7f7f9); border-radius:12px; padding:10px 12px; margin-bottom:8px;">
                 <div style="display:flex; justify-content:space-between;"><b style="font-size:13px;">${sanitizeHTML(r.name||'')}</b>
