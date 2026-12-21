@@ -1060,3 +1060,16 @@ test("Owner activity log is backed by an authenticated server endpoint", () => {
   assert.match(app, /activityNext/);
   assert.match(html, /id="activityNext"/);
 });
+
+test("crash-report and Owner activity pagination emit cursors only when another page exists", () => {
+  const service = read("backend/src/admin/admin.service.ts");
+  const source = read("backend/src/admin/owner-session.service.ts");
+  const controller = read("backend/src/admin/owner-session.controller.ts");
+  assert.match(service, /collection\('crash_reports'\)[\s\S]*?limit\(limit \+ 1\)/);
+  assert.match(service, /const hasMore = snapshot\.docs\.length > limit/);
+  assert.match(service, /const pageDocs = snapshot\.docs\.slice\(0, limit\)/);
+  assert.match(service, /nextCursor: hasMore && last/);
+  assert.match(service, /collection\('owner_activity'\)[\s\S]*?limit\(limit \+ 1\)/);
+  assert.match(source, /finally\s*\{[\s\S]*?response\.clearCookie\(COOKIE/);
+  assert.match(controller, /session lookup failed during logout/);
+});
