@@ -562,3 +562,10 @@ test("family member lookup refuses ambiguous legacy public IDs", () => {
   assert.match(source, /snap\.size === 1/);
   assert.match(source, /snap\.size > 1/);
 });
+
+test("account deletion removes all user-scoped standalone Firebase records", () => {
+  const source = read("backend/src/users/users.service.ts");
+  assert.match(source, /collection\('payment_order_usage'\)\.doc\(uid\)\.delete\(\)/);
+  assert.match(source, /collection\('referral_claims'\)\.doc\(uid\)\.delete\(\)/);
+  assert.match(source, /\['crash_reports', 'processed_payments', 'push_deliveries'\]/);
+});
