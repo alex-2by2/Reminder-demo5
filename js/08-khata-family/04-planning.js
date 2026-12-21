@@ -111,7 +111,7 @@
         const habitId = Number(habit.id);
         const streakValue = Number(habit.streak);
         const streak = Number.isFinite(streakValue) && streakValue >= 0 ? streakValue : 0;
-        const history = Array.isArray(habit.history) ? habit.history.filter(value => typeof value === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(value)) : [];
+        const history = Array.isArray(habit.history) ? habit.history.filter(value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) : [];
         const firstDay = new Date(habitCalYear, habitCalMonth, 1).getDay();
         const daysInMonth = new Date(habitCalYear, habitCalMonth + 1, 0).getDate();
         const todayStr = getTodayStr();
