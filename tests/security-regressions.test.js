@@ -1021,3 +1021,14 @@ test("legal document revision and both consent gates stay in sync", () => {
   assert.match(privacy, /verified members/);
   assert.match(privacy, /workspace tasks and family-wallet entries/);
 });
+
+test("Owner Console markup stays compatible with the backend strict style CSP", () => {
+  const html = read("backend/public/owner/index.html");
+  const css = read("backend/public/owner/styles.css");
+  const main = read("backend/src/main.ts");
+  assert.doesNotMatch(html, /\\sstyle\\s*=/i);
+  assert.doesNotMatch(html, /<script(?![^>]*\\bsrc=)[^>]*>/i);
+  assert.match(html, /class="owner-login-form"/);
+  assert.match(css, /\\.owner-login-form\\s*\\{/);
+  assert.match(main, /styleSrc:\s*\\["'\\]self\\["'\\]/);
+});
