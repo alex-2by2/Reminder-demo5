@@ -364,20 +364,3 @@
     }
 
     // ============================================================
-    // LOAD CUSTOM TEMPLATES ON ADD PAGE OPEN
-    // ============================================================
-    const _origSwitchPage = switchPage;
-    switchPage = function(pageId) {
-        _origSwitchPage(pageId);
-        if (pageId === 'add') {
-            loadCustomTemplates();
-            // Clear advanced panel if fresh add
-            const panel = document.getElementById('advancedOptionsPanel');
-            if (panel && !window._editMode) panel.style.display = 'none';
-        }
-        if (pageId === 'more') {
-            updateMorePageLabel();
-        }
-    };
-
-    // ============================================================
