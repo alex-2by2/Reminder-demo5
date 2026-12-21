@@ -115,7 +115,7 @@
         if (!currentUser) return showToast('Login required!', 'error');
         const emailInput = document.getElementById('shareEmailInput');
         const email = emailInput?.value.trim().toLowerCase() || '';
-        if (!email || email.length > 254 || !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)) return showToast('Enter valid email!', 'error');
+        if (!email || email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return showToast('Enter valid email!', 'error');
         const r = (safeStorage('reminders', [])).find(x => x.id === sharedTaskIdToShare);
         if (!r) return;
         const task = typeof r.task === 'string' ? r.task.trim() : '';
@@ -217,7 +217,7 @@
     async function shareGroceryList(email) {
         if (!currentUser) return showToast('Login required!', 'error');
         const recipientEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
-        if (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(recipientEmail) || recipientEmail.length > 254) return showToast('Enter a valid email!', 'error');
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(recipientEmail) || recipientEmail.length > 254) return showToast('Enter a valid email!', 'error');
         const d = getShopData();
         const listName = document.getElementById('shopListSelect')?.value || d.activeList;
         const items = d.lists[listName];
