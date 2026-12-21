@@ -105,7 +105,9 @@
     function confirmShare() {
         const email = document.getElementById('shareEmailInput')?.value.trim();
         if (shareMode === 'grocery') {
-            shareGroceryList(email).then(() => closeModal('shareTaskModal'));
+            shareGroceryList(email).then(shared => {
+                if (shared) closeModal('shareTaskModal');
+            });
         } else {
             shareTaskWithFamily();
         }
@@ -239,8 +241,12 @@
                 sharedAt: new Date().toISOString(),
                 status: 'pending'
             });
-            showToast(`✅ List shared with ${email}!`, 'success');
-        } catch (e) { showToast('Share error: ' + e.message, 'error'); }
+            showToast(`✅ List shared with ${recipientEmail}!`, 'success');
+            return true;
+        } catch (e) {
+            showToast('Share error: ' + e.message, 'error');
+            return false;
+        }
     }
 
     function openShareGroceryListModal() {
