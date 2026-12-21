@@ -54,9 +54,11 @@
 
     async function createFamilyWallet() {
         if (!currentUser) return showToast('Login required!', 'error');
+        if (!currentUser.email || !currentUser.emailVerified) return showToast('Verify your email before creating a family wallet.', 'warning');
         if (!checkFreeTierLimit('familyWallets')) return;
         const name = document.getElementById('familyWalletNameInput').value.trim();
         if (!name) return showToast('Enter a wallet name!', 'error');
+        if (name.length > 80) return showToast('Wallet name must be 80 characters or fewer.', 'error');
         const code = generateWalletCode();
         const email = currentUser.email.toLowerCase();
         try {
@@ -65,7 +67,7 @@
                 const existing = await transaction.get(walletRef);
                 if (existing.exists) throw new Error('Invite code collision. Please try again.');
                 transaction.set(walletRef, {
-                    name, members: [email], memberNames: { [email]: userName || 'Member' },
+                    name, members: [email], memberNames: { [email]: String(userName || 'Member').slice(0, 64) },
                     entries: [], ownerUid: currentUser.uid, createdAt: new Date().toISOString()
                 });
             });
@@ -78,6 +80,7 @@
 
     async function joinFamilyWallet() {
         if (!currentUser) return showToast('Login required!', 'error');
+        if (!currentUser.email || !currentUser.emailVerified) return showToast('Verify your email before joining a family wallet.', 'warning');
         const code = document.getElementById('familyWalletJoinCode').value.trim().toUpperCase();
         if (!code) return showToast('Enter a code!', 'error');
         try {
@@ -87,7 +90,7 @@
             const data = doc.data();
             const email = currentUser.email.toLowerCase();
             if (!(data.members || []).includes(email)) {
-                const memberNames = { ...(data.memberNames || {}), [email]: userName || 'Member' };
+                const memberNames = { ...(data.memberNames || {}), [email]: String(userName || 'Member').slice(0, 64) };
                 await ref.update({ members: [...(data.members || []), email], memberNames });
             }
             localStorage.setItem('activeFamilyWallet', JSON.stringify({ code, name: data.name }));
@@ -187,6 +190,7 @@
     async function addWalletEntry() {
         const active = getActiveFamilyWallet();
         if (!active || !currentUser) return;
+        if (!currentUser.email || !currentUser.emailVerified) return showToast('Verify your email before adding shared expenses.', 'warning');
         const desc = document.getElementById('familyWalletDescInput').value.trim();
         const amount = safeNum(document.getElementById('familyWalletAmtInput').value);
         if (!desc || desc.length > 200 || !Number.isFinite(amount) || amount <= 0 || amount > 1000000000) {
