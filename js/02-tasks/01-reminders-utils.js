@@ -49,14 +49,14 @@
         }
 
         const moodEmojis = ['😄','😊','😐','😔','😢'];
-        const moodVals = dateArr.map(d => moodLog[d]).filter(v => v !== undefined);
+        const moodVals = dateArr.map(d => Number(moodLog[d])).filter(v => Number.isInteger(v) && v >= 0 && v <= 4);
         let moodAvgLabel = 'No data';
         if (moodVals.length > 0) {
             const avg = moodVals.reduce((a,b)=>a+b,0) / moodVals.length;
             moodAvgLabel = `${moodEmojis[Math.round(avg)]} (${moodVals.length}/${days} days logged)`;
         }
 
-        const sleepVals = dateArr.map(d => sleepLog[d]).filter(v => v !== undefined);
+        const sleepVals = dateArr.map(d => Number(sleepLog[d])).filter(v => Number.isFinite(v) && v >= 0 && v <= 24);
         let sleepAvgLabel = 'No data';
         if (sleepVals.length > 0) {
             const avg = sleepVals.reduce((a,b)=>a+b,0) / sleepVals.length;
@@ -65,7 +65,7 @@
 
         let habitHtml = '<span style="color:#8e8e93; font-size:12px;">No habits tracked</span>';
         if (habits.length > 0) {
-            habitHtml = habits.map(h => `<span style="display:inline-block; background:#fff; padding:4px 10px; border-radius:8px; font-size:12px; font-weight:700; margin:2px 4px 2px 0;">🔥 ${sanitizeHTML(h.name||'')}: ${h.streak}</span>`).join('');
+            habitHtml = habits.map(h => { const streak = Number(h.streak); const safeStreak = Number.isFinite(streak) && streak >= 0 ? streak : 0; return `<span style="display:inline-block; background:#fff; padding:4px 10px; border-radius:8px; font-size:12px; font-weight:700; margin:2px 4px 2px 0;">🔥 ${sanitizeHTML(h.name||'')}: ${safeStreak}</span>`; }).join('');
         }
 
         container.innerHTML = `
