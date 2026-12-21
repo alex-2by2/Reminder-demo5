@@ -226,7 +226,9 @@ export function startCloudSync(uid: string, onStatus: (status: CloudSyncStatus) 
       remoteUniqueId,
       hasLocalData,
     )) {
-      pauseSync(localOwnerUid ? "account-mismatch" : "ownership-unverified");
+      const legacyIdentityMatches = !localOwnerUid && !!localUniqueId && !!remoteUniqueId
+        && localUniqueId === remoteUniqueId;
+      pauseSync(legacyIdentityMatches ? "ownership-unverified" : "account-mismatch");
       return;
     }
 
