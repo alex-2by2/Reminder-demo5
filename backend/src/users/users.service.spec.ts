@@ -88,7 +88,6 @@ describe('UsersService', () => {
     expect(update.$set).not.toHaveProperty('email');
     expect(update.$set).not.toHaveProperty('displayName');
   });
-});
 
   it('deletes shared task and wallet contributions in bounded Firestore batches', async () => {
     const taskDocs = Array.from({ length: 451 }, (_, index) => ({
@@ -97,14 +96,32 @@ describe('UsersService', () => {
     const entryDocs = [{ ref: { path: 'family_wallets/wallet/entries/entry-1' } }];
     const batchDelete = jest.fn();
     const batchCommit = jest.fn().mockResolvedValue(undefined);
+    const workspaceUpdate = jest.fn().mockResolvedValue(undefined);
+    const walletUpdate = jest.fn().mockResolvedValue(undefined);
+    const workspaceSnapshot = {
+      ref: { path: 'workspaces/other-workspace', update: workspaceUpdate },
+      data: () => ({ ownerUid: 'other-owner', members: ['departing@example.com', 'member@example.com'] }),
+    };
+    const walletSnapshot = {
+      ref: { path: 'family_wallets/other-wallet', update: walletUpdate },
+      data: () => ({
+        ownerUid: 'other-owner',
+        members: ['departing@example.com', 'member@example.com'],
+        memberNames: { 'departing@example.com': 'Departing', 'member@example.com': 'Member' },
+      }),
+    };
     const db = {
       collectionGroup: jest.fn((name: string) => ({
         where: jest.fn(() => ({
           get: jest.fn().mockResolvedValue({ docs: name === 'tasks' ? taskDocs : entryDocs }),
         })),
       })),
-      collection: jest.fn(() => ({
-        where: jest.fn(() => ({ get: jest.fn().mockResolvedValue({ docs: [] }) })),
+      collection: jest.fn((name: string) => ({
+        where: jest.fn((field: string) => ({
+          get: jest.fn().mockResolvedValue({
+            docs: field === 'ownerUid' ? [] : [name === 'workspaces' ? workspaceSnapshot : walletSnapshot],
+          }),
+        })),
       })),
       batch: jest.fn(() => ({ delete: batchDelete, commit: batchCommit })),
       doc: jest.fn((path: string) => ({ path })),
@@ -116,4 +133,12 @@ describe('UsersService', () => {
     expect(db.collectionGroup).toHaveBeenCalledWith('entries');
     expect(batchDelete).toHaveBeenCalledTimes(452);
     expect(batchCommit).toHaveBeenCalledTimes(2);
+    expect(workspaceUpdate).toHaveBeenCalledWith({
+      members: expect.anything(),
+    });
+    expect(walletUpdate).toHaveBeenCalledWith({
+      members: expect.anything(),
+      memberNames: { 'member@example.com': 'Member' },
+    });
   });
+});
