@@ -260,8 +260,10 @@
 
     async function createWorkspace() {
         if (!currentUser) return showToast('Login required!', 'error');
+        if (!currentUser.email || !currentUser.emailVerified) return showToast('Verify your email before creating a workspace.', 'warning');
         const name = document.getElementById('workspaceNameInput').value.trim();
         if (!name) return showToast('Enter workspace name!', 'error');
+        if (name.length > 80) return showToast('Workspace name must be 80 characters or fewer.', 'error');
         const code = generateWorkspaceCode();
         try {
             const workspaceRef = db.collection('workspaces').doc(code);
@@ -281,6 +283,7 @@
 
     async function joinWorkspace() {
         if (!currentUser) return showToast('Login required!', 'error');
+        if (!currentUser.email || !currentUser.emailVerified) return showToast('Verify your email before joining a workspace.', 'warning');
         const code = document.getElementById('workspaceJoinCode').value.trim().toUpperCase();
         if (!code) return showToast('Enter a code!', 'error');
         try {
@@ -364,6 +367,8 @@
         const input = document.getElementById('workspaceTaskInput');
         const text = input.value.trim();
         if (!text) return;
+        if (text.length > 500) return showToast('Workspace tasks must be 500 characters or fewer.', 'error');
+        if (!currentUser?.email || !currentUser.emailVerified) return showToast('Verify your email before adding shared tasks.', 'warning');
         try {
             const ref = db.collection('workspaces').doc(active.code);
             const doc = await ref.get();
