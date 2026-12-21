@@ -46,22 +46,26 @@
         const c=document.getElementById('medicineList');if(!c)return;
         const meds=getMeds();const ts=getTodayStr();
         c.innerHTML=meds.map(m=>{
-            const times = (m.times && m.times.length ? m.times : [m.time]).filter(Boolean);
+            const medicineId=Number(m.id);
+            if(!Number.isSafeInteger(medicineId)||medicineId<0)return '';
+            const times = (Array.isArray(m.times) && m.times.length ? m.times : [m.time]).filter(time=>typeof time==='string'&&time);
             const lowStock = m.quantity != null && m.refillAt != null && m.quantity <= m.refillAt;
             const stockLine = m.quantity != null
                 ? `<br><span style="font-size:11px; font-weight:700; color:${lowStock ? '#ff3b30' : '#8e8e93'};">${lowStock ? '⚠️ Low stock: ' : '📦 '}${sanitizeHTML(String(m.quantity))} left</span>`
                 : '';
-            return `<div class="med-item ${m.takenDate===ts?'med-taken':''}"><div><b style="font-size:13px">💊 ${sanitizeHTML(m.name||'')}</b><br><span style="font-size:11px;color:#8e8e93">${sanitizeHTML(m.dose||'')}${times.length?' · '+sanitizeHTML(times.join(', ')):''}·${sanitizeHTML(m.freq||'')}</span>${stockLine}</div><div style="display:flex;gap:8px;align-items:center"><button onclick="toggleMedTaken(${Number(m.id)})" style="background:${m.takenDate===ts?'#e5e5ea':'#e5f9e9'};color:${m.takenDate===ts?'#8e8e93':'#34c759'};border:none;border-radius:8px;padding:5px 10px;font-weight:700;cursor:pointer;font-size:12px">${m.takenDate===ts?'Taken ✅':'Take'}</button><button onclick="deleteMed(${Number(m.id)})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px">✖</button></div></div>`;
+            return `<div class="med-item ${m.takenDate===ts?'med-taken':''}"><div><b style="font-size:13px">💊 ${sanitizeHTML(m.name||'')}</b><br><span style="font-size:11px;color:#8e8e93">${sanitizeHTML(m.dose||'')}${times.length?' · '+sanitizeHTML(times.join(', ')):''}·${sanitizeHTML(m.freq||'')}</span>${stockLine}</div><div style="display:flex;gap:8px;align-items:center"><button onclick="toggleMedTaken(${medicineId})" style="background:${m.takenDate===ts?'#e5e5ea':'#e5f9e9'};color:${m.takenDate===ts?'#8e8e93':'#34c759'};border:none;border-radius:8px;padding:5px 10px;font-weight:700;cursor:pointer;font-size:12px">${m.takenDate===ts?'Taken ✅':'Take'}</button><button onclick="deleteMed(${medicineId})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px">✖</button></div></div>`;
         }).join('')||emptyStateHTML('💊', 'No medicines.')
     }
     function toggleMedTaken(id){
-        const m=getMeds();const x=m.find(x=>x.id===id);
+        const m=getMeds();const safeId=Number(id);if(!Number.isSafeInteger(safeId)||safeId<0)return;const x=m.find(x=>Number(x.id)===safeId);
         if(x){
             const wasTaken = x.takenDate===getTodayStr();
             x.takenDate = wasTaken ? null : getTodayStr();
             // Decrement stock on marking taken, restore it if un-marked (tapped by mistake).
             if (x.quantity != null) {
-                x.quantity = Math.max(0, x.quantity + (wasTaken ? 1 : -1));
+                const quantity = Number(x.quantity);
+                if (!Number.isFinite(quantity) || quantity < 0) return;
+                x.quantity = Math.max(0, quantity + (wasTaken ? 1 : -1));
                 if (!wasTaken && x.refillAt != null && x.quantity <= x.refillAt) {
                     showToast(`⚠️ ${x.name}: only ${x.quantity} left — time to refill.`, 'error');
                 }
@@ -69,7 +73,7 @@
         }
         saveMeds(m);renderMedicineList()
     }
-    function deleteMed(id){saveMeds(getMeds().filter(x=>x.id!==id));renderMedicineList()}
+    function deleteMed(id){const safeId=Number(id);if(!Number.isSafeInteger(safeId)||safeId<0)return;saveMeds(getMeds().filter(x=>Number(x.id)!==safeId));renderMedicineList()}
 
     // VEHICLE
     function getVehicles(){const stored=safeStorage('vehicleReminders',[]);return Array.isArray(stored)?stored.filter(item=>item&&typeof item==='object'):[]}
