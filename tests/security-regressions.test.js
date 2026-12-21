@@ -615,3 +615,17 @@ test("attendance date validation accepts YYYY-MM-DD and normalizes delete IDs", 
   assert.match(source, /function deleteAttSubject\(id\)\{const safeId=Number\(id\)/);
   assert.match(source, /Number\(x\.id\)!==safeId/);
 });
+
+test("local feature stores reject malformed collection containers and calendar dates", () => {
+  const recycle = read("js/02-tasks/04-recycle-bin.js");
+  const webhooks = read("js/09-new-features/04-webhooks.js");
+  const contacts = read("js/06-lifestyle/07-emergency-contacts.js");
+  const lifeAdmin = read("js/06-lifestyle/01-life-admin.js");
+  const planning = read("js/08-khata-family/04-planning.js");
+  assert.match(recycle, /Array\.isArray\(bin\) \? bin\.filter/);
+  assert.match(webhooks, /Array\.isArray\(stored\) \? stored\.filter/);
+  assert.match(contacts, /Array\.isArray\(stored\) \? stored\.filter/);
+  assert.match(lifeAdmin, /subjects:Array\.isArray\(stored\.subjects\)/);
+  assert.match(lifeAdmin, /trips:Array\.isArray\(stored\.trips\)/);
+  assert.match(planning, /\\^\\d\{4\}-\\d\{2\}-\\d\{2\}\$/);
+});
