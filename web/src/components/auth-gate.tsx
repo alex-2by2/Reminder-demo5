@@ -82,6 +82,9 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
   const [profileReady, setProfileReady] = useState(false);
+  const [termsCheckReady, setTermsCheckReady] = useState(false);
+  const [needsTermsConsent, setNeedsTermsConsent] = useState(false);
+  const [acceptedUpdatedTerms, setAcceptedUpdatedTerms] = useState(false);
   const [mode, setMode] = useState<AuthMode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -103,17 +106,26 @@ export function AuthGate({ children }: { children: ReactNode }) {
           setUser(nextUser);
           setReady(true);
           setProfileReady(false);
+          setTermsCheckReady(false);
+          setNeedsTermsConsent(false);
+          setAcceptedUpdatedTerms(false);
           setError("");
           try { localStorage.setItem("loggedIn", nextUser ? "true" : "false"); } catch { /* session remains valid */ }
-          if (!nextUser) return;
+          if (!nextUser) {
+            setTermsCheckReady(true);
+            return;
+          }
           try {
             const profile = await getDoc(doc(firestore, "users", nextUser.uid));
             if (active && generation === authGeneration && firebaseAuth.currentUser?.uid === nextUser.uid) {
               setProfileReady(profile.exists());
+              setNeedsTermsConsent(profile.exists() && profile.data().termsVersion !== TERMS_VERSION);
+              setTermsCheckReady(true);
               if (!profile.exists()) setError("Your account profile could not be found. Sign out and contact support so existing data can be checked safely.");
             }
           } catch {
             if (active && generation === authGeneration && firebaseAuth.currentUser?.uid === nextUser.uid) {
+              setTermsCheckReady(true);
               setError("We could not verify your account profile. Your saved data has not been changed.");
             }
           }
@@ -122,6 +134,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
       .catch(() => {
         if (!active) return;
         setError("Authentication could not initialize. Please refresh and try again.");
+        setTermsCheckReady(true);
         setReady(true);
       });
     return () => { active = false; authGeneration += 1; unsubscribe(); };
@@ -218,6 +231,24 @@ export function AuthGate({ children }: { children: ReactNode }) {
     }
   }
 
+  async function acceptUpdatedTerms() {
+    if (!user || !acceptedUpdatedTerms || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await setDoc(doc(firestore, "users", user.uid), {
+        termsAcceptedAt: new Date().toISOString(),
+        termsVersion: TERMS_VERSION,
+      }, { merge: true });
+      setNeedsTermsConsent(false);
+      setMessage("Thank you. Your updated Terms and Privacy Policy acceptance has been saved.");
+    } catch {
+      setError("We could not save your acceptance. Please check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleSignOut() {
     setBusy(true);
     try {
@@ -234,8 +265,24 @@ export function AuthGate({ children }: { children: ReactNode }) {
     return <div className="grid min-h-dvh place-items-center p-6"><Card className="w-full max-w-sm p-6 text-center"><Sparkles className="mx-auto mb-3 text-[var(--accent)]" /><p className="text-sm muted">Connecting your secure account…</p></Card></div>;
   }
 
-  if (user && !profileReady) {
+  if (user && (!profileReady || !termsCheckReady)) {
     return <main className="grid min-h-dvh place-items-center px-4 py-8"><Card className="w-full max-w-md p-6 text-center"><ShieldCheck className="mx-auto mb-3 text-[var(--accent)]" size={25} /><h1 className="text-lg font-bold">Checking your account</h1><p className="mt-2 text-sm muted">{error || "Verifying your existing account data…"}</p><Button className="mt-5 w-full" variant="glass" onClick={handleSignOut} disabled={busy}>Sign out</Button></Card></main>;
+  }
+
+  if (user && profileReady && needsTermsConsent) {
+    return <main className="grid min-h-dvh place-items-center px-4 py-8"><Card className="w-full max-w-lg p-6 sm:p-8">
+      <ShieldCheck className="mb-3 text-[var(--accent)]" size={26} />
+      <h1 className="text-xl font-bold">Our policies have been updated</h1>
+      <p className="mt-2 text-sm muted">Please review and accept the updated Terms of Service and Privacy Policy to continue using Easy Life Tools.</p>
+      <div className="mt-4 flex flex-wrap gap-3 text-sm font-semibold">
+        <a className="text-[var(--accent)] underline" href="/terms-of-service.html" target="_blank" rel="noopener noreferrer">Read Terms of Service</a>
+        <a className="text-[var(--accent)] underline" href="/privacy-policy.html" target="_blank" rel="noopener noreferrer">Read Privacy Policy</a>
+      </div>
+      <label className="mt-5 flex items-start gap-2 text-sm leading-6"><input type="checkbox" checked={acceptedUpdatedTerms} onChange={(event) => setAcceptedUpdatedTerms(event.target.checked)} className="mt-1" /><span>I have read and agree to the updated Terms of Service and Privacy Policy.</span></label>
+      {error && <p role="alert" className="mt-4 text-sm text-red-500">{error}</p>}
+      <Button className="mt-5 w-full" onClick={acceptUpdatedTerms} disabled={busy || !acceptedUpdatedTerms}>{busy ? "Saving…" : "Accept and continue"}</Button>
+      <Button className="mt-2 w-full" variant="glass" onClick={handleSignOut} disabled={busy}>Sign out</Button>
+    </Card></main>;
   }
 
   if (user && profileReady) {
@@ -256,7 +303,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
       <form onSubmit={handleSubmit} className="space-y-4">
         <label className="block space-y-1.5 text-sm font-semibold">Email address<Input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" required /></label>
         {mode !== "reset" && <label className="block space-y-1.5 text-sm font-semibold">Password<Input type="password" autoComplete={mode === "register" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" required minLength={mode === "register" ? 8 : 1} /></label>}
-        <label className="flex items-start gap-2 text-xs leading-5 muted"><input type="checkbox" checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} className="mt-1" /><span>I agree to the Terms of Service and Privacy Policy. Required when creating a new account with email or Google.</span></label>
+        <label className="flex items-start gap-2 text-xs leading-5 muted"><input type="checkbox" checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} className="mt-1" /><span>I agree to the <a className="underline" href="/terms-of-service.html" target="_blank" rel="noopener noreferrer">Terms of Service</a> and <a className="underline" href="/privacy-policy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>. Required when creating a new account with email or Google.</span></label>
         {error && <p role="alert" className="flex items-start gap-2 rounded-xl bg-red-500/10 p-3 text-sm text-red-600"><AlertCircle size={17} className="mt-0.5 shrink-0" />{error}</p>}
         {message && <p role="status" className="flex items-start gap-2 rounded-xl bg-emerald-500/10 p-3 text-sm text-emerald-600"><CheckCircle2 size={17} className="mt-0.5 shrink-0" />{message}</p>}
         <Button type="submit" className="w-full" disabled={busy}>{busy ? "Please wait…" : mode === "login" ? "Sign in" : mode === "register" ? "Create account" : "Send reset link"}</Button>
