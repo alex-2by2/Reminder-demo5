@@ -121,11 +121,14 @@
             const entriesRef = db.collection('family_wallets').doc(active.code).collection('entries');
             const entrySnapshot = await entriesRef.get();
             let entries = entrySnapshot.docs.map(entryDoc => ({ ...(entryDoc.data() || {}), id: entryDoc.id }));
-            if (!entrySnapshot.size && Array.isArray(data.entries) && data.entries.length) {
+            const legacyEntries = Array.isArray(data.entries)
+                ? data.entries.filter(entry => entry && typeof entry === 'object' && /^[A-Za-z0-9_-]{1,128}$/.test(String(entry.id || '')))
+                : [];
+            if (!entrySnapshot.size && legacyEntries.length) {
                 const batch = db.batch();
-                data.entries.forEach(entry => batch.set(entriesRef.doc(String(entry.id)), entry));
+                legacyEntries.forEach(entry => batch.set(entriesRef.doc(String(entry.id)), entry));
                 await batch.commit();
-                entries = data.entries;
+                entries = legacyEntries;
             }
             const normalized = { ...data, entries };
             renderWalletBalances(normalized);
