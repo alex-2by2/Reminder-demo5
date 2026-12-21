@@ -607,3 +607,21 @@ test("webhooks reject malformed URLs and omit credentials while failing closed o
   assert.ok(requests[0].options.signal instanceof AbortSignal);
   assert.equal(logs[0].status, "sent");
 });
+
+test("student data reader ignores malformed array entries and non-array collections", () => {
+  const { context } = loadFunctionsInSandbox({
+    filePath: "js/05-work-finance/03-student-journal.js",
+    names: ["getStudentData"],
+    initialLocalStorage: {
+      studentData: JSON.stringify({
+        exams: [null, [], { id: 1, name: "Valid exam", date: "2026-12-22" }],
+        subjects: [null, [], { id: 2, name: "Valid subject" }],
+      }),
+    },
+  });
+  const data = context.getStudentData();
+  assert.equal(data.exams.length, 1);
+  assert.equal(data.subjects.length, 1);
+  assert.equal(data.exams[0].name, "Valid exam");
+  assert.equal(data.subjects[0].name, "Valid subject");
+});
