@@ -31,23 +31,8 @@
     // CONFLICT RESOLUTION (Timestamp-based)
     // ============================================================
 
-    // Stamp updatedAt on task changes
-    const _origToggleStatus = window.toggleStatus;
-    if(_origToggleStatus) {
-        window.toggleStatus = function(id) {
-            _origToggleStatus(id);
-            let rems = safeStorage('reminders', []);
-            const r = rems.find(x => x.id === id);
-            if(r) r.updatedAt = Date.now();
-            localStorage.setItem('reminders', JSON.stringify(rems));
-        };
-    }
-
-    // ============================================================
-    // TASK BLOCKED BADGE (show in task cards)
-    // ============================================================
-    // Patch loadReminders to show blocked badge - call after render
-    const _origLoadReminders = loadReminders;
+    // Reminder timestamps are updated by the core toggleStatus handler so
+    // local and cloud sync observe the same change in one write.
 
     // ============================================================
     // SMART DAILY BRIEFING ENHANCEMENT
