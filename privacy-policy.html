@@ -102,8 +102,8 @@ own server, so that Google never receives your account's direct identity alongsi
 is inherent in the API call. See Section 3 for how this data is used.</p>
 
 <h3>1.7 Administrative Security Audit Records</h3>
-<p>When an authorized owner successfully signs in or signs out, or attempts to enable or disable a user account,
-we record the owner identifier, action, event timestamp, and (for account-access changes) the target account UID
+<p>When an authorized owner successfully signs in or signs out, or attempts to enable or disable a user account, and when an account-access change succeeds,
+we record the owner identifier, action, event timestamp, and target account UID
 in a restricted administrative audit collection. These records are available only through the authenticated
 Owner Console and are used for security, accountability, and investigation of owner access and account changes.</p>
 
