@@ -108,6 +108,10 @@
         openModal('projectsModal');
     }
 
+    function normalizeProjectColor(value) {
+        return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : '#007aff';
+    }
+
     function addProject() {
         const nameEl = document.getElementById('newProjectName');
         const name = nameEl.value.trim();
