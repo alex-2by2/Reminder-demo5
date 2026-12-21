@@ -761,3 +761,18 @@ test("recurring expenses are validated before generating finance entries", () =>
   assert.match(source, /\['daily', 'weekly', 'monthly'\]\.includes\(e\.freq\)/);
   assert.match(source, /addExpenseEntry\(e\.name\.trim\(\), amount/);
 });
+
+test("fractional reminder and shopping IDs remain valid across render and action handlers", () => {
+  const reminders = read("js/02-tasks/03-reminders-core.js");
+  const search = read("js/07-automation/02-analytics-search.js");
+  const planner = read("js/08-khata-family/04-planning.js");
+  const settings = read("js/06-lifestyle/02-settings-core.js");
+  const recipes = read("js/09-new-features/06-recipe-planner.js");
+  assert.match(reminders, /Number\.isFinite\(reminderId\)/);
+  assert.match(search, /Number\.isFinite\(resultId\)/);
+  assert.match(search, /Number\.isFinite\(blocked\)/);
+  assert.match(planner, /Number\.isFinite\(taskId\)/);
+  assert.match(settings, /Number\.isFinite\(taskId\)/);
+  assert.match(recipes, /Number\.isFinite\(itemId\)/);
+  assert.match(recipes, /Number\(i\.id\) === safeId/);
+});
