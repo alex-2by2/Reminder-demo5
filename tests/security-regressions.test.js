@@ -924,3 +924,10 @@ test("workspace task actions validate member arrays before checking membership",
   const source = read("js/04-ai-calendar/03-workspace.js");
   assert.match(source, /Array\.isArray\(workspaceData\.members\) \? workspaceData\.members\.filter/);
 });
+
+test("ledger transactions reject invalid amounts and transaction types", () => {
+  const source = read("js/08-khata-family/01-khata.js");
+  assert.match(source, /Number\.isFinite\(amount\) \|\| amount <= 0/);
+  assert.match(source, /currentKhataEntryType !== 'gave' && currentKhataEntryType !== 'got'/);
+  assert.match(source, /Number\.isFinite\(Number\(e\.amount\)\) && Number\(e\.amount\) >= 0/);
+});
