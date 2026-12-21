@@ -459,3 +459,9 @@ test("extended reports normalize persisted streak, mood and sleep metrics", () =
   assert.match(source, /Number\(sleepLog\[d\]\)/);
   assert.match(source, /const safeStreak = Number\.isFinite\(streak\)/);
 });
+
+test("print report renders only normalized numeric habit streaks", () => {
+  const source = read("js/08-khata-family/02-more-page.js");
+  assert.match(source, /const streakValue = Number\(h\.streak\)/);
+  assert.doesNotMatch(source, /\$\{h\.streak\|\|0\}/);
+});
