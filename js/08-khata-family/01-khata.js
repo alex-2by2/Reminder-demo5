@@ -15,7 +15,8 @@
 
     function getKhataBalance(partyId) {
         const d = getKhataData();
-        const entries = d.entries.filter(e => e.partyId === partyId);
+        const safePartyId = Number(partyId);
+        const entries = d.entries.filter(e => Number(e.partyId) === safePartyId);
         const gave = entries.filter(e => e.type === 'gave').reduce((s,e) => s + Number(e.amount), 0);
         const got = entries.filter(e => e.type === 'got').reduce((s,e) => s + Number(e.amount), 0);
         return gave - got;
@@ -42,7 +43,7 @@
 
         let totalReceive = 0, totalPay = 0;
         d.parties.forEach(p => {
-            const bal = getKhataBalance(p.id);
+            const bal = getKhataBalance(Number(p.id));
             if (bal > 0) totalReceive += bal;
             else totalPay += Math.abs(bal);
         });
@@ -74,10 +75,11 @@
     let currentKhataEntryType = 'gave';
 
     function openKhataPartyModal(partyId) {
-        currentKhataPartyId = partyId;
+        currentKhataPartyId = Number(partyId);
+        if (!Number.isSafeInteger(currentKhataPartyId) || currentKhataPartyId < 0) return;
         currentKhataEntryType = 'gave';
         const d = getKhataData();
-        const party = d.parties.find(p => p.id === partyId);
+        const party = d.parties.find(p => Number(p.id) === currentKhataPartyId);
         if (!party) return;
 
         document.getElementById('khataPartyModalName').innerText = party.name;
@@ -103,7 +105,7 @@
         balEl.style.color = bal > 0 ? '#34c759' : bal < 0 ? '#ff3b30' : '#8e8e93';
         labelEl.innerText = bal > 0 ? 'WILL GET (They owe you)' : bal < 0 ? 'WILL GIVE (You owe them)' : 'SETTLED';
 
-        const entries = d.entries.filter(e => e.partyId === currentKhataPartyId).sort((a,b) => new Date(b.date) - new Date(a.date) || b.id - a.id);
+        const entries = d.entries.filter(e => Number(e.partyId) === Number(currentKhataPartyId)).sort((a,b) => new Date(b.date) - new Date(a.date) || b.id - a.id);
         const historyEl = document.getElementById('khataPartyHistory');
         historyEl.innerHTML = entries.map(e => {
             const entryId = Number(e.id);
@@ -143,8 +145,10 @@
     }
 
     function deleteKhataEntry(entryId) {
+        const safeId = Number(entryId);
+        if (!Number.isSafeInteger(safeId) || safeId < 0) return;
         const d = getKhataData();
-        d.entries = d.entries.filter(e => e.id !== entryId);
+        d.entries = d.entries.filter(e => Number(e.id) !== safeId);
         saveKhataData(d);
         renderKhataPartyDetail();
         renderKhataPartyList();
@@ -152,9 +156,11 @@
 
     function deleteKhataParty() {
         if (!confirm('Delete this party and all their transaction history?')) return;
+        const safeId = Number(currentKhataPartyId);
+        if (!Number.isSafeInteger(safeId) || safeId < 0) return;
         const d = getKhataData();
-        d.parties = d.parties.filter(p => p.id !== currentKhataPartyId);
-        d.entries = d.entries.filter(e => e.partyId !== currentKhataPartyId);
+        d.parties = d.parties.filter(p => Number(p.id) !== safeId);
+        d.entries = d.entries.filter(e => Number(e.partyId) !== safeId);
         saveKhataData(d);
         closeModal('khataPartyModal');
         renderKhataPartyList();
