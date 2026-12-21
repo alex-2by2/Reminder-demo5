@@ -969,3 +969,10 @@ test("project deletion preserves tasks by unassigning their removed project", ()
   assert.match(source, /reminder\.project = null/);
   assert.match(source, /if \(remindersChanged\) localStorage\.setItem\('reminders'/);
 });
+
+test("project detail timelines normalize milestone collections and invalid dates", () => {
+  const source = read("js/04-ai-calendar/03-workspace.js");
+  assert.match(source, /proj\.milestones = Array\.isArray\(proj\.milestones\)/);
+  assert.match(source, /const milestones = Array\.isArray\(proj\.milestones\)/);
+  assert.match(source, /filter\(date => Number\.isFinite\(date\.getTime\(\)\)\)/);
+});
