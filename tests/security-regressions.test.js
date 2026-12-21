@@ -491,3 +491,9 @@ test("weekly planner and habit calendar validate task IDs, habit IDs and streak 
   assert.match(source, /Number\.isFinite\(streakValue\)/);
   assert.match(source, /Number\(h\.id\) === Number\(habitId\)/);
 });
+
+test("student exam cards validate stored IDs before adding inline actions", () => {
+  const source = read("js/05-work-finance/03-student-journal.js");
+  assert.match(source, /const examId=Number\(e\.id\)/);
+  assert.match(source, /deleteExam\(\$\{examId\}\)/);
+});
