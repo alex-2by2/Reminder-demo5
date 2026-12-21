@@ -914,3 +914,8 @@ test("family wallet uses Firestore document IDs as canonical entry identifiers",
   const source = read("js/09-new-features/02-family-wallet.js");
   assert.match(source, /\{ \.\.\.\(entryDoc\.data\(\) \|\| \{\}\), id: entryDoc\.id \}/);
 });
+
+test("workspace sync uses Firestore document IDs as canonical task IDs", () => {
+  const source = read("js/04-ai-calendar/03-workspace.js");
+  assert.match(source, /\{ \.\.\.\(taskDoc\.data\(\) \|\| \{\}\), id: taskDoc\.id \}/);
+});
