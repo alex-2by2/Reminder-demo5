@@ -35,7 +35,8 @@
   function setConnectionMessage(message, type) {
     const el = $('connectionMessage');
     el.textContent = message || '';
-    el.style.color = type === 'error' ? 'var(--red)' : type === 'success' ? 'var(--green)' : 'var(--muted)';
+    el.classList.remove('error', 'success');
+    if (type === 'error' || type === 'success') el.classList.add(type);
   }
   function normalizeApiUrl(value) {
     let url;
