@@ -1494,7 +1494,7 @@
                 </div>
                 <label style="font-size:12px; font-weight:700; color:#8e8e93;">Join Existing</label>
                 <div style="display:flex; gap:8px; margin:8px 0;">
-                    <input type="text" id="workspaceJoinCode" placeholder="Enter 6-letter code" style="margin:0; flex:1; text-transform:uppercase;">
+                    <input type="text" id="workspaceJoinCode" maxlength="12" placeholder="Enter invite code" style="margin:0; flex:1; text-transform:uppercase;">
                     <button onclick="joinWorkspace()" style="background:#5e5ce6; color:white; border:none; border-radius:10px; padding:0 16px; font-weight:700; cursor:pointer;">Join</button>
                 </div>
             </div>
@@ -2465,7 +2465,7 @@
                     <input type="text" id="familyWalletNameInput" placeholder="Wallet name (e.g. Home Expenses)">
                     <button class="add-btn" onclick="createFamilyWallet()">Create Wallet</button>
                     <div style="text-align:center; font-size:11px; color:#8e8e93; margin:14px 0;">— OR —</div>
-                    <input type="text" id="familyWalletJoinCode" placeholder="Enter 6-character code" style="text-transform:uppercase;">
+                    <input type="text" id="familyWalletJoinCode" maxlength="12" placeholder="Enter invite code" style="text-transform:uppercase;">
                     <button class="add-btn" onclick="joinFamilyWallet()" style="background:#f2f2f7; color:#1c1c1e; box-shadow:none;">Join Wallet</button>
                 </div>
                 <div id="familyWalletActive" style="display:none;">
