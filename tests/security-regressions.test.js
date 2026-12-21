@@ -408,3 +408,13 @@ test("global search, savings, student subjects and journal keys are safe in gene
   assert.match(student, /subjectColor=typeof s\.color==='string'/);
   assert.match(student, /escInline\(date\)/);
 });
+
+test("birthday, chore and quick-note renderers validate IDs, labels and colors", () => {
+  const source = read("js/06-lifestyle/02-settings-core.js");
+  assert.match(source, /Number\.isSafeInteger\(birthdayId\)/);
+  assert.match(source, /Number\.isSafeInteger\(choreId\)/);
+  assert.match(source, /sanitizeHTML\(String\(ch\.lastDone\)\)/);
+  assert.match(source, /Number\.isSafeInteger\(noteId\)/);
+  assert.match(source, /noteColor = typeof n\.color === 'string'/);
+  assert.doesNotMatch(source, /background:\$\{n\.color/);
+});
