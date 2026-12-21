@@ -44,7 +44,7 @@ The production PWA continues using its existing Firestore/local-storage path. Th
 The repository Blueprint (`../render.yaml`) defines one free-plan web service with:
 
 - Root directory: `backend`
-- Build: `npm install --include=dev && npm run build`
+- Build: `npm ci --include=dev && npm run build`
 - Start: `npm run start:prod`
 - Health check: `/health`
 
