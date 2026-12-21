@@ -158,7 +158,7 @@
         const date = document.getElementById('milestoneDateInput').value;
         if (!name || !date) return showToast('Enter milestone name & date!', 'error');
         let projects = safeStorage('projects', []);
-        const proj = projects.find(p => p.id === currentProjectDetailId);
+        const proj = projects.find(project => Number(project.id) === Number(currentProjectDetailId));
         if (!proj) return;
         if (!proj.milestones) proj.milestones = [];
         proj.milestones.push({ id: Date.now(), name, date, done: false });
@@ -175,7 +175,9 @@
         let projects = safeStorage('projects', []);
         const proj = projects.find(p => p.id === currentProjectDetailId);
         if (!proj || !proj.milestones) return;
-        const m = proj.milestones.find(x => x.id === id);
+        const safeId = Number(id);
+        if (!Number.isSafeInteger(safeId) || safeId < 0 || !Array.isArray(proj.milestones)) return;
+        const m = proj.milestones.find(milestone => Number(milestone.id) === safeId);
         if (m) m.done = !m.done;
         localStorage.setItem('projects', JSON.stringify(projects));
         renderMilestones(proj);
@@ -187,7 +189,9 @@
         let projects = safeStorage('projects', []);
         const proj = projects.find(p => p.id === currentProjectDetailId);
         if (!proj || !proj.milestones) return;
-        proj.milestones = proj.milestones.filter(x => x.id !== id);
+        const safeId = Number(id);
+        if (!Number.isSafeInteger(safeId) || safeId < 0 || !Array.isArray(proj.milestones)) return;
+        proj.milestones = proj.milestones.filter(milestone => Number(milestone.id) !== safeId);
         localStorage.setItem('projects', JSON.stringify(projects));
         renderMilestones(proj);
         renderProjectTimeline(proj);
@@ -196,6 +200,7 @@
 
     function renderMilestones(proj) {
         const container = document.getElementById('milestonesContainer');
+        if (!container) return;
         const milestones = (Array.isArray(proj.milestones) ? proj.milestones : []).filter(m => m && typeof m === 'object').slice().sort((a,b) => new Date(a.date) - new Date(b.date));
         if (milestones.length === 0) {
             container.innerHTML = '<p style="font-size:12px; color:#8e8e93; text-align:center; padding:10px 0;">No milestones yet. Add one above! 🏁</p>';
