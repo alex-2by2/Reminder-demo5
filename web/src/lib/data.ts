@@ -38,6 +38,12 @@ export class StorageDataIntegrityError extends Error {
   }
 }
 
+function isStoredRecord(value: unknown): value is { id: string | number } {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const id = (value as { id?: unknown }).id;
+  return typeof id === "string" || (typeof id === "number" && Number.isFinite(id));
+}
+
 export function parseStoredArray<T>(raw: string | null, key: string): T[] {
   if (raw === null) return [];
   let parsed: unknown;
@@ -46,7 +52,9 @@ export function parseStoredArray<T>(raw: string | null, key: string): T[] {
   } catch {
     throw new StorageDataIntegrityError(key);
   }
-  if (!Array.isArray(parsed)) throw new StorageDataIntegrityError(key);
+  if (!Array.isArray(parsed) || !parsed.every(isStoredRecord)) {
+    throw new StorageDataIntegrityError(key);
+  }
   return parsed as T[];
 }
 
