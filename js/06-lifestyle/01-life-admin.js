@@ -136,9 +136,52 @@
         qtyInput.value='';
         renderShoppingItems();
     }
-    function renderShoppingItems(){const c=document.getElementById('shoppingItems');const te=document.getElementById('shoppingTotal');if(!c)return;const d=getShopData();const ln=document.getElementById('shopListSelect')?.value||d.activeList;if(!ln||!d.lists[ln]){c.innerHTML='<p style="text-align:center;color:#8e8e93;font-size:13px;padding:15px">Select/create a list.</p>';return}const items=d.lists[ln];const done=items.filter(i=>i.done).length;if(te)te.innerText=`${done}/${items.length} items`;const lnAttr=escInline(ln);c.innerHTML=items.map(i=>`<div class="shop-item ${i.done?'done':''}"><input type="checkbox" ${i.done?'checked':''} onchange="toggleShopItem('${lnAttr}',${Number(i.id)})" style="width:18px;height:18px;margin:0;flex-shrink:0"><span style="flex:1;font-size:13px">${sanitizeHTML(i.name||'')}</span><span style="font-size:11px;color:#8e8e93">×${Number(i.qty)}</span><button onclick="deleteShopItem('${lnAttr}',${Number(i.id)})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px">✖</button></div>`).join('')||emptyStateHTML('📋', 'Empty list.')}
-    function toggleShopItem(list,id){const d=getShopData();const item=d.lists[list]?.find(x=>x.id===id);if(item)item.done=!item.done;saveShopData(d);renderShoppingItems()}
-    function deleteShopItem(list,id){const d=getShopData();if(d.lists[list])d.lists[list]=d.lists[list].filter(x=>x.id!==id);saveShopData(d);renderShoppingItems()}
+    function renderShoppingItems() {
+        const container = document.getElementById('shoppingItems');
+        const total = document.getElementById('shoppingTotal');
+        if (!container) return;
+        const data = getShopData();
+        const listName = document.getElementById('shopListSelect')?.value || data.activeList;
+        const hasList = typeof listName === 'string'
+            && Object.prototype.hasOwnProperty.call(data.lists, listName)
+            && Array.isArray(data.lists[listName]);
+        if (!hasList) {
+            container.innerHTML = '<p style="text-align:center;color:#8e8e93;font-size:13px;padding:15px">Select/create a list.</p>';
+            return;
+        }
+        const items = data.lists[listName];
+        const done = items.filter(item => item.done).length;
+        if (total) total.innerText = `${done}/${items.length} items`;
+        const safeListName = escInline(listName);
+        container.innerHTML = items.map(item => {
+            const itemId = Number(item.id);
+            if (!Number.isFinite(itemId) || itemId < 0) return '';
+            const quantity = Number(item.qty);
+            const safeQuantity = Number.isFinite(quantity) && quantity > 0 ? quantity : 1;
+            return `<div class="shop-item ${item.done ? 'done' : ''}"><input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleShopItem('${safeListName}',${itemId})" style="width:18px;height:18px;margin:0;flex-shrink:0"><span style="flex:1;font-size:13px">${sanitizeHTML(item.name || '')}</span><span style="font-size:11px;color:#8e8e93">×${safeQuantity}</span><button onclick="deleteShopItem('${safeListName}',${itemId})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px">✖</button></div>`;
+        }).join('') || emptyStateHTML('📋', 'Empty list.');
+    }
+
+    function toggleShopItem(list, id) {
+        const data = getShopData();
+        const safeId = Number(id);
+        if (!Number.isFinite(safeId) || safeId < 0 || typeof list !== 'string'
+            || !Object.prototype.hasOwnProperty.call(data.lists, list) || !Array.isArray(data.lists[list])) return;
+        const item = data.lists[list].find(entry => Number(entry.id) === safeId);
+        if (item) item.done = !item.done;
+        saveShopData(data);
+        renderShoppingItems();
+    }
+
+    function deleteShopItem(list, id) {
+        const data = getShopData();
+        const safeId = Number(id);
+        if (!Number.isFinite(safeId) || safeId < 0 || typeof list !== 'string'
+            || !Object.prototype.hasOwnProperty.call(data.lists, list) || !Array.isArray(data.lists[list])) return;
+        data.lists[list] = data.lists[list].filter(entry => Number(entry.id) !== safeId);
+        saveShopData(data);
+        renderShoppingItems();
+    }
 
     // TRAVEL
     function getTravelData(){const stored=safeStorage('travelData',{trips:[],packing:[]});return stored&&typeof stored==='object'&&!Array.isArray(stored)?{...stored,trips:Array.isArray(stored.trips)?stored.trips.filter(item=>item&&typeof item==='object'):[],packing:Array.isArray(stored.packing)?stored.packing.filter(item=>item&&typeof item==='object'):[]}: {trips:[],packing:[]}}    function saveTravelData(d){localStorage.setItem('travelData',JSON.stringify(d));syncToCloud()}
