@@ -204,7 +204,7 @@
         if(!results.length) { container.innerHTML = emptyStateHTML('🔍', 'No results found for "' + sanitizeHTML(q) + '"'); return; }
         container.innerHTML = results.map(r => {
             const resultId = r.kind === 'task' ? Number(r.id) : '';
-            if (r.kind === 'task' && (!Number.isSafeInteger(resultId) || resultId < 0)) return '';
+            if (r.kind === 'task' && (!Number.isFinite(resultId) || resultId < 0)) return '';
             return '<div data-search-action="' + sanitizeHTML(r.kind) + '" data-search-id="' + resultId + '" role="button" tabindex="0" style="display:flex;align-items:center;gap:12px;padding:12px;background:#f2f2f7;border-radius:12px;margin-bottom:8px;cursor:pointer;">' +
                 '<div style="width:36px;height:36px;border-radius:10px;background:' + r.color + '22;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">' + sanitizeHTML(r.icon||'') + '</div>' +
                 '<div style="flex:1;min-width:0;">' +
@@ -229,7 +229,7 @@
         switch (kind) {
             case 'task': {
                 const taskId = Number(id);
-                if (Number.isSafeInteger(taskId) && taskId >= 0) editReminder(taskId);
+                if (Number.isFinite(taskId) && taskId >= 0) editReminder(taskId);
                 break;
             }
             case 'notes': openQuickNotesModal(); break;
@@ -262,7 +262,7 @@
         if (!blockedEl || !requiredEl) return showToast('Dependency form unavailable.', 'error');
         const blocked = Number(blockedEl.value);
         const required = Number(requiredEl.value);
-        if (!Number.isSafeInteger(blocked) || blocked < 0 || !Number.isSafeInteger(required) || required < 0) return showToast('Select valid tasks first!', 'error');
+        if (!Number.isFinite(blocked) || blocked < 0 || !Number.isFinite(required) || required < 0) return showToast('Select valid tasks first!', 'error');
         if(blocked === required) return showToast('Cannot depend on itself!', 'error');
         let deps = safeStorage('taskDeps', []);
         if(deps.find(d => d.blocked === blocked && d.required === required)) return showToast('Dependency already exists!', 'error');
