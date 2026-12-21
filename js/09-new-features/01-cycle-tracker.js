@@ -89,7 +89,8 @@
     function toggleCycleSymptom(symptom) {
         const today = getTodayStr();
         const symptoms = getCycleSymptoms();
-        const list = symptoms[today] || [];
+        const storedList = symptoms[today];
+        const list = Array.isArray(storedList) ? storedList.filter(item => CYCLE_SYMPTOMS.includes(item)) : [];
         const idx = list.indexOf(symptom);
         if (idx > -1) list.splice(idx, 1); else list.push(symptom);
         if (list.length) symptoms[today] = list; else delete symptoms[today];
@@ -269,7 +270,8 @@
         const container = document.getElementById('cycleSymptomChips');
         if (!container) return;
         const today = getTodayStr();
-        const active = (getCycleSymptoms()[today] || []);
+        const todaySymptoms = getCycleSymptoms()[today];
+        const active = Array.isArray(todaySymptoms) ? todaySymptoms.filter(item => CYCLE_SYMPTOMS.includes(item)) : [];
         container.innerHTML = CYCLE_SYMPTOMS.map(s => `
             <span onclick="toggleCycleSymptom('${s}')" role="button" tabindex="0" style="padding:6px 12px; border-radius:20px; font-size:12px; cursor:pointer; border:1px solid ${active.includes(s) ? 'var(--primary)' : 'var(--border-color,#e5e5ea)'}; background:${active.includes(s) ? 'var(--primary)' : 'transparent'}; color:${active.includes(s) ? '#fff' : 'inherit'};">${sanitizeHTML(s)}</span>
         `).join('');
