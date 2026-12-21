@@ -14,6 +14,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const crypto = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 
 const ROOT = __dirname;
@@ -209,9 +210,17 @@ function main() {
   if (!sourceCacheVersion) {
     throw new Error("Could not locate the source service-worker cache version.");
   }
-  // Keep Pages cache invalidation tied to the source worker's version while
-  // namespacing it separately from the non-bundled development worker.
-  const pagesCacheVersion = `${sourceCacheVersion[1]}-pages-bundle`;
+  // Hash every deployed app-shell asset so a changed JS bundle, HTML, CSS,
+  // manifest, icon, or legal page always produces a new worker/cache version.
+  // A static suffix would leave installed PWAs pinned to stale cached assets
+  // because browsers only check the service-worker script for updates.
+  const assetHash = crypto.createHash("sha256");
+  for (const url of deployPrecache) {
+    const relativePath = url === "/" ? "index.html" : url.slice(1);
+    assetHash.update(url).update("\\0").update(fs.readFileSync(path.join(DIST_DIR, relativePath)));
+  }
+  const assetVersion = assetHash.digest("hex").slice(0, 16);
+  const pagesCacheVersion = `${sourceCacheVersion[1]}-pages-${assetVersion}`;
   const versionedWorker = swSrc.replace(
     sourceCacheVersion[0],
     `const CACHE_VERSION = '${pagesCacheVersion}';`
