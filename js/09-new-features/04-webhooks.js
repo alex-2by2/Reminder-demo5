@@ -30,7 +30,7 @@
 
     function getWebhooks() {
         const stored = safeStorage('webhooks', []);
-        return Array.isArray(stored) ? stored.map(normalizeWebhook).filter(Boolean).slice(0, MAX_WEBHOOKS) : [];
+        return Array.isArray(stored) ? stored.map(normalizeWebhook).filter(Boolean) : [];
     }
     function saveWebhooks(list) { localStorage.setItem('webhooks', JSON.stringify(list)); syncToCloud(); }
     function getWebhookLog() { const stored = safeStorage('webhookLog', []); return Array.isArray(stored) ? stored.filter(item => item && typeof item === 'object') : []; }
@@ -108,7 +108,7 @@
     function fireWebhookEvent(eventName, payload) {
         if (!WEBHOOK_EVENTS.includes(eventName) || eventName === 'any') return;
         if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return;
-        const list = getWebhooks().filter(w => w.enabled && (w.event === eventName || w.event === 'any'));
+        const list = getWebhooks().filter(w => w.enabled && (w.event === eventName || w.event === 'any')).slice(0, MAX_WEBHOOKS);
         if (!list.length) return;
         let body;
         try {
