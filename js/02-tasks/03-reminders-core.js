@@ -570,6 +570,7 @@
         
         reminders = reminders.map(r => {
             if (r.id === id) { 
+                r.updatedAt = Date.now();
                 if (r.status === "pending") { 
                     r.status = "completed"; 
                     r.completedBy = userName || "User"; 
