@@ -444,3 +444,11 @@ test("cycle tracker validates persisted dates, settings and symptom arrays", () 
   assert.match(source, /field !== 'avgCycleLength' && field !== 'avgPeriodLength'/);
   assert.match(source, /Array\.isArray\(todaySymptoms\)/);
 });
+
+test("habit list rendering validates IDs and numeric streaks", () => {
+  const source = read("js/02-tasks/02-habits.js");
+  assert.match(source, /const habitId = Number\(habit\.id\)/);
+  assert.match(source, /const streakValue = Number\(habit\.streak\)/);
+  assert.doesNotMatch(source, /\$\{habit\.id\}/);
+  assert.doesNotMatch(source, /\$\{habit\.streak\}/);
+});
