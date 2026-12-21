@@ -586,3 +586,15 @@ test("billing history normalizes Firestore timestamps and amounts", () => {
   assert.match(source, /Number\.isFinite\(amount\) && amount >= 0/);
   assert.match(source, /typeof p\.status === 'string'/);
 });
+
+test("milestone, overtime and attendance actions validate stored IDs", () => {
+  const workspace = read("js/04-ai-calendar/03-workspace.js");
+  const shifts = read("js/05-work-finance/01-shifts.js");
+  const lifeAdmin = read("js/06-lifestyle/01-life-admin.js");
+  assert.match(workspace, /const milestoneId = Number\(m\.id\)/);
+  assert.match(workspace, /const dateLabel = Number\.isFinite\(milestoneDate\.getTime\(\)\)/);
+  assert.match(shifts, /const overtimeId = Number\(e\.id\)/);
+  assert.match(shifts, /Number\.isFinite\(hours\) && hours >= 0/);
+  assert.match(lifeAdmin, /const subjectId=Number\(s\.id\)/);
+  assert.match(lifeAdmin, /!\['P','A','H'\]\.includes\(status\)/);
+});
