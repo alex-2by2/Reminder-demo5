@@ -51,11 +51,16 @@
             const snap = await db.collection('users').doc(currentUser.uid).collection('payments').orderBy('createdAt', 'desc').limit(20).get();
             if (snap.empty) { c.innerHTML = '<p style="text-align:center; font-size:12px; color:#8e8e93; padding:10px 0;">No payments yet.</p>'; return; }
             c.innerHTML = snap.docs.map(d => {
-                const p = d.data();
+                const p = d.data() || {};
+                const rawDate = p.createdAt && typeof p.createdAt.toDate === 'function' ? p.createdAt.toDate() : new Date(p.createdAt);
+                const dateLabel = Number.isFinite(rawDate.getTime()) ? rawDate.toLocaleDateString('en-IN') : 'Date unavailable';
+                const amount = Number(p.amount);
+                const amountLabel = Number.isFinite(amount) && amount >= 0 ? (amount / 100).toLocaleString('en-IN') : '0';
+                const status = typeof p.status === 'string' ? p.status : 'unknown';
                 return `<div style="display:flex; justify-content:space-between; font-size:12px; padding:6px 0; border-bottom:1px solid var(--border-color,#e5e5ea);">
-                    <span>${new Date(p.createdAt).toLocaleDateString('en-IN')}</span>
-                    <span style="font-weight:700;">₹${(p.amount / 100).toLocaleString('en-IN')}</span>
-                    <span style="color:${p.status === 'success' ? '#34c759' : '#ff3b30'};">${sanitizeHTML(p.status)}</span>
+                    <span>${dateLabel}</span>
+                    <span style="font-weight:700;">₹${amountLabel}</span>
+                    <span style="color:${status === 'success' ? '#34c759' : '#ff3b30'};">${sanitizeHTML(status)}</span>
                 </div>`;
             }).join('');
         } catch (e) { c.innerHTML = `<p style="text-align:center; font-size:12px; color:#ff3b30;">Couldn't load history: ${sanitizeHTML(e.message)}</p>`; }
