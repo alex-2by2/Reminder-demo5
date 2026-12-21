@@ -304,16 +304,21 @@
         try {
             const doc = await db.collection('workspaces').doc(active.code).get();
             if (!doc.exists) { showToast('Workspace no longer exists', 'error'); leaveWorkspace(); return; }
-            const data = doc.data();
-            document.getElementById('workspaceMemberCount').innerText = (data.members||[]).length;
+            const data = doc.data() || {};
+            const members = Array.isArray(data.members) ? data.members.filter(member => typeof member === 'string') : [];
+            const memberCount = document.getElementById('workspaceMemberCount');
+            if (memberCount) memberCount.innerText = members.length;
             const tasksRef = db.collection('workspaces').doc(active.code).collection('tasks');
             const taskSnapshot = await tasksRef.get();
             let tasks = taskSnapshot.docs.map(taskDoc => ({ ...(taskDoc.data() || {}), id: taskDoc.id }));
-            if (!taskSnapshot.size && Array.isArray(data.tasks) && data.tasks.length) {
+            const legacyTasks = Array.isArray(data.tasks)
+                ? data.tasks.filter(task => task && typeof task === 'object' && /^[A-Za-z0-9_-]{1,128}$/.test(String(task.id || '')))
+                : [];
+            if (!taskSnapshot.size && legacyTasks.length) {
                 const batch = db.batch();
-                data.tasks.forEach(task => batch.set(tasksRef.doc(String(task.id)), task));
+                legacyTasks.forEach(task => batch.set(tasksRef.doc(String(task.id)), task));
                 await batch.commit();
-                tasks = data.tasks;
+                tasks = legacyTasks.map(task => ({ ...task, id: String(task.id) }));
             }
             renderWorkspaceTasks(tasks);
         } catch(e) { showToast('Sync error: ' + e.message, 'error'); }
@@ -321,6 +326,8 @@
 
     function renderWorkspaceTasks(tasks) {
         const container = document.getElementById('workspaceTasksContainer');
+        if (!container) return;
+        tasks = Array.isArray(tasks) ? tasks.filter(task => task && typeof task === 'object') : [];
         if (tasks.length === 0) {
             container.innerHTML = '<p style="text-align:center; font-size:12px; color:#8e8e93; padding:15px 0;">No shared tasks yet. Add one! 👆</p>';
             return;
