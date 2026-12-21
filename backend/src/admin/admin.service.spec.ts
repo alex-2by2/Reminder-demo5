@@ -89,6 +89,17 @@ describe('AdminService', () => {
     expect(result.nextPageToken).toBe('next-page');
   });
 
+  it('sanitizes crash report URLs while preserving safe paths', () => {
+    const admin = new AdminService({} as FirebaseAdminService);
+    const sanitize = (admin as any).sanitizeCrashUrl.bind(admin);
+    expect(sanitize('/app')).toBe('/app');
+    expect(sanitize('/app?token=secret#fragment')).toBe('/app');
+    expect(sanitize('https://example.com/app?token=secret#fragment')).toBe('https://example.com/app');
+    expect(sanitize('//attacker.example/path')).toBeNull();
+    expect(sanitize('javascript:alert(1)')).toBeNull();
+    expect(sanitize('x'.repeat(2049))).toBeNull();
+  });
+
   it('blocks an owner from disabling their own account', async () => {
     firebase.getAuth.mockReturnValue({ updateUser: jest.fn() });
     await expect(service.setUserDisabled('owner-1', true, 'owner-1'))
