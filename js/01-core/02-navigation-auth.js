@@ -71,6 +71,8 @@
     let currentEnteredPin = "";
     let isMusicPlaying = false;
     let syncTimeout = null;
+    let syncPromiseResolve = null;
+    let isLoggingOut = false;
     let calView = 'month'; // 'month' | 'week' | 'agenda'
     let reportPeriod = 'week'; // 'week' | 'month'
     let currentWeekStart = (() => { const d = new Date(); d.setDate(d.getDate() - d.getDay()); d.setHours(0,0,0,0); return d; })();
@@ -453,12 +455,28 @@
         }).catch((e) => showToast(e.message, "error")); 
     }
     
-    function logoutUser() { 
-        auth.signOut().then(() => { 
-            showToast("Logged out.", "info"); 
-            localStorage.clear(); 
-            location.reload(); 
-        }); 
+    async function logoutUser() {
+        if (!currentUser || isLoggingOut) return;
+        isLoggingOut = true;
+        const synced = await syncToCloud(true);
+        if (!synced) {
+            const discard = window.confirm(
+                "Your latest changes could not be saved to the cloud. Logging out will remove this device's local data. Log out anyway?"
+            );
+            if (!discard) {
+                isLoggingOut = false;
+                return;
+            }
+        }
+        try {
+            await auth.signOut();
+            showToast("Logged out.", "info");
+            localStorage.clear();
+            location.reload();
+        } catch (error) {
+            isLoggingOut = false;
+            showToast("Logout failed. Your local data has been kept.", "error");
+        }
     }
 
     // --- Cloud Syncing ---
