@@ -297,3 +297,10 @@ test("project colors are validated before interpolation into inline styles", () 
   assert.match(reminders, /const projectColor = normalizeProjectColor\(proj\.color\)/);
   assert.doesNotMatch(reminders, /background:\$\{proj\.color\}/);
 });
+
+test("React auth profile checks ignore stale account-switch responses", () => {
+  const auth = read("web/src/components/auth-gate.tsx");
+  assert.match(auth, /let authGeneration = 0/);
+  assert.match(auth, /const generation = \+\+authGeneration/);
+  assert.match(auth, /generation === authGeneration && firebaseAuth\.currentUser\?\.uid === nextUser\.uid/);
+});
