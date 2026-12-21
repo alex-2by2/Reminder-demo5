@@ -833,3 +833,11 @@ test("medicine rendering validates IDs and schedule arrays", () => {
   assert.match(source, /Number\(x\.id\)===safeId/);
   assert.match(source, /Number\.isFinite\(quantity\)/);
 });
+
+test("vehicle reminder rendering validates IDs and deletion normalizes identifiers", () => {
+  const source = read("js/06-lifestyle/01-life-admin.js");
+  assert.match(source, /const vehicleId=Number\(v\.id\)/);
+  assert.match(source, /deleteVehicle\(\$\{vehicleId\}\)/);
+  assert.match(source, /function deleteVehicle\(id\)\{const safeId=Number\(id\)/);
+  assert.match(source, /Number\(x\.id\)!==safeId/);
+});
