@@ -244,9 +244,14 @@
         if (!name) return showToast('Enter workspace name!', 'error');
         const code = generateWorkspaceCode();
         try {
-            await db.collection('workspaces').doc(code).set({
-                name, members: [currentUser.email.toLowerCase()], tasks: [],
-                createdAt: new Date().toISOString(), ownerUid: currentUser.uid
+            const workspaceRef = db.collection('workspaces').doc(code);
+            await db.runTransaction(async transaction => {
+                const existing = await transaction.get(workspaceRef);
+                if (existing.exists) throw new Error('Invite code collision. Please try again.');
+                transaction.set(workspaceRef, {
+                    name, members: [currentUser.email.toLowerCase()], tasks: [],
+                    createdAt: new Date().toISOString(), ownerUid: currentUser.uid
+                });
             });
             localStorage.setItem('activeWorkspace', JSON.stringify({code, name}));
             showToast(`Workspace created! Code: ${code} 🎉`, 'success');
