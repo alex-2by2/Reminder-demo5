@@ -919,3 +919,8 @@ test("workspace sync uses Firestore document IDs as canonical task IDs", () => {
   const source = read("js/04-ai-calendar/03-workspace.js");
   assert.match(source, /\{ \.\.\.\(taskDoc\.data\(\) \|\| \{\}\), id: taskDoc\.id \}/);
 });
+
+test("workspace task actions validate member arrays before checking membership", () => {
+  const source = read("js/04-ai-calendar/03-workspace.js");
+  assert.match(source, /Array\.isArray\(workspaceData\.members\) \? workspaceData\.members\.filter/);
+});
