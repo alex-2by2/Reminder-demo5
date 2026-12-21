@@ -483,3 +483,11 @@ test("finance renderers escape persisted dates and coerce action IDs and percent
   assert.match(source, /Number\(b\.id\)/);
   assert.match(source, /Number\.isFinite\(Number\(e\.returnPct\)\)/);
 });
+
+test("weekly planner and habit calendar validate task IDs, habit IDs and streak values", () => {
+  const source = read("js/08-khata-family/04-planning.js");
+  assert.match(source, /const taskId = Number\(t\.id\)/);
+  assert.match(source, /const habitId = Number\(habit\.id\)/);
+  assert.match(source, /Number\.isFinite\(streakValue\)/);
+  assert.match(source, /Number\(h\.id\) === Number\(habitId\)/);
+});
