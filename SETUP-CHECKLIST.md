@@ -56,3 +56,13 @@ The Razorpay SDK is already declared in `functions/package.json`; do not install
 ## Deployment rule
 
 A passing build or CI run is not by itself permission to deploy Firebase Functions, Firestore rules, Render services or production traffic. Deploy each runtime only through its reviewed release process.
+
+
+## Legal and product-scope release gates
+
+- [ ] Resolve the minimum-age policy consistently in the Terms and Privacy Policy; confirm the applicable child-consent requirements for every target market.
+- [ ] Replace the liability/limitation-of-liability placeholder with jurisdiction-reviewed language.
+- [ ] Replace the Privacy Policy's material-change notification placeholder and verify every data-retention, backup, analytics, and third-party-processing statement against the live configuration.
+- [ ] Have the Terms and Privacy Policy reviewed by qualified counsel before public release. Keep `CURRENT_TERMS_VERSION` and the React `TERMS_VERSION` synchronized whenever approved legal text materially changes.
+- [ ] Confirm whether Owner announcement history, Owner activity log, and message forwarding are in scope for this repository. They are not implemented in the current NestJS Owner Console or backend API; do not display fabricated records.
+- [ ] Do not promote the React dashboard preview as a live Owner Console: `dashboard/` is illustrative and not connected to production business records.
