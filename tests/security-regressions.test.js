@@ -719,3 +719,14 @@ test("ledger storage getter validates party and entry arrays", () => {
   assert.match(source, /parties: Array\.isArray\(stored\.parties\)/);
   assert.match(source, /entries: Array\.isArray\(stored\.entries\)/);
 });
+
+test("active workspace and family wallet metadata are validated before use", () => {
+  const workspace = read("js/04-ai-calendar/03-workspace.js");
+  const wallet = read("js/09-new-features/02-family-wallet.js");
+  assert.match(workspace, /function getActiveWorkspace\(\)/);
+  assert.match(workspace, /typeof active\.code !== 'string'/);
+  assert.match(workspace, /getActiveWorkspace\(\);/);
+  assert.match(wallet, /function getActiveFamilyWallet\(\)/);
+  assert.match(wallet, /typeof active\.code !== 'string'/);
+  assert.match(wallet, /getActiveFamilyWallet\(\);/);
+});
