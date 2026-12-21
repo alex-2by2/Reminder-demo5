@@ -12,7 +12,7 @@ The PWA and Firebase Cloud Functions remain separate application runtimes. The P
 - Repository: `alex-2by2/Reminder-demo5`
 - Branch: `main`
 - Root directory: `backend`
-- Build: `npm install --include=dev && npm run build`
+- Build: `npm ci --include=dev && npm run build`
 - Start: `npm run start:prod`
 - Health check: `/health`
 
