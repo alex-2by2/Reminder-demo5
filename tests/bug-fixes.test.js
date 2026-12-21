@@ -12,6 +12,7 @@ function loadFunctionsInSandbox({ filePath, names, initialLocalStorage = {}, ext
     getItem: (k) => (Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null),
     setItem: (k, v) => { store[k] = String(v); },
     removeItem: (k) => { delete store[k]; },
+    clear: () => { for (const key of Object.keys(store)) delete store[key]; },
   };
 
   const elements = {};
