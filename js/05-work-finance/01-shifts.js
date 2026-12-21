@@ -31,7 +31,7 @@
             ? stored.pattern.map(Number).filter(id => Number.isSafeInteger(id) && validTypeIds.has(id))
             : [];
         const overrides = stored.overrides && typeof stored.overrides === 'object' && !Array.isArray(stored.overrides)
-            ? Object.fromEntries(Object.entries(stored.overrides).filter(([date, id]) => /^\\d{4}-\\d{2}-\\d{2}$/.test(date) && validTypeIds.has(Number(id))))
+            ? Object.fromEntries(Object.entries(stored.overrides).filter(([date, id]) => /^\d{4}-\d{2}-\d{2}$/.test(date) && validTypeIds.has(Number(id))))
             : {};
         const notes = stored.notes && typeof stored.notes === 'object' && !Array.isArray(stored.notes) ? stored.notes : {};
         const reminderMinutes = Number(stored.reminderMinutes);
@@ -40,7 +40,7 @@
             ...stored,
             types,
             pattern,
-            patternStart: typeof stored.patternStart === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(stored.patternStart) ? stored.patternStart : defaults.patternStart,
+            patternStart: typeof stored.patternStart === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(stored.patternStart) ? stored.patternStart : defaults.patternStart,
             overrides,
             notes,
             reminderEnabled: stored.reminderEnabled === true,
