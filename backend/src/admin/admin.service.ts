@@ -167,7 +167,7 @@ export class AdminService {
           createdAt: typeof data.createdAt === 'string' ? data.createdAt : null,
         };
       }),
-      nextCursor: last ? Buffer.from(last.id, 'utf8').toString('base64url') : null,
+      nextCursor: hasMore && last ? Buffer.from(last.id, 'utf8').toString('base64url') : null,
     };
   }
 
