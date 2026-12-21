@@ -329,12 +329,33 @@
         hapticFeedback('success');
     }
 
-    let lastFocusedBeforeModal = null;
+    const modalOpeners = new Map();
+
+    function getActiveDialog() {
+        return [...modalOpeners.keys()].reverse().find(overlay =>
+            overlay.classList.contains('active') && overlay.getClientRects().length
+        );
+    }
+
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Tab') return;
+        const content = getActiveDialog()?.querySelector('.modal-content');
+        if (!content) return;
+        const stops = [...content.querySelectorAll('a[href], button, input, select, textarea, [tabindex], [contenteditable="true"]')]
+            .filter(el => el.tabIndex >= 0 && !el.matches(':disabled') &&
+                !el.closest('[inert]') && el.getClientRects().length &&
+                getComputedStyle(el).visibility === 'visible');
+        const edge = event.shiftKey ? stops[0] : stops.at(-1);
+        if (!stops.includes(document.activeElement) || document.activeElement === edge) {
+            event.preventDefault();
+            (event.shiftKey ? stops.at(-1) ?? content : stops[0] ?? content).focus();
+        }
+    });
 
     function openModal(modalId) { 
         const overlay = document.getElementById(modalId);
         if (!overlay) return;
-        lastFocusedBeforeModal = document.activeElement;
+        if (!modalOpeners.has(overlay)) modalOpeners.set(overlay, document.activeElement);
         overlay.classList.add('active'); 
         if(modalId === 'analyticsModal') setTimeout(() => setReportPeriod(reportPeriod), 100); 
 
@@ -348,18 +369,25 @@
                 if (!heading.id) heading.id = modalId + '-title';
                 content.setAttribute('aria-labelledby', heading.id);
             }
-            setTimeout(() => content.focus(), 50);
+            if (getActiveDialog() === overlay) content.focus();
         }
     }
     
     function closeModal(modalId) { 
         const overlay = document.getElementById(modalId);
         if (!overlay) return;
-        overlay.classList.remove('active'); 
-        if (lastFocusedBeforeModal && document.body.contains(lastFocusedBeforeModal)) {
-            lastFocusedBeforeModal.focus();
+        const wasActive = getActiveDialog() === overlay;
+        const opener = modalOpeners.get(overlay);
+        overlay.classList.remove('active');
+        modalOpeners.delete(overlay);
+        if (wasActive) {
+            const remainingDialog = getActiveDialog();
+            if (opener?.getClientRects().length && (!remainingDialog || remainingDialog.contains(opener))) {
+                opener.focus({ preventScroll: true });
+            } else {
+                remainingDialog?.querySelector('.modal-content')?.focus();
+            }
         }
-        lastFocusedBeforeModal = null;
         // BUGFIX: closing a modal (e.g. via Escape, or tapping outside it) while a
         // voice memo was mid-recording used to leave the mic + MediaRecorder running
         // indefinitely — the browser's recording indicator stayed on with no way to
@@ -370,10 +398,6 @@
                 mediaRecorder.stream.getTracks().forEach(t => t.stop());
             } catch (e) { /* already stopped/released */ }
         }
-    }
-
-    function closeAllModals() {
-        document.querySelectorAll('.modal-overlay.active').forEach(m => closeModal(m.id));
     }
 
     // ACCESSIBILITY: .close-modal-btn elements are <span onclick="">, which are invisible to

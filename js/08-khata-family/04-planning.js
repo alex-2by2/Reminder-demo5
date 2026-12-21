@@ -248,12 +248,20 @@
     // KEYBOARD SHORTCUTS (global)
     // ============================================================
     document.addEventListener('keydown', e => {
-        if (['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+        const dialog = getActiveDialog();
+        if (dialog) {
+            if (e.key === 'Escape' && dialog.querySelector('.close-modal-btn')) {
+                e.preventDefault();
+                closeModal(dialog.id);
+            }
+            return;
+        }
+        if (e.ctrlKey || e.metaKey || e.altKey ||
+            document.activeElement.closest('input, textarea, select, [contenteditable="true"]')) return;
         if (e.key === '/' || (e.key === 'f' && !e.ctrlKey)) { e.preventDefault(); openGlobalSearch(); }
         if (e.key === 'n' && !e.ctrlKey) { e.preventDefault(); switchPage('add'); }
         if (e.key === 'h') switchPage('home');
         if (e.key === 'm') switchPage('more');
-        if (e.key === 'Escape') closeAllModals();
         if (e.key === '1') changeTab('upcoming');
         if (e.key === '2') changeTab('today');
         if (e.key === '3') changeTab('done');

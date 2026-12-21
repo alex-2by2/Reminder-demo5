@@ -5063,3 +5063,48 @@ body.pwa-banner-visible #fabItemVoice { bottom: calc(412px + env(safe-area-inset
   from { opacity: 0; transform: translateY(16px) scale(.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
+
+/* The sign-in screen has no navigation rail or bottom bar. Keep consent in
+   the page flow so it cannot cover the sign-in controls on short screens. */
+body:has(> #authScreen[style*="display: block"]) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+body:has(> #authScreen[style*="display: block"]) > #authScreen {
+  margin: 16px auto !important;
+}
+body:has(> #authScreen[style*="display: block"]) > .cookie-banner.show {
+  position: relative;
+  inset: auto;
+  width: min(100%, 480px);
+  margin: 0 auto;
+}
+
+/* Keep sign-in guidance readable in both themes. */
+#authScreen > p, #authScreen > .auth-divider, #authScreen > label {
+  color: #5f5b70 !important;
+}
+body.dark-mode #authScreen > p,
+body.dark-mode #authScreen > .auth-divider,
+body.dark-mode #authScreen > label {
+  color: #c2bbd0 !important;
+}
+#authScreen > label { font-size: 13px !important; }
+#signupTosCheckbox { width: 18px; height: 18px; min-width: 18px; }
+#authScreen > label a { text-decoration: underline !important; }
+
+/* A dismissed notice must leave the focus order as well as the viewport. */
+.cookie-banner { visibility: hidden; pointer-events: none; }
+.cookie-banner.show { visibility: visible; pointer-events: auto; }
+
+/* Let the desktop rail scroll when zoom or a short window clips its entries. */
+@media (min-width: 900px) {
+  .bottom-nav {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .bottom-nav::before,
+  .bottom-nav > .sidebar-toggle { flex-shrink: 0; }
+}

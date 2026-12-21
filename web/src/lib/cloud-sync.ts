@@ -90,6 +90,14 @@ function removeUndefined(value: unknown): unknown {
   return value;
 }
 
+function readRemoteRecords(value: unknown, field: string): SyncRecord[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || !value.every((item) => item && typeof item === "object" && !Array.isArray(item) && (typeof item.id === "string" || typeof item.id === "number"))) {
+    throw new Error("Cloud " + field + " data is invalid. Sync has been paused.");
+  }
+  return value as SyncRecord[];
+}
+
 function readRemoteDeletes(value: unknown, field: string): string[] {
   if (value === undefined) return [];
   if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) {
@@ -101,6 +109,7 @@ function readRemoteDeletes(value: unknown, field: string): string[] {
 export function startCloudSync(uid: string, onStatus: (status: CloudSyncStatus) => void): () => void {
   let active = true;
   let initialized = false;
+  let syncGeneration = 0;
   let applyingRemote = false;
   let latestRemote: SyncArrays = { reminders: [], habits: [], reminderDeletes: [], habitDeletes: [] };
   let writeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -109,12 +118,21 @@ export function startCloudSync(uid: string, onStatus: (status: CloudSyncStatus) 
     if (active) onStatus(status);
   };
 
+  const pauseSync = (status: CloudSyncStatus) => {
+    initialized = false;
+    syncGeneration += 1;
+    if (writeTimer) clearTimeout(writeTimer);
+    writeTimer = undefined;
+    setStatus(status);
+  };
+
   const push = async (arrays: SyncArrays) => {
     if (!active || !initialized) return;
     if (!navigator.onLine) {
       setStatus("offline");
       return;
     }
+    const generation = syncGeneration;
     setStatus("syncing");
     try {
       // Only React-owned fields are written; all other profile data and
@@ -125,10 +143,10 @@ export function startCloudSync(uid: string, onStatus: (status: CloudSyncStatus) 
         reminderDeletes: arrays.reminderDeletes,
         habitDeletes: arrays.habitDeletes,
       });
-      setStatus("synced");
+      if (generation === syncGeneration) setStatus("synced");
     } catch (error) {
       console.warn("Cloud sync failed; local data remains saved.", error);
-      setStatus(navigator.onLine ? "error" : "offline");
+      if (generation === syncGeneration) setStatus(navigator.onLine ? "error" : "offline");
     }
   };
 
@@ -156,21 +174,25 @@ export function startCloudSync(uid: string, onStatus: (status: CloudSyncStatus) 
         applyingRemote = false;
       }
       if (!sameArrays(merged, latestRemote)) queuePush(merged);
-      else setStatus("synced");
+      else {
+        if (writeTimer) clearTimeout(writeTimer);
+        writeTimer = undefined;
+        setStatus("synced");
+      }
     } catch (error) {
       console.warn("Cloud sync paused to protect local data.", error);
-      setStatus("error");
+      pauseSync("error");
     }
   };
 
-  const unsubscribe = onSnapshot(doc(firestore, "users", uid), (snapshot) => {
+  const unsubscribe = onSnapshot(doc(firestore, "users", uid), { includeMetadataChanges: true }, (snapshot) => {
     if (!active) return;
     if (snapshot.metadata.fromCache) {
-      setStatus(navigator.onLine ? "connecting" : "offline");
+      pauseSync(navigator.onLine ? "connecting" : "offline");
       return;
     }
     if (!snapshot.exists()) {
-      setStatus("error");
+      pauseSync("error");
       return;
     }
     if (snapshot.metadata.hasPendingWrites) return;
@@ -181,7 +203,7 @@ export function startCloudSync(uid: string, onStatus: (status: CloudSyncStatus) 
       local = readLocalArrays();
     } catch (error) {
       console.warn("Cloud sync paused to protect unreadable local data.", error);
-      setStatus("error");
+      pauseSync("error");
       return;
     }
 
@@ -196,30 +218,31 @@ export function startCloudSync(uid: string, onStatus: (status: CloudSyncStatus) 
       remoteUniqueId,
       hasLocalData,
     )) {
-      setStatus("account-mismatch");
+      pauseSync("account-mismatch");
       return;
     }
 
     try {
+      const remote: SyncArrays = {
+        reminders: readRemoteRecords(data.reminders, "reminders"),
+        habits: readRemoteRecords(data.habits, "habits"),
+        reminderDeletes: readRemoteDeletes(data.reminderDeletes, "reminderDeletes"),
+        habitDeletes: readRemoteDeletes(data.habitDeletes, "habitDeletes"),
+      };
       localStorage.setItem(LOCAL_OWNER_KEY, uid);
       if (remoteUniqueId && (!localUniqueId || !hasLocalData)) {
         localStorage.setItem("uniqueId", remoteUniqueId);
       }
-      latestRemote = {
-        reminders: Array.isArray(data.reminders) ? data.reminders as SyncRecord[] : [],
-        habits: Array.isArray(data.habits) ? data.habits as SyncRecord[] : [],
-        reminderDeletes: readRemoteDeletes(data.reminderDeletes, "reminderDeletes"),
-        habitDeletes: readRemoteDeletes(data.habitDeletes, "habitDeletes"),
-      };
+      latestRemote = remote;
       initialized = true;
       reconcile();
     } catch (error) {
-      console.warn("Cloud sync paused because account metadata could not be verified.", error);
-      setStatus("error");
+      console.warn("Cloud sync paused because account metadata or cloud data could not be verified.", error);
+      pauseSync("error");
     }
   }, (error) => {
     console.warn("Realtime cloud sync listener failed.", error);
-    setStatus(navigator.onLine ? "error" : "offline");
+    pauseSync(navigator.onLine ? "error" : "offline");
   });
 
   const onLocalChange = () => {
