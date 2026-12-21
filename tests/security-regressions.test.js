@@ -505,3 +505,11 @@ test("life-admin renders persisted shopping, travel and medicine values safely",
   assert.match(source, /sanitizeHTML\(String\(t\.from\|\|''\)\)/);
   assert.match(source, /sanitizeHTML\(String\(item\.cat\|\|''\)\.split\(' '\)\[0\]\)/);
 });
+
+test("life events and subscriptions validate colors, amounts and action IDs", () => {
+  const source = read("js/06-lifestyle/01-life-admin.js");
+  assert.match(source, /eventColor=typeof e\.color==='string'/);
+  assert.match(source, /deleteLifeEvent\(\$\{eventId\}\)/);
+  assert.match(source, /const safeAmount=Number\.isFinite\(amount\)/);
+  assert.match(source, /deleteSub\(\$\{subId\}\)/);
+});
