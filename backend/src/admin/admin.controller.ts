@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Get,
+  Logger,
   Param,
   Patch,
   Query,
@@ -18,6 +19,8 @@ import { OwnerGuard } from './owner.guard';
 @Controller('admin')
 @UseGuards(OwnerAuthenticationGuard, OwnerGuard)
 export class AdminController {
+  private readonly logger = new Logger(AdminController.name);
+
   constructor(private readonly admin: AdminService) {}
 
   private actorId(request: OwnerRequest): string {
@@ -57,11 +60,15 @@ export class AdminController {
       uid,
     );
     const result = await this.admin.setUserDisabled(uid, body.disabled, ownerId);
-    await this.admin.recordOwnerActivity(
-      ownerId,
-      body.disabled ? 'user_disable_succeeded' : 'user_enable_succeeded',
-      uid,
-    );
+    try {
+      await this.admin.recordOwnerActivity(
+        ownerId,
+        body.disabled ? 'user_disable_succeeded' : 'user_enable_succeeded',
+        uid,
+      );
+    } catch (error) {
+      this.logger.error('Owner access-change success audit record could not be persisted.', error instanceof Error ? error.stack : undefined);
+    }
     return result;
   }
 
