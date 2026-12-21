@@ -2,7 +2,7 @@
 // Split from the original monolithic js/ files for maintainability — see CHANGELOG.md § "Project split".
     // SAVINGS GOAL
     // ============================================================
-    function getSavingsGoals() { return safeStorage('savingsGoals', []); }
+    function getSavingsGoals() { const stored = safeStorage('savingsGoals', []); return Array.isArray(stored) ? stored.filter(item => item && typeof item === 'object') : []; }
     function saveSavingsGoals(d) { localStorage.setItem('savingsGoals', JSON.stringify(d)); syncToCloud(); }
     function openSavingsGoalModal() { renderSavingsGoals(); openModal('savingsGoalModal'); }
 
@@ -277,7 +277,8 @@
 
     function renderDependenciesList() {
         const container = document.getElementById('dependenciesList'); if(!container) return;
-        const deps = safeStorage('taskDeps', []);
+        const storedDeps = safeStorage('taskDeps', []);
+        const deps = Array.isArray(storedDeps) ? storedDeps.filter(item => item && typeof item === 'object') : [];
         const reminders = safeStorage('reminders', []);
         const getTitle = id => sanitizeHTML(String(reminders.find(r => Number(r.id) === Number(id))?.task || 'Deleted Task').slice(0,30));
         container.innerHTML = deps.map(d => {
