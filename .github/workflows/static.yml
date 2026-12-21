@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
+  # Full repository verification must pass before the production Pages deployment.
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 30
