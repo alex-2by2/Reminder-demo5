@@ -199,14 +199,20 @@
             container.innerHTML = '<p style="font-size:12px; color:#8e8e93; text-align:center; padding:10px 0;">No milestones yet. Add one above! 🏁</p>';
             return;
         }
-        container.innerHTML = milestones.map(m => `
+        container.innerHTML = milestones.map(m => {
+            const milestoneId = Number(m.id);
+            if (!Number.isSafeInteger(milestoneId) || milestoneId < 0) return '';
+            const milestoneDate = new Date(m.date + 'T00:00:00');
+            const dateLabel = Number.isFinite(milestoneDate.getTime()) ? milestoneDate.toLocaleDateString('en-IN',{day:'2-digit',month:'short'}) : 'Date unavailable';
+            return `
             <div class="milestone-item ${m.done ? 'done' : ''}">
-                <input type="checkbox" ${m.done ? 'checked' : ''} onchange="toggleMilestone(${m.id})" style="width:18px; height:18px; margin:0; flex-shrink:0;">
+                <input type="checkbox" ${m.done ? 'checked' : ''} onchange="toggleMilestone(${milestoneId})" style="width:18px; height:18px; margin:0; flex-shrink:0;">
                 <span class="milestone-name" style="flex:1;">${sanitizeHTML(m.name||'')}</span>
-                <span style="font-size:11px; color:#8e8e93;">${new Date(m.date+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short'})}</span>
-                <button onclick="deleteMilestone(${m.id})" style="background:none; border:none; color:#ff3b30; cursor:pointer; font-size:15px; padding:0;">✖</button>
+                <span style="font-size:11px; color:#8e8e93;">${dateLabel}</span>
+                <button onclick="deleteMilestone(${milestoneId})" style="background:none; border:none; color:#ff3b30; cursor:pointer; font-size:15px; padding:0;">✖</button>
             </div>
-        `).join('');
+        `;
+        }).join('');
     }
 
     // ============================================================
