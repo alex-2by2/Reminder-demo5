@@ -304,3 +304,12 @@ test("React auth profile checks ignore stale account-switch responses", () => {
   assert.match(auth, /const generation = \+\+authGeneration/);
   assert.match(auth, /generation === authGeneration && firebaseAuth\.currentUser\?\.uid === nextUser\.uid/);
 });
+
+test("project list rendering escapes emoji and validates stored IDs and colors", () => {
+  const source = read("js/03-wellbeing/01-notifications-projects.js");
+  assert.match(source, /sanitizeHTML\(p\.emoji\|\|''\)/);
+  assert.match(source, /Number\.isSafeInteger\(projectId\)/);
+  assert.doesNotMatch(source, /background:\$\{p\.color\}/);
+  assert.doesNotMatch(source, /<span style="font-size:18px;">\$\{p\.emoji\}<\/span>/);
+  assert.doesNotMatch(source, /filterByProject\(\$\{p\.id\}\)/);
+});
