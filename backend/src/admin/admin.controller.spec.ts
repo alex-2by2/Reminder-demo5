@@ -60,7 +60,7 @@ describe('AdminController', () => {
 
   it('exposes the bounded Owner activity history endpoint', () => {
     controller.listOwnerActivity('30');
-    expect(admin.listOwnerActivity).toHaveBeenCalledWith('30');
+    expect(admin.listOwnerActivity).toHaveBeenCalledWith('30', undefined);
   });
 
 });
