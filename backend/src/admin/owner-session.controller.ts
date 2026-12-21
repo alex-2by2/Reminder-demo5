@@ -48,7 +48,13 @@ export class OwnerSessionController {
   @Post('logout')
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     this.sameOrigin(req);
-    const session = await this.sessions.getSession(req);
+    let session: Awaited<ReturnType<OwnerSessionService['getSession']>> = null;
+    try {
+      session = await this.sessions.getSession(req);
+    } catch (error) {
+      // Session lookup is only needed for audit attribution; still attempt revocation.
+      this.logger.error('Owner session lookup failed during logout.', error instanceof Error ? error.stack : undefined);
+    }
     await this.sessions.logout(req, res);
     if (session?.ownerId) await this.recordActivity(session.ownerId, 'owner_logout_succeeded');
     return { ok: true };
