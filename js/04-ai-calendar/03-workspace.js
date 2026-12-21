@@ -311,6 +311,7 @@
     async function syncWorkspace() {
         const active = getActiveWorkspace();
         if (!active) return;
+        if (!currentUser?.email || !currentUser.emailVerified) return showToast('Verify your email to access shared workspace data.', 'warning');
         try {
             const doc = await db.collection('workspaces').doc(active.code).get();
             if (!doc.exists) { showToast('Workspace no longer exists', 'error'); leaveWorkspace(); return; }
@@ -388,6 +389,7 @@
     async function toggleWorkspaceTask(id) {
         const active = getActiveWorkspace();
         if (!active) return;
+        if (!currentUser?.email || !currentUser.emailVerified) return showToast('Verify your email before changing shared tasks.', 'warning');
         try {
             const ref = db.collection('workspaces').doc(active.code);
             const doc = await ref.get();
@@ -406,6 +408,7 @@
     async function deleteWorkspaceTask(id) {
         const active = getActiveWorkspace();
         if (!active) return;
+        if (!currentUser?.email || !currentUser.emailVerified) return showToast('Verify your email before changing shared tasks.', 'warning');
         try {
             const ref = db.collection('workspaces').doc(active.code);
             const doc = await ref.get();
