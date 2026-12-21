@@ -216,3 +216,19 @@ test("referral attribution and counts are server-owned", async () => {
   await assertFails(updateDoc(profile, { referralCount: 0 }));
   await assertSucceeds(updateDoc(profile, { userName: "Alice Updated" }));
 });
+
+test("public profiles reject negative XP and oversized display names", async () => {
+  const alice = user("alice");
+  await assertFails(setDoc(doc(alice, "public_profiles/negative-xp"), {
+    userName: "Alice", habitXP_tasks: -1, uniqueId: "ELT-ALICE",
+  }));
+  await assertFails(setDoc(doc(alice, "public_profiles/oversized-name"), {
+    userName: "A".repeat(41), habitXP_tasks: 0, uniqueId: "ELT-ALICE",
+  }));
+  await assertSucceeds(setDoc(doc(alice, "public_profiles/valid-boundary"), {
+    userName: "A".repeat(40), habitXP_tasks: 0, uniqueId: "ELT-ALICE",
+  }));
+  await assertFails(updateDoc(doc(alice, "public_profiles/valid-boundary"), {
+    habitXP_tasks: -5,
+  }));
+});
