@@ -252,6 +252,7 @@ service cloud.firestore {
                          .affectedKeys().hasOnly([request.auth.token.email.lower()])
                     && request.resource.data.memberNames[request.auth.token.email.lower()] is string
                     && request.resource.data.memberNames[request.auth.token.email.lower()].size() <= 64
+                    && request.resource.data.members.size() <= 100;
 
       allow delete: if false;
 
