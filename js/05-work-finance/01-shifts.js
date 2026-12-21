@@ -480,7 +480,7 @@
     function renderOvertimeList(entries) {
         const c = document.getElementById('shiftOvertimeList');
         if (!c) return;
-        c.innerHTML = entries.map(e => {
+        c.innerHTML = (Array.isArray(entries) ? entries : []).filter(e => e && typeof e === 'object').map(e => {
             const overtimeId = Number(e.id);
             if (!Number.isSafeInteger(overtimeId) || overtimeId < 0) return '';
             const hours = Number(e.hours);
