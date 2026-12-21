@@ -158,7 +158,8 @@
             syncTimeout = setTimeout(() => {
                 if (syncPromiseResolve === resolve) syncPromiseResolve = null;
                 syncTimeout = null;
-            const dataToSave = {
+                try {
+                    const dataToSave = {
                 reminders: safeStorage("reminders", []), 
                 habits: safeStorage("habits", []),
                 userLevel: parseInt(localStorage.getItem("userLevel")) || 1, 
@@ -233,11 +234,19 @@
             // SECURITY: public_profiles holds ONLY the fields other users legitimately need to read
             // (leaderboard, family-member lookup by uniqueId). Everything else above — khataData,
             // moodLog, finance, journal, etc. — stays exclusively in the owner-only `users` document.
-            db.collection("public_profiles").doc(syncUid).set({
-                userName: userName,
-                habitXP_tasks: dataToSave.habitXP_tasks,
-                uniqueId: localStorage.getItem("uniqueId") || null
-            }, {merge: true}).catch(() => {});
+                    db.collection("public_profiles").doc(syncUid).set({
+                        userName: userName,
+                        habitXP_tasks: dataToSave.habitXP_tasks,
+                        uniqueId: localStorage.getItem("uniqueId") || null
+                    }, {merge: true}).catch(() => {});
+                } catch (error) {
+                    const statusEl = document && document.getElementById ? document.getElementById("syncStatusText") : null;
+                    if (statusEl) {
+                        statusEl.innerText = "Sync Error";
+                        if (statusEl.dataset) statusEl.dataset.state = "error";
+                    }
+                    resolve(false);
+                }
             }, 2000);
         });
     }
