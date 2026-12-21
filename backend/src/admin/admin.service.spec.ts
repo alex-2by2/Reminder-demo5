@@ -351,9 +351,10 @@ describe('AdminService', () => {
         targetUid: 'user-2',
         createdAt: '2026-12-21T10:00:00.000Z',
       }],
+      nextCursor: null,
     });
     expect(orderBy).toHaveBeenCalledWith('createdAt', 'desc');
-    expect(limit).toHaveBeenCalledWith(25);
+    expect(limit).toHaveBeenCalledWith(26);
   });
 
 });
