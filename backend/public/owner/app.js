@@ -90,11 +90,12 @@
     state.page = page;
     document.querySelectorAll('.page').forEach((section) => section.classList.toggle('hidden', section.id !== 'page-' + page));
     document.querySelectorAll('.nav-item').forEach((button) => button.classList.toggle('active', button.dataset.page === page));
-    const labels = { overview: 'Overview', users: 'Users', crashes: 'Crash reports', referrals: 'Referrals', settings: 'Connection & security' };
+    const labels = { overview: 'Overview', users: 'Users', crashes: 'Crash reports', activity: 'Activity log', referrals: 'Referrals', settings: 'Connection & security' };
     setText('pageCrumb', labels[page] || 'Overview');
     if (page === 'overview') loadOverview();
     if (page === 'users' && !state.users.length) loadUsers(true);
     if (page === 'crashes') loadCrashes(false);
+    if (page === 'activity') loadActivity();
     if (page === 'referrals') loadReferrals();
   }
   function showSignedInShell(user) {
@@ -279,6 +280,37 @@
       if (!state.crashCount) $('crashList').replaceChildren(node('p', 'empty-cell', 'No crash reports found.'));
     } catch (error) { showError(error); }
   }
+  async function loadActivity() {
+    if (!state.owner) return;
+    $('activityList').replaceChildren(node('p', 'empty-cell', 'Loading activity…'));
+    try {
+      const result = await api('/api/v1/admin/activity?limit=100');
+      const activities = Array.isArray(result.activities) ? result.activities : [];
+      const list = $('activityList');
+      list.replaceChildren();
+      activities.forEach((item) => {
+        const labels = {
+          user_disable_attempted: 'Attempted to disable a user account',
+          user_enable_attempted: 'Attempted to enable a user account',
+        };
+        const card = node('article', 'report-item');
+        card.appendChild(node('strong', '', labels[item.action] || 'Owner action'));
+        card.appendChild(node('div', 'report-meta', [
+          item.ownerId ? 'Owner ' + item.ownerId : 'Owner identity unavailable',
+          item.targetUid ? 'Target UID ' + item.targetUid : 'No target UID',
+          dateText(item.createdAt),
+        ].join(' · ')));
+        list.appendChild(card);
+      });
+      setText('activityCount', activities.length + ' events');
+      if (!activities.length) list.appendChild(node('p', 'empty-cell', 'No owner access-change activity has been recorded yet.'));
+    } catch (error) {
+      if (error && error.code === 'STALE_AUTH_SESSION') return;
+      showError(error);
+      $('activityList').replaceChildren(node('p', 'empty-cell', 'Activity could not be loaded.'));
+      setText('activityCount', 'Unavailable');
+    }
+  }
   async function loadReferrals() {
     if (!state.owner) return;
     $('referralList').replaceChildren(node('p', 'empty-cell', 'Loading referrals…'));
@@ -377,6 +409,7 @@
     $('userSearch').addEventListener('input', renderUsers);
     $('crashesReload').addEventListener('click', () => loadCrashes(false));
     $('crashesNext').addEventListener('click', () => loadCrashes(true));
+    $('activityReload').addEventListener('click', loadActivity);
     $('referralsReload').addEventListener('click', loadReferrals);
   }
   bindEvents();
