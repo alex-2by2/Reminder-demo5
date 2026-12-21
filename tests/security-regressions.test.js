@@ -872,3 +872,11 @@ test("student exam and subject handlers normalize stored identifiers and study h
   assert.match(source, /Number\(item\.id\)===safeId/);
   assert.match(source, /function deleteSubject\(id\)\{const safeId=Number\(id\)/);
 });
+
+test("ledger balance and deletion handlers normalize party and entry IDs", () => {
+  const source = read("js/08-khata-family/01-khata.js");
+  assert.match(source, /Number\(e\.partyId\) === safePartyId/);
+  assert.match(source, /currentKhataPartyId = Number\(partyId\)/);
+  assert.match(source, /Number\(e\.partyId\) === Number\(currentKhataPartyId\)/);
+  assert.match(source, /function deleteKhataEntry\(entryId\)[\s\S]*?const safeId = Number\(entryId\)/);
+});
