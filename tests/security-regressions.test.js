@@ -389,3 +389,10 @@ test("shared workspace and wallet invites use 60-bit random codes with legacy co
   assert.match(wallet, /crypto\.getRandomValues\(random\)/);
   assert.match(rules, /code\.matches\('\^\[A-HJ-NP-Z2-9\]\{6\}\(\[A-HJ-NP-Z2-9\]\{6\}\)\?\$'\)/);
 });
+
+test("workspace and wallet creation never overwrite an existing invite-code document", () => {
+  const workspace = read("js/04-ai-calendar/03-workspace.js");
+  const wallet = read("js/09-new-features/02-family-wallet.js");
+  assert.match(workspace, /db\.runTransaction\(async transaction => \{[\s\S]*existing\.exists[\s\S]*transaction\.set\(workspaceRef/);
+  assert.match(wallet, /db\.runTransaction\(async transaction => \{[\s\S]*existing\.exists[\s\S]*transaction\.set\(walletRef/);
+});
