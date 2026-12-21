@@ -98,7 +98,7 @@
                     <b style="font-size:13px;">${sanitizeHTML(w.label)}</b>
                     <div style="display:flex; gap:10px; align-items:center;">
                         <input type="checkbox" ${w.enabled ? 'checked' : ''} data-hook-index="${hookIndex}" data-action="toggle">
-                        <span data-hook-index="${list.indexOf(w)}" data-action="test" role="button" tabindex="0" style="font-size:11px; color:var(--primary); cursor:pointer;">Test</span>
+                        <span data-hook-index="${hookIndex}" data-action="test" role="button" tabindex="0" style="font-size:11px; color:var(--primary); cursor:pointer;">Test</span>
                         <span data-hook-index="${list.indexOf(w)}" data-action="delete" role="button" tabindex="0" style="color:#ff3b30; cursor:pointer;">✖</span>
                     </div>
                 </div>
@@ -120,7 +120,7 @@
         const c = document.getElementById('webhookLogList');
         if (!c) return;
         const log = getWebhookLog();
-        c.innerHTML = log.map(l => `
+        c.innerHTML = (Array.isArray(log) ? log : []).filter(l => l && typeof l === 'object').map(l => `
             <div style="display:flex; justify-content:space-between; font-size:11px; padding:4px 0; border-bottom:1px solid var(--border-color,#e5e5ea);">
                 <span>${sanitizeHTML(l.label)} · ${sanitizeHTML(l.event)}</span>
                 <span style="color:${l.status === 'sent' ? '#34c759' : '#ff3b30'};">${sanitizeHTML(String(l.status))} · ${sanitizeHTML(String(l.time))}</span>
