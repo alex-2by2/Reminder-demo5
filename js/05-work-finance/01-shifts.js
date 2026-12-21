@@ -4,28 +4,48 @@
     // SHIFT SCHEDULE
     // ============================================================
     function getShiftConfig() {
-        let cfg = safeStorage('shiftConfig', null);
-        if (!cfg) {
-            cfg = {
-                types: [
-                    { id: 1, name: 'Morning', icon: '🌅', color: '#ff9500', start: '06:00', end: '14:00' },
-                    { id: 2, name: 'Evening', icon: '🌇', color: '#5e5ce6', start: '14:00', end: '22:00' },
-                    { id: 3, name: 'Night',   icon: '🌙', color: '#007aff', start: '22:00', end: '06:00' },
-                    { id: 4, name: 'Off',     icon: '🏖️', color: '#34c759', start: null,    end: null }
-                ],
-                pattern: [],
-                patternStart: getTodayStr(),
-                overrides: {},
-                notes: {},
-                reminderEnabled: false,
-                reminderMinutes: 60
-            };
-            localStorage.setItem('shiftConfig', JSON.stringify(cfg));
+        const defaults = {
+            types: [
+                { id: 1, name: 'Morning', icon: '🌅', color: '#ff9500', start: '06:00', end: '14:00' },
+                { id: 2, name: 'Evening', icon: '🌇', color: '#5e5ce6', start: '14:00', end: '22:00' },
+                { id: 3, name: 'Night', icon: '🌙', color: '#007aff', start: '22:00', end: '06:00' },
+                { id: 4, name: 'Off', icon: '🏖️', color: '#34c759', start: null, end: null }
+            ],
+            pattern: [],
+            patternStart: getTodayStr(),
+            overrides: {},
+            notes: {},
+            reminderEnabled: false,
+            reminderMinutes: 60
+        };
+        const stored = safeStorage('shiftConfig', null);
+        if (!stored || typeof stored !== 'object' || Array.isArray(stored)) {
+            localStorage.setItem('shiftConfig', JSON.stringify(defaults));
+            return defaults;
         }
-        if (!cfg.overrides) cfg.overrides = {};
-        if (!cfg.pattern) cfg.pattern = [];
-        if (!cfg.notes) cfg.notes = {};
-        return cfg;
+        const types = Array.isArray(stored.types)
+            ? stored.types.filter(type => type && typeof type === 'object' && Number.isSafeInteger(Number(type.id)) && Number(type.id) >= 0)
+            : defaults.types;
+        const validTypeIds = new Set(types.map(type => Number(type.id)));
+        const pattern = Array.isArray(stored.pattern)
+            ? stored.pattern.map(Number).filter(id => Number.isSafeInteger(id) && validTypeIds.has(id))
+            : [];
+        const overrides = stored.overrides && typeof stored.overrides === 'object' && !Array.isArray(stored.overrides)
+            ? Object.fromEntries(Object.entries(stored.overrides).filter(([date, id]) => /^\\d{4}-\\d{2}-\\d{2}$/.test(date) && validTypeIds.has(Number(id))))
+            : {};
+        const notes = stored.notes && typeof stored.notes === 'object' && !Array.isArray(stored.notes) ? stored.notes : {};
+        const reminderMinutes = Number(stored.reminderMinutes);
+        return {
+            ...defaults,
+            ...stored,
+            types,
+            pattern,
+            patternStart: typeof stored.patternStart === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(stored.patternStart) ? stored.patternStart : defaults.patternStart,
+            overrides,
+            notes,
+            reminderEnabled: stored.reminderEnabled === true,
+            reminderMinutes: Number.isInteger(reminderMinutes) && reminderMinutes >= 0 && reminderMinutes <= 1440 ? reminderMinutes : defaults.reminderMinutes
+        };
     }
 
     function saveShiftConfig(cfg, sync = true) {
