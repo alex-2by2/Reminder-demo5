@@ -60,8 +60,8 @@ export class AdminController {
   }
 
   @Get('activity')
-  listOwnerActivity(@Query('limit') limit?: string) {
-    return this.admin.listOwnerActivity(limit);
+  listOwnerActivity(@Query('limit') limit?: string, @Query('cursor') cursor?: string) {
+    return this.admin.listOwnerActivity(limit, cursor);
   }
 
   @Get('crash-reports')
