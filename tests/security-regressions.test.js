@@ -685,3 +685,14 @@ test("rewards widgets savings goals and dependencies normalize stored arrays", (
   assert.match(analytics, /function getSavingsGoals\(\) \{ const stored = safeStorage/);
   assert.match(analytics, /const deps = Array\.isArray\(storedDeps\)/);
 });
+
+test("fitness recipe and family feature getters validate collection shapes", () => {
+  const fitness = read("js/09-new-features/03-fitness-log.js");
+  const recipes = read("js/09-new-features/06-recipe-planner.js");
+  const family = read("js/08-khata-family/03-family-profile.js");
+  assert.match(fitness, /function getFitnessLog\(\) \{ const stored = safeStorage/);
+  assert.match(recipes, /function getRecipes\(\) \{ const stored = safeStorage/);
+  assert.match(recipes, /function getMealPlan\(\) \{ const stored = safeStorage/);
+  assert.match(recipes, /function getShoppingList\(\) \{ const stored = safeStorage/);
+  assert.match(family, /function getFamilyMembers\(\) \{ const stored = safeStorage/);
+});
