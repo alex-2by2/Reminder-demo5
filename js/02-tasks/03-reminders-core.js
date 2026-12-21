@@ -369,28 +369,28 @@
             if (reminder.archived) {
                 actionBtns = `<div style="display:flex; gap:8px; width:100%;">
                     <button style="flex:1; background:#5e5ce6; color:white; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="unarchiveTask(${reminderId})">📤 Unarchive</button>
-                    <button style="flex:1; background:#ff3b30; color:white; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="deleteReminder(${reminder.id})">🗑️ Delete</button>
+                    <button style="flex:1; background:#ff3b30; color:white; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="deleteReminder(${reminderId})">🗑️ Delete</button>
                    </div>`;
             } else if (isCompleted) {
                 actionBtns = `<div style="display:flex; gap:8px; width:100%;">
-                    <button style="flex:1; background:#ff9500; color:white; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="toggleStatus(${reminder.id})">Undo</button>
-                    <button style="flex:none; background:#5e5ce6; color:white; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="archiveTask(${reminder.id})" title="Archive">📦</button>
-                    <button style="flex:1; background:#ff3b30; color:white; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="deleteReminder(${reminder.id})">🗑️</button>
+                    <button style="flex:1; background:#ff9500; color:white; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="toggleStatus(${reminderId})">Undo</button>
+                    <button style="flex:none; background:#5e5ce6; color:white; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="archiveTask(${reminderId})" title="Archive">📦</button>
+                    <button style="flex:1; background:#ff3b30; color:white; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="deleteReminder(${reminderId})">🗑️</button>
                    </div>`;
             } else {
                 actionBtns = `<div style="display:flex; gap:8px; width:100%; flex-wrap:wrap;">
-                    <button style="flex:1; background:#34c759; color:white; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="toggleStatus(${reminder.id})">Done</button>
-                    <button style="flex:1; background:#007aff; color:white; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="editReminder(${reminder.id})">Edit</button>
-                    <button style="flex:none; background:#ffcc00; color:black; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="togglePin(${reminder.id})">${reminder.pinned ? 'Unpin' : '⭐'}</button>
-                    <button style="flex:none; background:#5e5ce6; color:white; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="openShareModal(${reminder.id})" title="Share with family">📤</button>
-                    <button style="flex:none; background:#ff3b30; color:white; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="deleteReminder(${reminder.id})">🗑️</button>
+                    <button style="flex:1; background:#34c759; color:white; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="toggleStatus(${reminderId})">Done</button>
+                    <button style="flex:1; background:#007aff; color:white; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="editReminder(${reminderId})">Edit</button>
+                    <button style="flex:none; background:#ffcc00; color:black; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="togglePin(${reminderId})">${reminder.pinned ? 'Unpin' : '⭐'}</button>
+                    <button style="flex:none; background:#5e5ce6; color:white; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="openShareModal(${reminderId})" title="Share with family">📤</button>
+                    <button style="flex:none; background:#ff3b30; color:white; border:none; border-radius:10px; padding:8px; font-weight:600; cursor:pointer;" onclick="deleteReminder(${reminderId})">🗑️</button>
                    </div>`;
             }
                    
-            let completedDetailsHTML = isCompleted ? `<div style="margin-top:8px; display:inline-block; background:#e5f9e9; color:#34c759; padding:4px 8px; border-radius:8px; font-size:11px; font-weight:700;">✅ Done</div>` : `<div id="timer-${reminder.id}" style="margin-top:8px; display:inline-block; background:#f2f2f7; color:#1c1c1e; padding:4px 8px; border-radius:8px; font-size:11px; font-weight:700;">Loading...</div>`;
+            let completedDetailsHTML = isCompleted ? `<div style="margin-top:8px; display:inline-block; background:#e5f9e9; color:#34c759; padding:4px 8px; border-radius:8px; font-size:11px; font-weight:700;">✅ Done</div>` : `<div id="timer-${reminderId}" style="margin-top:8px; display:inline-block; background:#f2f2f7; color:#1c1c1e; padding:4px 8px; border-radius:8px; font-size:11px; font-weight:700;">Loading...</div>`;
             
             const leftControl = bulkMode 
-                ? `<input type="checkbox" onchange="toggleBulkSelect(${reminder.id}, this.checked)" ${selectedBulkIds.has(reminderId) ? 'checked' : ''} style="width:22px; height:22px; margin-right:10px; flex-shrink:0; cursor:pointer;">`
+                ? `<input type="checkbox" onchange="toggleBulkSelect(${reminderId}, this.checked)" ${selectedBulkIds.has(reminderId) ? 'checked' : ''} style="width:22px; height:22px; margin-right:10px; flex-shrink:0; cursor:pointer;">`
                 : `<div class="drag-handle" style="cursor:grab; font-size:20px; color:#aaa; margin-right:10px; padding-top:5px;">☰</div>`;
 
             li.innerHTML = `
@@ -440,7 +440,7 @@
         
         reminders.forEach(reminder => {
             if (reminder.status !== "completed") {
-                const timerElement = document.getElementById(`timer-${reminder.id}`);
+                const timerElement = document.getElementById(`timer-${reminderId}`);
                 if (timerElement) {
                     const distance = new Date(reminder.time).getTime() - now;
                     const preAlarmMillis = (reminder.preAlarm || 0) * 60000;
@@ -448,9 +448,9 @@
                     if (distance <= preAlarmMillis) {
                         timerElement.innerHTML = `⏳ Time's up!
                             <span style="display:inline-flex; gap:4px; margin-left:6px;">
-                                <button onclick="snoozeTask(${reminder.id},5)" style="background:#fff; color:#ff3b30; border:1px solid #ff3b30; border-radius:6px; padding:2px 6px; font-size:10px; font-weight:700; cursor:pointer;">+5m</button>
-                                <button onclick="snoozeTask(${reminder.id},10)" style="background:#fff; color:#ff3b30; border:1px solid #ff3b30; border-radius:6px; padding:2px 6px; font-size:10px; font-weight:700; cursor:pointer;">+10m</button>
-                                <button onclick="snoozeTask(${reminder.id},30)" style="background:#fff; color:#ff3b30; border:1px solid #ff3b30; border-radius:6px; padding:2px 6px; font-size:10px; font-weight:700; cursor:pointer;">+30m</button>
+                                <button onclick="snoozeTask(${reminderId},5)" style="background:#fff; color:#ff3b30; border:1px solid #ff3b30; border-radius:6px; padding:2px 6px; font-size:10px; font-weight:700; cursor:pointer;">+5m</button>
+                                <button onclick="snoozeTask(${reminderId},10)" style="background:#fff; color:#ff3b30; border:1px solid #ff3b30; border-radius:6px; padding:2px 6px; font-size:10px; font-weight:700; cursor:pointer;">+10m</button>
+                                <button onclick="snoozeTask(${reminderId},30)" style="background:#fff; color:#ff3b30; border:1px solid #ff3b30; border-radius:6px; padding:2px 6px; font-size:10px; font-weight:700; cursor:pointer;">+30m</button>
                             </span>`;
                         timerElement.style.background = "#ffe5e5"; 
                         timerElement.style.color = "#ff3b30";
