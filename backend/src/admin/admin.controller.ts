@@ -42,7 +42,7 @@ export class AdminController {
   }
 
   @Patch('users/:uid')
-  setUserDisabled(
+  async setUserDisabled(
     @Param('uid') uid: string,
     @Body() body: { disabled?: unknown },
     @Req() request: OwnerRequest,
@@ -50,7 +50,18 @@ export class AdminController {
     if (typeof body?.disabled !== 'boolean') {
       throw new BadRequestException("Expected a boolean 'disabled' value.");
     }
-    return this.admin.setUserDisabled(uid, body.disabled, this.actorId(request));
+    const ownerId = this.actorId(request);
+    await this.admin.recordOwnerActivity(
+      ownerId,
+      body.disabled ? 'user_disable_attempted' : 'user_enable_attempted',
+      uid,
+    );
+    return this.admin.setUserDisabled(uid, body.disabled, ownerId);
+  }
+
+  @Get('activity')
+  listOwnerActivity(@Query('limit') limit?: string) {
+    return this.admin.listOwnerActivity(limit);
   }
 
   @Get('crash-reports')
