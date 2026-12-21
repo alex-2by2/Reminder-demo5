@@ -74,6 +74,57 @@ function loadFunctionsInSandbox({ filePath, names, initialLocalStorage = {}, ext
   return { context, store, elements };
 }
 
+
+test("logout preserves local data when a pending cloud save fails and the user cancels", async () => {
+  let signedOut = false;
+  let reloaded = false;
+  let confirmed = false;
+  const { context, store } = loadFunctionsInSandbox({
+    filePath: path.join(__dirname, "..", "js", "01-core", "02-navigation-auth.js"),
+    names: ["logoutUser"],
+    initialLocalStorage: { reminders: JSON.stringify([{ id: 1, task: "Keep me" }]) },
+    extraContext: {
+      currentUser: { uid: "user-a" },
+      isLoggingOut: false,
+      syncToCloud: async () => false,
+      auth: { signOut: async () => { signedOut = true; } },
+      location: { reload: () => { reloaded = true; } },
+      window: { confirm: () => { confirmed = true; return false; } },
+      showToast: () => {},
+    },
+  });
+  await context.logoutUser();
+  assert.strictEqual(confirmed, true);
+  assert.strictEqual(signedOut, false);
+  assert.strictEqual(reloaded, false);
+  assert.ok(store.reminders, "local records remain intact");
+  assert.strictEqual(context.isLoggingOut, false);
+});
+
+test("logout clears local data only after a successful cloud save", async () => {
+  let signedOut = false;
+  let reloaded = false;
+  let confirmed = false;
+  const { context, store } = loadFunctionsInSandbox({
+    filePath: path.join(__dirname, "..", "js", "01-core", "02-navigation-auth.js"),
+    names: ["logoutUser"],
+    initialLocalStorage: { reminders: JSON.stringify([{ id: 1, task: "Synced" }]) },
+    extraContext: {
+      currentUser: { uid: "user-a" },
+      isLoggingOut: false,
+      syncToCloud: async () => true,
+      auth: { signOut: async () => { signedOut = true; } },
+      location: { reload: () => { reloaded = true; } },
+      window: { confirm: () => { confirmed = true; return false; } },
+      showToast: () => {},
+    },
+  });
+  await context.logoutUser();
+  assert.strictEqual(confirmed, false);
+  assert.strictEqual(signedOut, true);
+  assert.strictEqual(reloaded, true);
+  assert.deepStrictEqual(store, {});
+});
 test("updateMiniDashboard calculates completion stats without throwing", () => {
   const { context, elements } = loadFunctionsInSandbox({
     filePath: path.join(__dirname, "..", "js", "02-tasks", "01-reminders-utils.js"),
