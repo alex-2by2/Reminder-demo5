@@ -946,3 +946,10 @@ test("workspace sync filters malformed legacy tasks before migration", () => {
   assert.match(source, /tasks = Array\.isArray\(tasks\) \? tasks\.filter/);
   assert.match(source, /if \(!container\) return/);
 });
+
+test("legacy family wallet migration validates Firestore entry document IDs", () => {
+  const source = read("js/09-new-features/02-family-wallet.js");
+  assert.match(source, /const legacyEntries = Array\.isArray\(data\.entries\)/);
+  assert.match(source, /entry && typeof entry === 'object'/);
+  assert.match(source, /\^\[A-Za-z0-9_-\]\{1,128\}\$/);
+});
