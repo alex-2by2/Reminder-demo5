@@ -49,11 +49,13 @@
     }
 
     function deleteRecipe(id) {
-        localStorage.setItem('recipes', JSON.stringify(getRecipes().filter(r => r.id !== id)));
+        const safeId = Number(id);
+        if (!Number.isSafeInteger(safeId) || safeId < 0) return;
+        localStorage.setItem('recipes', JSON.stringify(getRecipes().filter(recipe => Number(recipe.id) !== safeId)));
         // Also clear it from any meal-plan slots that referenced it
         const plan = getMealPlan();
         Object.keys(plan).forEach(date => ['breakfast', 'lunch', 'dinner'].forEach(slot => {
-            if (plan[date] && plan[date][slot] === id) plan[date][slot] = null;
+            if (plan[date] && Number(plan[date][slot]) === safeId) plan[date][slot] = null;
         }));
         localStorage.setItem('mealPlan', JSON.stringify(plan));
         syncToCloud();
