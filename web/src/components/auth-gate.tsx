@@ -94,6 +94,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
       .then(() => {
         if (!active) return;
         unsubscribe = onAuthStateChanged(firebaseAuth, async (nextUser) => {
+          if (!active) return;
           const generation = ++authGeneration;
           setUser(nextUser);
           setReady(true);
