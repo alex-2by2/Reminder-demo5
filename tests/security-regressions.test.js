@@ -652,3 +652,12 @@ test("core reminder and navigation behavior no longer depends on redundant overr
   assert.match(notifications, /typeof isQuietHours === 'function' && isQuietHours\(\)/);
   assert.doesNotMatch(family, /_origShowPush|_origCheckMorning/);
 });
+
+test("birthday, chore and quick-note helpers validate stored record shapes and IDs", () => {
+  const source = read("js/06-lifestyle/02-settings-core.js");
+  assert.match(source, /typeof b\.date !== 'string'/);
+  assert.match(source, /date\.toISOString\(\)\.slice\(0,10\) === b\.date/);
+  assert.match(source, /Array\.isArray\(stored\) \? stored\.filter\(item => item && typeof item === 'object'\)/);
+  assert.match(source, /function toggleChore\(id\)[\s\S]*?Number\(x\.id\) === safeId/);
+  assert.match(source, /function pinNote\(id\)[\s\S]*?Number\(x\.id\)===safeId/);
+});
