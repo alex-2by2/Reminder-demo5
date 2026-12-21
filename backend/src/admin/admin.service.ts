@@ -116,7 +116,7 @@ export class AdminService {
     const last = snapshot.docs[snapshot.docs.length - 1];
     return {
       reports,
-      nextCursor: last ? Buffer.from(last.id, 'utf8').toString('base64url') : null,
+      nextCursor: hasMore && last ? Buffer.from(last.id, 'utf8').toString('base64url') : null,
     };
   }
 
@@ -140,7 +140,7 @@ export class AdminService {
   async listOwnerActivity(limitValue?: string, cursor?: string) {
     const limit = this.parseLimit(limitValue, DEFAULT_PAGE_SIZE);
     const collection = this.firebase.getFirestore().collection('owner_activity');
-    let query = collection.orderBy('createdAt', 'desc').limit(limit);
+    let query = collection.orderBy('createdAt', 'desc').limit(limit + 1);
     if (cursor) {
       const cursorId = this.decodeCursor(cursor);
       const cursorDoc = await collection.doc(cursorId).get();
@@ -148,9 +148,11 @@ export class AdminService {
       query = query.startAfter(cursorDoc);
     }
     const snapshot = await query.get();
-    const last = snapshot.docs[snapshot.docs.length - 1];
+    const hasMore = snapshot.docs.length > limit;
+    const pageDocs = snapshot.docs.slice(0, limit);
+    const last = pageDocs[pageDocs.length - 1];
     return {
-      activities: snapshot.docs.map((doc) => {
+      activities: pageDocs.map((doc) => {
         const data = doc.data() || {};
         return {
           id: doc.id,
