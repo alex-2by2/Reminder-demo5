@@ -56,7 +56,13 @@ export class AdminController {
       body.disabled ? 'user_disable_attempted' : 'user_enable_attempted',
       uid,
     );
-    return this.admin.setUserDisabled(uid, body.disabled, ownerId);
+    const result = await this.admin.setUserDisabled(uid, body.disabled, ownerId);
+    await this.admin.recordOwnerActivity(
+      ownerId,
+      body.disabled ? 'user_disable_succeeded' : 'user_enable_succeeded',
+      uid,
+    );
+    return result;
   }
 
   @Get('activity')
