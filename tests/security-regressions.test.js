@@ -1016,5 +1016,7 @@ test("legal document revision and both consent gates stay in sync", () => {
   assert.match(reactGate, /TERMS_VERSION = "2026-12-21"/);
   assert.match(privacy, /User-configured webhooks/);
   assert.match(privacy, /Firebase Cloud Messaging for push notifications/);
+  assert.match(privacy, /MongoDB Atlas/);
+  assert.match(privacy, /Render:/);
   assert.match(privacy, /workspace tasks and family-wallet entries/);
 });
