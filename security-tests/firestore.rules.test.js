@@ -100,30 +100,51 @@ test("shared tasks require the recipient's verified email", async () => {
   await assertFails(getDoc(doc(otherUser, "shared_tasks/task-1")));
 });
 
+test("shared workspace and wallet invite IDs accept legacy and hardened formats only", async () => {
+  const owner = user("invite-owner");
+  await assertSucceeds(setDoc(doc(owner, "workspaces/ABC234"), {
+    ownerUid: "invite-owner", members: ["invite-owner@example.com"],
+  }));
+  await assertSucceeds(setDoc(doc(owner, "workspaces/ABC234DEF567"), {
+    ownerUid: "invite-owner", members: ["invite-owner@example.com"],
+  }));
+  await assertFails(setDoc(doc(owner, "workspaces/bad-code!"), {
+    ownerUid: "invite-owner", members: ["invite-owner@example.com"],
+  }));
+  await assertSucceeds(setDoc(doc(owner, "family_wallets/ABC234"), {
+    ownerUid: "invite-owner", members: ["invite-owner@example.com"],
+    memberNames: { "invite-owner@example.com": "Owner" },
+  }));
+  await assertFails(setDoc(doc(owner, "family_wallets/bad-code!"), {
+    ownerUid: "invite-owner", members: ["invite-owner@example.com"],
+    memberNames: { "invite-owner@example.com": "Owner" },
+  }));
+});
+
 test("workspace tasks require verified membership and matching creator UID", async () => {
   const owner = user("owner");
   const member = user("member");
   const outsider = user("outsider");
 
-  await assertSucceeds(setDoc(doc(owner, "workspaces/invite-code"), {
+  await assertSucceeds(setDoc(doc(owner, "workspaces/ABC234"), {
     ownerUid: "owner",
     members: ["owner@example.com"],
   }));
-  await assertFails(updateDoc(doc(member, "workspaces/invite-code"), {
+  await assertFails(updateDoc(doc(member, "workspaces/ABC234"), {
     members: ["member@example.com"],
   }));
-  await assertSucceeds(updateDoc(doc(member, "workspaces/invite-code"), {
+  await assertSucceeds(updateDoc(doc(member, "workspaces/ABC234"), {
     members: ["owner@example.com", "member@example.com"],
   }));
-  await assertSucceeds(setDoc(doc(member, "workspaces/invite-code/tasks/task-1"), {
+  await assertSucceeds(setDoc(doc(member, "workspaces/ABC234/tasks/task-1"), {
     addedByUid: "member",
     title: "Member task",
   }));
-  await assertFails(setDoc(doc(member, "workspaces/invite-code/tasks/forged"), {
+  await assertFails(setDoc(doc(member, "workspaces/ABC234/tasks/forged"), {
     addedByUid: "owner",
     title: "Forged creator",
   }));
-  await assertFails(setDoc(doc(outsider, "workspaces/invite-code/tasks/outsider"), {
+  await assertFails(setDoc(doc(outsider, "workspaces/ABC234/tasks/outsider"), {
     addedByUid: "outsider",
     title: "Outsider task",
   }));
@@ -134,38 +155,38 @@ test("family wallet entries require verified membership and matching payer UID",
   const member = user("wallet-member");
   const outsider = user("wallet-outsider");
 
-  await assertSucceeds(setDoc(doc(owner, "family_wallets/wallet-code"), {
+  await assertSucceeds(setDoc(doc(owner, "family_wallets/DEF567"), {
     ownerUid: "wallet-owner",
     members: ["wallet-owner@example.com"],
     memberNames: { "wallet-owner@example.com": "Owner" },
   }));
-  await assertFails(updateDoc(doc(member, "family_wallets/wallet-code"), {
+  await assertFails(updateDoc(doc(member, "family_wallets/DEF567"), {
     members: ["wallet-member@example.com"],
     memberNames: { "wallet-member@example.com": "Member" },
   }));
-  await assertFails(updateDoc(doc(member, "family_wallets/wallet-code"), {
+  await assertFails(updateDoc(doc(member, "family_wallets/DEF567"), {
     members: ["wallet-owner@example.com", "wallet-member@example.com"],
     memberNames: {
       "wallet-owner@example.com": "Impersonated owner",
       "wallet-member@example.com": "Member",
     },
   }));
-  await assertSucceeds(updateDoc(doc(member, "family_wallets/wallet-code"), {
+  await assertSucceeds(updateDoc(doc(member, "family_wallets/DEF567"), {
     members: ["wallet-owner@example.com", "wallet-member@example.com"],
     memberNames: {
       "wallet-owner@example.com": "Owner",
       "wallet-member@example.com": "Member",
     },
   }));
-  await assertSucceeds(setDoc(doc(member, "family_wallets/wallet-code/entries/entry-1"), {
+  await assertSucceeds(setDoc(doc(member, "family_wallets/DEF567/entries/entry-1"), {
     paidByUid: "wallet-member",
     amount: 25,
   }));
-  await assertFails(setDoc(doc(member, "family_wallets/wallet-code/entries/forged"), {
+  await assertFails(setDoc(doc(member, "family_wallets/DEF567/entries/forged"), {
     paidByUid: "wallet-owner",
     amount: 25,
   }));
-  await assertFails(setDoc(doc(outsider, "family_wallets/wallet-code/entries/outsider"), {
+  await assertFails(setDoc(doc(outsider, "family_wallets/DEF567/entries/outsider"), {
     paidByUid: "wallet-outsider",
     amount: 25,
   }));
