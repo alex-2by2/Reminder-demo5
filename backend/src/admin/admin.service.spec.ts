@@ -339,6 +339,28 @@ describe('AdminService', () => {
     expect(limit).toHaveBeenCalledWith(11);
   });
 
+  it('returns an opaque next cursor when another Owner activity page exists', async () => {
+    const cursorDoc = { exists: true, id: 'cursor-source' };
+    const docs = [
+      { id: 'activity-1', data: () => ({ ownerId: 'owner-1', action: 'owner_login_succeeded', createdAt: '2026-12-21T11:00:00.000Z' }) },
+      { id: 'activity-2', data: () => ({ ownerId: 'owner-1', action: 'owner_logout_succeeded', createdAt: '2026-12-21T10:00:00.000Z' }) },
+    ];
+    const get = jest.fn().mockResolvedValue({ docs });
+    const startAfter = jest.fn(() => ({ get }));
+    const limit = jest.fn(() => ({ startAfter, get }));
+    const orderBy = jest.fn(() => ({ limit }));
+    const doc = jest.fn(() => ({ get: jest.fn().mockResolvedValue(cursorDoc) }));
+    firebase.getFirestore.mockReturnValue({ collection: () => ({ orderBy, doc }) });
+
+    const result = await service.listOwnerActivity('1', Buffer.from('cursor-source').toString('base64url'));
+    expect(orderBy).toHaveBeenCalledWith('createdAt', 'desc');
+    expect(limit).toHaveBeenCalledWith(2);
+    expect(startAfter).toHaveBeenCalledWith(cursorDoc);
+    expect(result.activities).toHaveLength(1);
+    expect(result.activities[0].id).toBe('activity-1');
+    expect(result.nextCursor).toBe(Buffer.from('activity-1').toString('base64url'));
+  });
+
   it('lists a bounded Owner activity history using an explicit field allowlist', async () => {
     const docs = [{
       id: 'activity-1',
