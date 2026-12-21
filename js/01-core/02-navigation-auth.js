@@ -130,6 +130,7 @@
             const searchEl = document.getElementById('moreSearchInput');
             if (searchEl) searchEl.value = '';
             filterMoreFeatures();
+            if (typeof updateMorePageLabel === 'function') updateMorePageLabel();
         }
     }
 
