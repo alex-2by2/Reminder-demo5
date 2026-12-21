@@ -1125,3 +1125,9 @@ test("journal rendering validates stored entries, tags, and date-key handlers", 
   assert.match(source, /const safeDate = escInline\(date\)/);
   assert.match(source, /Number\.isInteger\(moodIndex\)/);
 });
+
+
+test("inline JavaScript string arguments also escape HTML attribute double quotes", () => {
+  const source = read("js/01-core/01-bootstrap.js");
+  assert.match(source, /\.replace\(\/&\/g, '&amp;'\)[\s\S]*?\.replace\(\/"\/g, '&quot;'\)/);
+});
