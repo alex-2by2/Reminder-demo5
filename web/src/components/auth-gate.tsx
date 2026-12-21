@@ -90,32 +90,38 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    let authGeneration = 0;
     let unsubscribe = () => {};
     authPersistenceReady
       .then(() => {
         if (!active) return;
         unsubscribe = onAuthStateChanged(firebaseAuth, async (nextUser) => {
+          const generation = ++authGeneration;
           setUser(nextUser);
           setReady(true);
           setProfileReady(false);
+          setError("");
           try { localStorage.setItem("loggedIn", nextUser ? "true" : "false"); } catch { /* session remains valid */ }
           if (!nextUser) return;
           try {
             const profile = await getDoc(doc(firestore, "users", nextUser.uid));
-            if (active) {
+            if (active && generation === authGeneration && firebaseAuth.currentUser?.uid === nextUser.uid) {
               setProfileReady(profile.exists());
               if (!profile.exists()) setError("Your account profile could not be found. Sign out and contact support so existing data can be checked safely.");
             }
           } catch {
-            if (active) setError("We could not verify your account profile. Your saved data has not been changed.");
+            if (active && generation === authGeneration && firebaseAuth.currentUser?.uid === nextUser.uid) {
+              setError("We could not verify your account profile. Your saved data has not been changed.");
+            }
           }
         });
       })
       .catch(() => {
+        if (!active) return;
         setError("Authentication could not initialize. Please refresh and try again.");
         setReady(true);
       });
-    return () => { active = false; unsubscribe(); };
+    return () => { active = false; authGeneration += 1; unsubscribe(); };
   }, []);
 
   async function handleSubmit(event: FormEvent) {
