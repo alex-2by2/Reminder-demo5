@@ -976,3 +976,10 @@ test("project detail timelines normalize milestone collections and invalid dates
   assert.match(source, /const milestones = Array\.isArray\(proj\.milestones\)/);
   assert.match(source, /filter\(date => Number\.isFinite\(date\.getTime\(\)\)\)/);
 });
+
+test("milestone creation validates dates and milestone actions normalize IDs", () => {
+  const source = read("js/04-ai-calendar/03-workspace.js");
+  assert.match(source, /typeof date !== 'string' \|\| !\/\^\\d\{4\}-\\d\{2\}-\\d\{2\}\$\//);
+  assert.match(source, /function toggleMilestone\(id\)[\s\S]*?const safeId = Number\(id\)/);
+  assert.match(source, /function deleteMilestone\(id\)[\s\S]*?const safeId = Number\(id\)/);
+});
