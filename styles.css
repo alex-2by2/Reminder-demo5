@@ -4552,7 +4552,7 @@ body:not(.dark-mode) .page-section .search-box {
 }
 body:not(.dark-mode) .page-section input::placeholder,
 body:not(.dark-mode) .page-section textarea::placeholder {
-  color: #777386;
+  color: #6d687d;
   opacity: 1;
 }
 body:not(.dark-mode) .page-section input:focus,
@@ -4602,7 +4602,7 @@ body.dark-mode #page-settings .widget-toggle-row {
   --ui-card: rgba(255,255,255,.78);
   --ui-card-solid: #fff;
   --ui-text: #29263b;
-  --ui-muted: #777386;
+  --ui-muted: #6d687d;
   --ui-border: rgba(104,78,183,.14);
   --ui-shadow: 0 12px 34px rgba(51,40,91,.075);
 }
