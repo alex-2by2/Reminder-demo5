@@ -864,3 +864,11 @@ test("finance deletion allowlists data collections and normalizes entry IDs", ()
   assert.match(source, /Number\.isFinite\(safeId\)/);
   assert.match(source, /Number\(e\.id\)!==safeId/);
 });
+
+test("student exam and subject handlers normalize stored identifiers and study hours", () => {
+  const source = read("js/05-work-finance/03-student-journal.js");
+  assert.match(source, /function deleteExam\(id\)\{const safeId=Number\(id\)/);
+  assert.match(source, /function logStudyHour\(id\)\{const safeId=Number\(id\)/);
+  assert.match(source, /Number\(item\.id\)===safeId/);
+  assert.match(source, /function deleteSubject\(id\)\{const safeId=Number\(id\)/);
+});
