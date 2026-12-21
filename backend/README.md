@@ -67,6 +67,8 @@ Never commit secrets, service-account files, tokens or production data.
 
 - Consumer Firebase authentication and Owner Console password/session authentication are separate.
 - Owner session cookies are HttpOnly, Secure and SameSite=Strict; sessions expire after eight hours.
+- Private API responses use `Cache-Control: no-store, private`; do not cache owner or account data in browsers or intermediaries.
+- The Owner Console uses a strict self-only style policy; keep markup and dynamic styling free of inline style attributes and JavaScript style writes.
 - Never trust client-supplied UID, role, owner status, payment status or subscription entitlement.
 - Keep every user-owned database operation scoped to the verified UID.
 - Preserve the existing Firestore/local-storage consumer data contract until a separately reviewed migration is approved.
