@@ -53,9 +53,14 @@
         const code = generateWalletCode();
         const email = currentUser.email.toLowerCase();
         try {
-            await db.collection('family_wallets').doc(code).set({
-                name, members: [email], memberNames: { [email]: userName || 'Member' },
-                entries: [], ownerUid: currentUser.uid, createdAt: new Date().toISOString()
+            const walletRef = db.collection('family_wallets').doc(code);
+            await db.runTransaction(async transaction => {
+                const existing = await transaction.get(walletRef);
+                if (existing.exists) throw new Error('Invite code collision. Please try again.');
+                transaction.set(walletRef, {
+                    name, members: [email], memberNames: { [email]: userName || 'Member' },
+                    entries: [], ownerUid: currentUser.uid, createdAt: new Date().toISOString()
+                });
             });
             localStorage.setItem('activeFamilyWallet', JSON.stringify({ code, name }));
             recordOwnedFamilyWalletCode(code);
