@@ -213,10 +213,10 @@
     // BATCH 5 — SHARED WORKSPACE (Family Shared Lists / Team Workspace)
     // ============================================================
     function generateWorkspaceCode() {
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        let code = '';
-        for(let i=0;i<6;i++) code += chars[Math.floor(Math.random()*chars.length)];
-        return code;
+        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const random = new Uint32Array(12);
+        crypto.getRandomValues(random);
+        return Array.from(random, value => alphabet[value % alphabet.length]).join('');
     }
 
     async function openWorkspaceModal() {
