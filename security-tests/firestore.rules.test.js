@@ -103,21 +103,35 @@ test("shared tasks require the recipient's verified email", async () => {
 test("shared workspace and wallet invite IDs accept legacy and hardened formats only", async () => {
   const owner = user("invite-owner");
   await assertSucceeds(setDoc(doc(owner, "workspaces/ABC234"), {
-    ownerUid: "invite-owner", members: ["invite-owner@example.com"],
+    name: "Invite workspace", ownerUid: "invite-owner", members: ["invite-owner@example.com"],
+    tasks: [], createdAt: "2026-12-21T00:00:00.000Z",
   }));
   await assertSucceeds(setDoc(doc(owner, "workspaces/ABC234DEF567"), {
-    ownerUid: "invite-owner", members: ["invite-owner@example.com"],
+    name: "Legacy invite workspace", ownerUid: "invite-owner", members: ["invite-owner@example.com"],
+    tasks: [], createdAt: "2026-12-21T00:00:00.000Z",
   }));
   await assertFails(setDoc(doc(owner, "workspaces/bad-code!"), {
-    ownerUid: "invite-owner", members: ["invite-owner@example.com"],
+    name: "Invalid", ownerUid: "invite-owner", members: ["invite-owner@example.com"],
+    tasks: [], createdAt: "2026-12-21T00:00:00.000Z",
+  }));
+  await assertFails(setDoc(doc(owner, "workspaces/EXTRA1"), {
+    name: "Hidden payload", ownerUid: "invite-owner", members: ["invite-owner@example.com"],
+    tasks: [], createdAt: "2026-12-21T00:00:00.000Z", privateNotes: "not public",
   }));
   await assertSucceeds(setDoc(doc(owner, "family_wallets/ABC234"), {
-    ownerUid: "invite-owner", members: ["invite-owner@example.com"],
-    memberNames: { "invite-owner@example.com": "Owner" },
+    name: "Invite wallet", ownerUid: "invite-owner", members: ["invite-owner@example.com"],
+    memberNames: { "invite-owner@example.com": "Owner" }, entries: [],
+    createdAt: "2026-12-21T00:00:00.000Z",
   }));
   await assertFails(setDoc(doc(owner, "family_wallets/bad-code!"), {
-    ownerUid: "invite-owner", members: ["invite-owner@example.com"],
-    memberNames: { "invite-owner@example.com": "Owner" },
+    name: "Invalid", ownerUid: "invite-owner", members: ["invite-owner@example.com"],
+    memberNames: { "invite-owner@example.com": "Owner" }, entries: [],
+    createdAt: "2026-12-21T00:00:00.000Z",
+  }));
+  await assertFails(setDoc(doc(owner, "family_wallets/EXTRA1"), {
+    name: "Hidden payload", ownerUid: "invite-owner", members: ["invite-owner@example.com"],
+    memberNames: { "invite-owner@example.com": "Owner" }, entries: [],
+    createdAt: "2026-12-21T00:00:00.000Z", privateNotes: "not public",
   }));
 });
 
@@ -127,8 +141,8 @@ test("workspace tasks require verified membership and matching creator UID", asy
   const outsider = user("outsider");
 
   await assertSucceeds(setDoc(doc(owner, "workspaces/ABC234"), {
-    ownerUid: "owner",
-    members: ["owner@example.com"],
+    name: "Team workspace", ownerUid: "owner", members: ["owner@example.com"],
+    tasks: [], createdAt: "2026-12-21T00:00:00.000Z",
   }));
   await assertFails(updateDoc(doc(member, "workspaces/ABC234"), {
     members: ["member@example.com"],
@@ -165,9 +179,10 @@ test("family wallet entries require verified membership and matching payer UID",
   const outsider = user("wallet-outsider");
 
   await assertSucceeds(setDoc(doc(owner, "family_wallets/DEF567"), {
-    ownerUid: "wallet-owner",
+    name: "Shared wallet", ownerUid: "wallet-owner",
     members: ["wallet-owner@example.com"],
     memberNames: { "wallet-owner@example.com": "Owner" },
+    entries: [], createdAt: "2026-12-21T00:00:00.000Z",
   }));
   await assertFails(updateDoc(doc(member, "family_wallets/DEF567"), {
     members: ["wallet-member@example.com"],
