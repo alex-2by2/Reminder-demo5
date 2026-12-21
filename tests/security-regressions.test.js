@@ -990,3 +990,8 @@ test("reminder editing and push notification tolerate malformed subtasks and not
   assert.match(source, /subtasks\.forEach\(sub => addSubtaskField/);
   assert.match(source, /typeof reminder\.notes === 'string' \? reminder\.notes\.replace/);
 });
+
+test("reminder tags are type-checked before splitting", () => {
+  const source = read("js/02-tasks/03-reminders-core.js");
+  assert.match(source, /typeof reminder\.tags === 'string' && reminder\.tags/);
+});
