@@ -158,12 +158,14 @@
             return {...b, days, next};
         }).sort((a,b) => a.days - b.days);
         c.innerHTML = sorted.map(b => {
+            const birthdayId = Number(b.id);
+            if (!Number.isSafeInteger(birthdayId) || birthdayId < 0) return '';
             const isSoon = b.days <= 7;
             return `<div class="bday-item ${isSoon ? 'bday-soon' : ''}">
                 <div><b style="font-size:13px">${sanitizeHTML(b.emoji||'')} ${sanitizeHTML(b.name||'')}</b><br>
                     <span style="font-size:11px;color:#8e8e93">${sanitizeHTML(b.rel||'')} · 📅 ${sanitizeHTML(String(b.date||'').slice(5))} · ${b.days===0?'🎉 Today!':b.days===1?'Tomorrow!':b.days+' days'}</span>
                 </div>
-                <button onclick="deleteBirthday(${b.id})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px">✖</button>
+                <button onclick="deleteBirthday(${birthdayId})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px">✖</button>
             </div>`;
         }).join('') || emptyStateHTML('🎂', 'No birthdays added.');
     }
@@ -229,7 +231,7 @@
             const frequency = Object.prototype.hasOwnProperty.call(freqColors, ch.freq) ? ch.freq : 'once';
             return `
             <div class="chore-item ${ch.done ? 'done' : ''}">
-                <input type="checkbox" ${ch.done?'checked':''} onchange="toggleChore(${ch.id})" style="width:18px;height:18px;margin:0;flex-shrink:0;">
+                <input type="checkbox" ${ch.done?'checked':''} onchange="toggleChore(${choreId})" style="width:18px;height:18px;margin:0;flex-shrink:0;">
                 <div style="flex:1;">
                     <span>${sanitizeHTML((ch.area||'').split(' ')[0])} <b>${sanitizeHTML(ch.name||'')}</b></span>
                     ${ch.lastDone?`<br><span style="font-size:10px;color:#8e8e93">Last: ${sanitizeHTML(String(ch.lastDone))}</span>`:''}
