@@ -113,6 +113,31 @@ describe('UsersService', () => {
     expect(deleteUser).not.toHaveBeenCalled();
   });
 
+  it('removes owner audit references for an account during deletion', async () => {
+    const auditRef = { path: 'owner_activity/activity-1' };
+    const batchDelete = jest.fn();
+    const batchCommit = jest.fn().mockResolvedValue(undefined);
+    const directDelete = jest.fn().mockResolvedValue(undefined);
+    const db = {
+      collection: jest.fn((name: string) => ({
+        doc: () => ({ delete: directDelete }),
+        where: (field: string) => ({
+          get: jest.fn().mockResolvedValue({
+            empty: !(name === 'owner_activity' && field === 'targetUid'),
+            docs: name === 'owner_activity' && field === 'targetUid' ? [{ ref: auditRef }] : [],
+          }),
+        }),
+      })),
+      batch: jest.fn(() => ({ delete: batchDelete, commit: batchCommit })),
+      doc: jest.fn((path: string) => ({ path })),
+    };
+
+    await (service as any).deleteStandaloneUserRecords(db, 'deleted-user', 'deleted@example.com');
+
+    expect(batchDelete).toHaveBeenCalledWith({ path: 'owner_activity/activity-1' });
+    expect(batchCommit).toHaveBeenCalledTimes(1);
+  });
+
   it('deletes shared task and wallet contributions in bounded Firestore batches', async () => {
     const taskDocs = Array.from({ length: 451 }, (_, index) => ({
       ref: { path: `workspaces/workspace/tasks/task-${index}` },
