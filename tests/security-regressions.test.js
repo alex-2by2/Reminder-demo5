@@ -983,3 +983,10 @@ test("milestone creation validates dates and milestone actions normalize IDs", (
   assert.match(source, /function toggleMilestone\(id\)[\s\S]*?const safeId = Number\(id\)/);
   assert.match(source, /function deleteMilestone\(id\)[\s\S]*?const safeId = Number\(id\)/);
 });
+
+test("reminder editing and push notification tolerate malformed subtasks and notes", () => {
+  const source = read("js/02-tasks/03-reminders-core.js");
+  assert.match(source, /const subtasks = Array\.isArray\(reminder\.subtasks\)/);
+  assert.match(source, /subtasks\.forEach\(sub => addSubtaskField/);
+  assert.match(source, /typeof reminder\.notes === 'string' \? reminder\.notes\.replace/);
+});
