@@ -96,12 +96,13 @@
         const tasks = reminders.filter(r => String(r.project) === String(proj.id) && !r.archived);
         const completed = tasks.filter(r => r.status === 'completed').length;
         const pct = tasks.length > 0 ? Math.round((completed/tasks.length)*100) : 0;
+        const projectColor = normalizeProjectColor(proj.color);
         document.getElementById('projectDetailProgress').innerHTML = `
             <div class="report-stat-row" style="border-bottom:none; padding-bottom:4px;">
                 <span style="font-size:13px; font-weight:600;">Progress</span>
-                <span style="font-weight:800; color:${proj.color};">${completed}/${tasks.length} (${pct}%)</span>
+                <span style="font-weight:800; color:${projectColor};">${completed}/${tasks.length} (${pct}%)</span>
             </div>
-            <div class="project-progress-track" style="height:8px;"><div class="project-progress-fill" style="width:${pct}%; background:${proj.color};"></div></div>
+            <div class="project-progress-track" style="height:8px;"><div class="project-progress-fill" style="width:${pct}%; background:${projectColor};"></div></div>
         `;
     }
 
