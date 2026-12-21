@@ -166,8 +166,8 @@
             .replace(/\\/g, '\\\\')
             .replace(/'/g, "\\'")
             .replace(/\r?\n/g, '\\n')
-            .replace(/"/g, '&quot;')
             .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;');
