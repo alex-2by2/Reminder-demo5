@@ -307,6 +307,8 @@
         const labels = {
           user_disable_attempted: 'Attempted to disable a user account',
           user_enable_attempted: 'Attempted to enable a user account',
+          user_disable_succeeded: 'Disabled a user account successfully',
+          user_enable_succeeded: 'Enabled a user account successfully',
           owner_login_succeeded: 'Owner signed in successfully',
           owner_logout_succeeded: 'Owner signed out successfully',
         };
