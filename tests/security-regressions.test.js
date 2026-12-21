@@ -1131,3 +1131,10 @@ test("inline JavaScript string arguments also escape HTML attribute double quote
   const source = read("js/01-core/01-bootstrap.js");
   assert.match(source, /\.replace\(\/&\/g, '&amp;'\)[\s\S]*?\.replace\(\/"\/g, '&quot;'\)/);
 });
+
+
+test("grocery sharing closes the dialog only after a successful share", () => {
+  const source = read("js/03-wellbeing/02-mood-sharing.js");
+  assert.match(source, /if \(shared\) closeModal\('shareTaskModal'\)/);
+  assert.match(source, /return true;[\s\S]*?return false;/);
+});
