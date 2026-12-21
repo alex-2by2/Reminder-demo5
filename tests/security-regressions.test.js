@@ -550,3 +550,8 @@ test("reminder cards validate persisted IDs, repeat metadata and subtasks", () =
   assert.match(source, /const subtasks = Array\.isArray\(reminder\.subtasks\) \? reminder\.subtasks\.filter/);
   assert.doesNotMatch(source, /onclick="deleteReminder\(\$\{reminder\.id\}\)"/);
 });
+
+test("family member ID input supports the strengthened identifier length", () => {
+  const html = read("index.html");
+  assert.match(html, /id="familyMemberIdInput"[^>]*maxlength="32"/);
+});
