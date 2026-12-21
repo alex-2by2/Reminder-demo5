@@ -59,7 +59,7 @@
         el.innerHTML = rules.map(r => `
             <div class="auto-rule-item">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span style="font-size:12px;">IF <b>${trigLabels[r.trigger]||r.trigger}</b> → <b>${actLabels[r.action]||r.action}</b></span>
+                    <span style="font-size:12px;">IF <b>${sanitizeHTML(String(trigLabels[r.trigger]||r.trigger||''))}</b> → <b>${sanitizeHTML(String(actLabels[r.action]||r.action||''))}</b></span>
                     <button onclick="deleteCustomRule(${r.id})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px;">✖</button>
                 </div>
             </div>`).join('');
