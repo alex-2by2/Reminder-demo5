@@ -45,6 +45,9 @@ export function isLocalDataOwnedBy(
   remoteUniqueId: string | null,
   hasLocalData: boolean,
 ): boolean {
+  // A known Firebase UID is the authoritative owner. A public profile ID is
+  // not a secret and must never override a different saved account marker.
+  if (hasLocalData && localOwnerUid && localOwnerUid !== uid) return false;
   if (localUniqueId && remoteUniqueId) {
     if (localUniqueId === remoteUniqueId) return true;
     return !hasLocalData;
