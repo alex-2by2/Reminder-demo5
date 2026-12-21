@@ -10,15 +10,35 @@
     // DATA HELPERS
     // ------------------------------------------------------------------
     function getCyclePeriods() {
-        return safeStorage('cyclePeriods', []).slice().sort((a, b) => a.start.localeCompare(b.start));
+        const stored = safeStorage('cyclePeriods', []);
+        if (!Array.isArray(stored)) return [];
+        const isValidDate = value => {
+            if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+            const parsed = new Date(value + 'T00:00:00Z');
+            return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+        };
+        return stored
+            .filter(period => period && typeof period === 'object' && isValidDate(period.start)
+                && (period.end == null || (isValidDate(period.end) && period.end >= period.start)))
+            .map(period => ({ start: period.start, end: period.end || null }))
+            .sort((a, b) => a.start.localeCompare(b.start));
     }
 
     function getCycleSymptoms() {
-        return safeStorage('cycleSymptoms', {});
+        const stored = safeStorage('cycleSymptoms', {});
+        return stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
     }
 
     function getCycleSettings() {
-        return Object.assign({}, CYCLE_DEFAULTS, safeStorage('cycleSettings', {}));
+        const stored = safeStorage('cycleSettings', {});
+        const cycleLength = Number(stored?.avgCycleLength);
+        const periodLength = Number(stored?.avgPeriodLength);
+        return {
+            ...CYCLE_DEFAULTS,
+            manualOverride: stored?.manualOverride === true,
+            avgCycleLength: Number.isInteger(cycleLength) && cycleLength >= 15 && cycleLength <= 60 ? cycleLength : CYCLE_DEFAULTS.avgCycleLength,
+            avgPeriodLength: Number.isInteger(periodLength) && periodLength >= 1 && periodLength <= 14 ? periodLength : CYCLE_DEFAULTS.avgPeriodLength
+        };
     }
 
     function saveCycleSettings(settings) {
@@ -80,6 +100,7 @@
 
     function setCycleManualAverage(field, value) {
         const settings = getCycleSettings();
+        if (field !== 'avgCycleLength' && field !== 'avgPeriodLength') return;
         const n = parseInt(value, 10);
         if (isNaN(n) || n < 1 || n > 90) return;
         settings[field] = n;
@@ -205,7 +226,7 @@
         const historyRows = periods.slice(-6).reverse().map((pd, i, arr) => {
             const len = pd.end ? (daysBetween(pd.start, pd.end) + 1) + 'd' : 'ongoing';
             return `<div style="display:flex; justify-content:space-between; padding:6px 0; font-size:13px; border-bottom:1px solid var(--border-color,#e5e5ea);">
-                <span>${pd.start}${pd.end ? ' → ' + pd.end : ''}</span><span style="color:#8e8e93;">${len}</span>
+                <span>${sanitizeHTML(pd.start)}${pd.end ? ' → ' + sanitizeHTML(pd.end) : ''}</span><span style="color:#8e8e93;">${len}</span>
             </div>`;
         }).join('') || `<p style="font-size:12px; color:#8e8e93;">No history yet.</p>`;
 
