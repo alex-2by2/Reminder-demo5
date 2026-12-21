@@ -1038,3 +1038,18 @@ test("Owner Console markup stays compatible with the backend strict style CSP", 
   assert.doesNotMatch(app, /\.style\.[A-Za-z]+\s*=/);
   assert.match(main, /styleSrc:\s*\["'self'"\]/);
 });
+
+test("Owner activity log is backed by an authenticated server endpoint", () => {
+  const html = read("backend/public/owner/index.html");
+  const app = read("backend/public/owner/app.js");
+  const controller = read("backend/src/admin/admin.controller.ts");
+  const service = read("backend/src/admin/admin.service.ts");
+  assert.match(html, /data-page="activity"/);
+  assert.match(html, /id="page-activity"/);
+  assert.match(app, /api\('\/api\/v1\/admin\/activity\?limit=100'\)/);
+  assert.match(app, /function loadActivity\(/);
+  assert.match(controller, /@Get\('activity'\)/);
+  assert.match(controller, /recordOwnerActivity\(/);
+  assert.match(service, /collection\('owner_activity'\)/);
+  assert.match(service, /orderBy\('createdAt', 'desc'\)/);
+});
