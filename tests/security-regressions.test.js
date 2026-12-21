@@ -1026,9 +1026,9 @@ test("Owner Console markup stays compatible with the backend strict style CSP", 
   const html = read("backend/public/owner/index.html");
   const css = read("backend/public/owner/styles.css");
   const main = read("backend/src/main.ts");
-  assert.doesNotMatch(html, /\\sstyle\\s*=/i);
-  assert.doesNotMatch(html, /<script(?![^>]*\\bsrc=)[^>]*>/i);
+  assert.doesNotMatch(html, /\sstyle\s*=/i);
+  assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/i);
   assert.match(html, /class="owner-login-form"/);
-  assert.match(css, /\\.owner-login-form\\s*\\{/);
-  assert.match(main, /styleSrc:\s*\\["'\\]self\\["'\\]/);
+  assert.match(css, /\.owner-login-form\s*\{/);
+  assert.match(main, /styleSrc:\s*\["'self'"\]/);
 });
