@@ -55,8 +55,8 @@ describe("local account ownership guard", () => {
     expect(isLocalDataOwnedBy("uid-a", "uid-old", "profile-a", "profile-a", true)).toBe(false);
   });
 
-  it("accepts a matching legacy profile ID when no Firebase owner marker exists", () => {
-    expect(isLocalDataOwnedBy("uid-a", null, "profile-a", "profile-a", true)).toBe(true);
+  it("requires explicit confirmation before syncing unclaimed legacy local data", () => {
+    expect(isLocalDataOwnedBy("uid-a", null, "profile-a", "profile-a", true)).toBe(false);
   });
 
   it("rejects local data whose profile ID belongs to another account", () => {
