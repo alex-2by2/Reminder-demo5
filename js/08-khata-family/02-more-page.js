@@ -318,11 +318,15 @@
             </tr>`;
         }).join('');
 
-        const habitRows = habits.map(h => `<tr>
+        const habitRows = habits.map(h => {
+            const streakValue = Number(h.streak);
+            const streak = Number.isFinite(streakValue) && streakValue >= 0 ? streakValue : 0;
+            return `<tr>
             <td style="padding:8px;border-bottom:1px solid #eee;">${sanitizeHTML(h.icon||'')} ${sanitizeHTML(h.name||'')}</td>
-            <td style="padding:8px;border-bottom:1px solid #eee;text-align:center;">${h.streak||0} days</td>
+            <td style="padding:8px;border-bottom:1px solid #eee;text-align:center;">${streak} days</td>
             <td style="padding:8px;border-bottom:1px solid #eee;text-align:center;">[ ]</td>
-        </tr>`).join('');
+        </tr>`;
+        }).join('');
 
         const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Master App — Task Report</title>
         <style>
