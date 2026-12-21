@@ -156,7 +156,7 @@
     function addMilestone() {
         const name = document.getElementById('milestoneNameInput').value.trim();
         const date = document.getElementById('milestoneDateInput').value;
-        if (!name || typeof date !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !Number.isFinite(new Date(date + 'T00:00:00').getTime())) return showToast('Enter milestone name & date!', 'error');
+        if (!name || typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(new Date(date + 'T00:00:00').getTime())) return showToast('Enter milestone name & date!', 'error');
         let projects = safeStorage('projects', []);
         const proj = projects.find(project => Number(project.id) === Number(currentProjectDetailId));
         if (!proj) return;
