@@ -109,7 +109,7 @@
     function normalizeMorePin(value) {
         if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
         const id = typeof value.id === 'string' ? value.id : '';
-        const action = MORE_PIN_ACTIONS[id];
+        const action = Object.prototype.hasOwnProperty.call(MORE_PIN_ACTIONS, id) ? MORE_PIN_ACTIONS[id] : null;
         if (!action || value.action !== action || typeof value.icon !== 'string' || typeof value.label !== 'string') return null;
         const label = value.label.trim();
         if (!label || label.length > 64 || value.icon.length > 16) return null;
@@ -128,7 +128,7 @@
     }
 
     function invokeMorePinAction(id) {
-        const action = MORE_PIN_ACTIONS[id];
+        const action = Object.prototype.hasOwnProperty.call(MORE_PIN_ACTIONS, id) ? MORE_PIN_ACTIONS[id] : null;
         if (!action) return;
         const page = action.match(/^switchPage\('([^']+)'\)$/);
         if (page && typeof switchPage === 'function') return switchPage(page[1]);
