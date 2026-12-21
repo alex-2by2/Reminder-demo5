@@ -21,13 +21,11 @@ const TERMS_VERSION = "2026-08-02";
 function makeUniqueId() {
   const date = new Date();
   const month = date.getFullYear() + String(date.getMonth() + 1).padStart(2, "0");
-  const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-  const random = new Uint32Array(3);
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const random = new Uint32Array(10);
   crypto.getRandomValues(random);
-  const first = letters[random[0] % letters.length];
-  const second = letters[random[1] % letters.length];
-  const number = String((random[2] % 900) + 100);
-  return month + first + second + number;
+  const suffix = Array.from(random, (value) => alphabet[value % alphabet.length]).join("");
+  return month + suffix;
 }
 
 async function ensureUserProfile(user: User, allowCreate = false) {
