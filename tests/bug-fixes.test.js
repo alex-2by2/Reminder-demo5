@@ -544,3 +544,30 @@ test("reminderHasTag matches exact comma-separated tags, not substrings", () => 
   assert.strictEqual(context.reminderHasTag({ tags: " work , personal" }, "work"), true);
   assert.strictEqual(context.reminderHasTag({ tags: "" }, "work"), false);
 });
+
+test("Kanban rendering rejects malformed IDs and unknown persisted columns", () => {
+  const maliciousId = '"><img src=x onerror=alert(1)>';
+  const reminders = [
+    { id: "12", task: "Valid task", status: "pending", kanbanCol: "todo" },
+    { id: maliciousId, task: "Injected task", status: "pending", kanbanCol: "todo" },
+    { id: "", task: "Empty ID", status: "pending", kanbanCol: "todo" },
+    { id: 13, task: "<img src=x onerror=alert(1)>", status: "pending", kanbanCol: "__proto__" },
+  ];
+  const { context, elements } = loadFunctionsInSandbox({
+    filePath: "js/04-ai-calendar/03-workspace.js",
+    names: ["renderKanban"],
+    initialLocalStorage: { reminders: JSON.stringify(reminders) },
+    extraContext: {
+      sanitizeHTML: (value) => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"),
+    },
+  });
+
+  context.renderKanban();
+
+  assert.match(elements.kanbanColTodo.innerHTML, /data-id="12"/);
+  assert.match(elements.kanbanColTodo.innerHTML, /data-id="13"/);
+  assert.doesNotMatch(elements.kanbanColTodo.innerHTML, /data-id=""><img/);
+  assert.doesNotMatch(elements.kanbanColTodo.innerHTML, /Injected task/);
+  assert.match(elements.kanbanColTodo.innerHTML, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.equal(elements.kanbanCountTodo.innerText, 2);
+});
