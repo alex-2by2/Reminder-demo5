@@ -99,13 +99,41 @@ test("shared tasks require the recipient's verified email", async () => {
 
   await assertSucceeds(setDoc(doc(sender, "shared_tasks/task-1"), {
     fromUid: "sender",
+    fromName: "Sender",
     toEmail: "recipient@example.com",
+    task: "Shared task",
+    notes: "Task notes",
+    time: "2026-12-21T09:00",
+    priority: "medium",
+    category: { name: "Task", icon: "📝" },
+    sharedAt: "2026-12-21T08:00:00.000Z",
     status: "pending",
-    task: { title: "Shared task" },
+  }));
+  await assertSucceeds(setDoc(doc(sender, "shared_tasks/grocery-1"), {
+    fromUid: "sender",
+    fromName: "Sender",
+    toEmail: "recipient@example.com",
+    task: "🛒 Grocery List: Weekly",
+    notes: JSON.stringify([{ name: "Milk", qty: 2 }]),
+    itemType: "grocery",
+    listName: "Weekly",
+    time: "2026-12-21T08:00:00.000Z",
+    priority: "medium",
+    sharedAt: "2026-12-21T08:00:00.000Z",
+    status: "pending",
+  }));
+  await assertFails(setDoc(doc(sender, "shared_tasks/extra-field"), {
+    fromUid: "sender", fromName: "Sender", toEmail: "recipient@example.com",
+    task: "Shared task", notes: "", time: "2026-12-21T09:00",
+    priority: "medium", sharedAt: "2026-12-21T08:00:00.000Z", status: "pending",
+    privateData: "must not be shared implicitly",
   }));
   await assertSucceeds(getDoc(doc(verifiedRecipient, "shared_tasks/task-1")));
   await assertFails(getDoc(doc(unverifiedRecipient, "shared_tasks/task-1")));
   await assertFails(getDoc(doc(otherUser, "shared_tasks/task-1")));
+  await assertSucceeds(updateDoc(doc(verifiedRecipient, "shared_tasks/task-1"), { status: "accepted" }));
+  await assertFails(updateDoc(doc(verifiedRecipient, "shared_tasks/grocery-1"), { status: "declined" }));
+  await assertFails(updateDoc(doc(sender, "shared_tasks/grocery-1"), { status: "accepted" }));
 });
 
 test("shared workspace and wallet invite IDs accept legacy and hardened formats only", async () => {
