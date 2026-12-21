@@ -43,7 +43,14 @@
         }
         const totals = days.reduce((acc, d) => {
             const e = log[d];
-            if (e) { acc.steps += e.steps || 0; acc.calories += e.calories || 0; acc.activeMinutes += e.activeMinutes || 0; }
+            if (e && typeof e === 'object') {
+                const steps = Number(e.steps);
+                const calories = Number(e.calories);
+                const activeMinutes = Number(e.activeMinutes);
+                if (Number.isFinite(steps) && steps >= 0) acc.steps += steps;
+                if (Number.isFinite(calories) && calories >= 0) acc.calories += calories;
+                if (Number.isFinite(activeMinutes) && activeMinutes >= 0) acc.activeMinutes += activeMinutes;
+            }
             return acc;
         }, { steps: 0, calories: 0, activeMinutes: 0 });
         return { days, totals };
