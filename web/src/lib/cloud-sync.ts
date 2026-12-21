@@ -81,7 +81,7 @@ function removeUndefined(value: unknown): unknown {
   if (value && typeof value === "object") {
     const prototype = Object.getPrototypeOf(value);
     if (prototype !== Object.prototype && prototype !== null) return value;
-    const result: Record<string, unknown> = {};
+    const result = Object.create(null) as Record<string, unknown>;
     for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
       if (item !== undefined) result[key] = removeUndefined(item);
     }
