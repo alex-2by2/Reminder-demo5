@@ -12,6 +12,8 @@ describe('AdminController', () => {
     setUserDisabled: jest.fn(),
     listCrashReports: jest.fn(),
     listReferrals: jest.fn(),
+    recordOwnerActivity: jest.fn().mockResolvedValue({ recorded: true }),
+    listOwnerActivity: jest.fn().mockResolvedValue({ activities: [] }),
   } as unknown as AdminService;
   const controller = new AdminController(admin);
   beforeEach(() => jest.clearAllMocks());
@@ -43,4 +45,21 @@ describe('AdminController', () => {
     expect(admin.setUserDisabled).toHaveBeenCalledWith('user-2', true, 'configured-owner-id');
     expect(response).toEqual(result);
   });
+
+  it('records the owner and target before changing a user access state', async () => {
+    (admin.setUserDisabled as jest.Mock).mockResolvedValue({ uid: 'user-3', disabled: true });
+    const response = await controller.setUserDisabled('user-3', { disabled: true }, {
+      ownerSession: { ownerId: 'owner-1' },
+    } as any);
+
+    expect(admin.recordOwnerActivity).toHaveBeenCalledWith('owner-1', 'user_disable_attempted', 'user-3');
+    expect(admin.setUserDisabled).toHaveBeenCalledWith('user-3', true, 'owner-1');
+    expect(response).toEqual({ uid: 'user-3', disabled: true });
+  });
+
+  it('exposes the bounded Owner activity history endpoint', () => {
+    controller.listOwnerActivity('30');
+    expect(admin.listOwnerActivity).toHaveBeenCalledWith('30');
+  });
+
 });
