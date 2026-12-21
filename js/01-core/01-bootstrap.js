@@ -45,7 +45,20 @@
         try {
             const raw = localStorage.getItem(key);
             if (raw === null || raw === undefined) return fallback;
-            return JSON.parse(raw);
+            const parsed = JSON.parse(raw);
+            // Preserve each key's established storage contract. A corrupt object
+            // must not be treated as an empty array (or vice versa), and null
+            // entries should not reach renderers that expect records.
+            if (Array.isArray(fallback)) {
+                return Array.isArray(parsed) ? parsed.filter(item => item !== null && item !== undefined) : fallback;
+            }
+            if (fallback && typeof fallback === 'object') {
+                return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : fallback;
+            }
+            if (typeof fallback === 'string' && typeof parsed !== 'string') return fallback;
+            if (typeof fallback === 'number' && (typeof parsed !== 'number' || !Number.isFinite(parsed))) return fallback;
+            if (typeof fallback === 'boolean' && typeof parsed !== 'boolean') return fallback;
+            return parsed;
         } catch (e) {
             if (typeof globalThis !== 'undefined' && globalThis.AppLogger) {
                 globalThis.AppLogger.warn('Corrupt localStorage data reset.', key);
