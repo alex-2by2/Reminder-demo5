@@ -275,7 +275,7 @@
     function renderQuickNotes() {
         const c = document.getElementById('quickNotesList'); if(!c) return;
         const search = (document.getElementById('noteSearchInput')?.value || '').toLowerCase();
-        const notes = getQuickNotes().filter(n => !search || n.text.toLowerCase().includes(search));
+        const notes = getQuickNotes().filter(n => typeof n.text === 'string' && (!search || n.text.toLowerCase().includes(search)));
         if(!notes.length) { c.innerHTML=emptyStateHTML('📝', 'No notes yet. Add one!'); return; }
         c.innerHTML = notes.map(n => {
             const noteId = Number(n.id);
