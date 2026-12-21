@@ -15,7 +15,7 @@ type SyncArrays = {
   reminderDeletes: string[];
   habitDeletes: string[];
 };
-export type CloudSyncStatus = "connecting" | "syncing" | "synced" | "offline" | "error" | "account-mismatch";
+export type CloudSyncStatus = "connecting" | "syncing" | "synced" | "offline" | "error" | "account-mismatch" | "ownership-unverified";
 
 const CHANGE_EVENT = "easy-life:data-change";
 const LOCAL_OWNER_KEY = "easy-life:cloud-sync-owner";
@@ -45,6 +45,13 @@ function readLocalArrays(): SyncArrays {
     reminderDeletes: parseDeletes("easy-life:deleted-reminders"),
     habitDeletes: parseDeletes("easy-life:deleted-habits"),
   };
+}
+
+export function claimLocalDataForAccount(uid: string): void {
+  if (!uid.trim()) throw new Error("A signed-in account is required to claim local data.");
+  // Validate all local records before changing the ownership marker.
+  readLocalArrays();
+  localStorage.setItem(LOCAL_OWNER_KEY, uid);
 }
 
 function writeLocalArrays(arrays: SyncArrays) {
@@ -211,14 +218,15 @@ export function startCloudSync(uid: string, onStatus: (status: CloudSyncStatus) 
     const remoteUniqueId = typeof data.uniqueId === "string" ? data.uniqueId : null;
     const hasLocalData = local.reminders.length > 0 || local.habits.length > 0
       || local.reminderDeletes.length > 0 || local.habitDeletes.length > 0;
+    const localOwnerUid = localStorage.getItem(LOCAL_OWNER_KEY);
     if (!isLocalDataOwnedBy(
       uid,
-      localStorage.getItem(LOCAL_OWNER_KEY),
+      localOwnerUid,
       localUniqueId,
       remoteUniqueId,
       hasLocalData,
     )) {
-      pauseSync("account-mismatch");
+      pauseSync(localOwnerUid ? "account-mismatch" : "ownership-unverified");
       return;
     }
 
