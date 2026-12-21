@@ -888,3 +888,9 @@ test("finance summaries tolerate malformed dates and amounts", () => {
   assert.match(summary, /typeof e\.date === 'string' && e\.date\.startsWith\(ms\)/);
   assert.match(summary, /Number\.isFinite\(amount\)&&amount>=0/);
 });
+
+test("emergency contact deletion normalizes numeric identifiers", () => {
+  const source = read("js/06-lifestyle/07-emergency-contacts.js");
+  assert.match(source, /function deleteEmergencyContact\(id\)[\s\S]*?const safeId = Number\(id\)/);
+  assert.match(source, /Number\(contact\.id\) !== safeId/);
+});
