@@ -128,6 +128,11 @@ export class UsersService {
       if (!snapshots.empty) await this.deleteRefsInBatches(db, snapshots.docs.map((snapshot) => snapshot.ref));
     }
 
+    const ownerActivity = await db.collection('owner_activity').where('targetUid', '==', uid).get();
+    if (!ownerActivity.empty) {
+      await this.deleteRefsInBatches(db, ownerActivity.docs.map((snapshot) => snapshot.ref));
+    }
+
     const referralClaims = await db.collection('referral_claims').where('referrerUid', '==', uid).get();
     if (!referralClaims.empty) {
       await this.deleteRefsInBatches(db, referralClaims.docs.map((snapshot) => snapshot.ref));
