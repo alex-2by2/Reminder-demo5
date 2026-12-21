@@ -153,6 +153,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     if (mode === "register" && !acceptedTerms) return setError("Please accept the Terms and Privacy Policy to create your account.");
 
     setBusy(true);
+    if (mode !== "reset") setTermsCheckReady(false);
     try {
       await authPersistenceReady;
       if (mode === "reset") {
@@ -199,6 +200,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     setError("");
     setMessage("");
     setBusy(true);
+    setTermsCheckReady(false);
     try {
       await authPersistenceReady;
       const result = await signInWithPopup(firebaseAuth, new GoogleAuthProvider());
