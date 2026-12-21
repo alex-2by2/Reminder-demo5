@@ -9,9 +9,11 @@
     const WEBHOOK_EVENTS = ['reminder.due', 'task.completed', 'habit.checkedIn', 'expense.added', 'budget.exceeded', 'period.logged', 'any'];
 
     function validWebhookUrl(value) {
+        if (typeof value !== 'string' || !value.trim() || value.length > 2048) return false;
         try {
             const url = new URL(value);
-            return (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password;
+            return (url.protocol === 'https:' || url.protocol === 'http:') &&
+                !url.username && !url.password && Boolean(url.hostname);
         } catch (_) { return false; }
     }
 
@@ -68,7 +70,11 @@
             const response = await fetch(webhook.url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
+                body: JSON.stringify(payload),
+                credentials: 'omit',
+                redirect: 'error',
+                referrerPolicy: 'no-referrer',
+                signal: AbortSignal.timeout(10000)
             });
             if (!response.ok) status = 'failed';
         } catch (e) { status = 'failed'; }
