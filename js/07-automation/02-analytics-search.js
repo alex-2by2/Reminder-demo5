@@ -247,7 +247,7 @@
     function openTaskDepsModal() {
         const reminders = safeStorage('reminders', []);
         const active = reminders.filter(r => r.status !== 'completed' && !r.archived);
-        const makeOpts = () => active.map(r => { const taskId = Number(r.id); return Number.isSafeInteger(taskId) && taskId >= 0 ? `<option value="${taskId}">${sanitizeHTML(String(r.task||'').slice(0,40))}</option>` : ''; }).join('');
+        const makeOpts = () => active.map(r => { const taskId = Number(r.id); return Number.isFinite(taskId) && taskId >= 0 ? `<option value="${taskId}">${sanitizeHTML(String(r.task||'').slice(0,40))}</option>` : ''; }).join('');
         const blockedEl = document.getElementById('depBlockedTask');
         const requiredEl = document.getElementById('depRequiredTask');
         if (blockedEl) blockedEl.innerHTML = makeOpts();
