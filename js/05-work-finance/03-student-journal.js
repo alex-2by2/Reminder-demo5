@@ -149,7 +149,7 @@
         const search = (document.getElementById('journalSearchInput')?.value || '').toLowerCase();
         const moods = ['😄', '😊', '😐', '😔', '😢'];
         const sorted = Object.entries(entries)
-            .filter(([date, entry]) => /^\\d{4}-\\d{2}-\\d{2}$/.test(date)
+            .filter(([date, entry]) => /^\d{4}-\d{2}-\d{2}$/.test(date)
                 && entry && typeof entry === 'object' && !Array.isArray(entry)
                 && typeof entry.text === 'string')
             .sort((a, b) => b[0].localeCompare(a[0]))
