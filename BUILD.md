@@ -21,6 +21,7 @@ The dependency-free build script:
 4. Creates `dist/index.html` with one local bundle script.
 5. Copies required styles, manifest, legal pages and icons.
 6. Creates a deployment-specific `dist/sw.js` whose precache contains only files actually generated in `dist/`, then syntax-checks it and verifies every precache path exists.
+7. Derives the deployed service-worker cache version from a SHA-256 hash of every precached app-shell asset, so changed JS, CSS, HTML, manifest, icons or legal pages invalidate stale offline caches automatically.
 
 The script concatenates; it does not minify. Do not hand-edit `dist/`. Fix source files and rebuild.
 
