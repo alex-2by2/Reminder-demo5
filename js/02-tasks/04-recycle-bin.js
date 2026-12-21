@@ -18,7 +18,7 @@
     function getRecycleBin() {
         const bin = safeStorage('recycleBin', []);
         const cutoff = Date.now() - RECYCLE_BIN_RETENTION_DAYS * 86400000;
-        const kept = bin.filter(entry => entry.deletedAt >= cutoff);
+        const kept = Array.isArray(bin) ? bin.filter(entry => entry && typeof entry === 'object' && Number.isFinite(Number(entry.deletedAt)) && Number(entry.deletedAt) >= cutoff) : [];
         if (kept.length !== bin.length) {
             // Lazily purge expired entries whenever the bin is read, rather
             // than running a separate scheduled job for it.
