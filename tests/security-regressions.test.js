@@ -776,3 +776,9 @@ test("fractional reminder and shopping IDs remain valid across render and action
   assert.match(recipes, /Number\.isFinite\(itemId\)/);
   assert.match(recipes, /Number\(i\.id\) === safeId/);
 });
+
+test("recycle bin preserves fractional generated identifiers", () => {
+  const source = read("js/02-tasks/04-recycle-bin.js");
+  assert.match(source, /binId = Number\(entry\.binId\)/);
+  assert.match(source, /Number\.isFinite\(binId\) \|\| binId < 0/);
+});
