@@ -224,7 +224,7 @@
 
             <div style="background:#f2f2f7;border-radius:14px;padding:14px;">
                 <h5 style="font-size:11px;color:#8e8e93;text-transform:uppercase;font-weight:700;letter-spacing:0.5px;margin:0 0 10px;">Top Categories</h5>
-                ${topCats.map(([cat, count]) => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #e5e5ea;font-size:13px;"><span>${cat}</span><b>${count} tasks</b></div>`).join('')}
+                ${topCats.map(([cat, count]) => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #e5e5ea;font-size:13px;"><span>${sanitizeHTML(cat)}</span><b>${count} tasks</b></div>`).join('')}
             </div>`;
     }
 
