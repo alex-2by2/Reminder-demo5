@@ -73,6 +73,13 @@ describe('OwnerSessionController origin protection', () => {
     })).resolves.toEqual({ access: 'owner', ownerId: 'owner-test' });
   });
 
+  it('does not fail logout when audit persistence is unavailable', async () => {
+    recordOwnerActivity.mockRejectedValueOnce(new Error('Firestore unavailable'));
+    await expect(controller.logout(request('http://localhost:3001', '1'), {} as any))
+      .resolves.toEqual({ ok: true });
+    expect(logout).toHaveBeenCalledTimes(1);
+  });
+
   it('returns the active session owner without exposing the session token', async () => {
     await expect(controller.me({} as any)).resolves.toEqual({ access: 'owner', ownerId: 'owner-test' });
     expect(getSession).toHaveBeenCalledTimes(1);
