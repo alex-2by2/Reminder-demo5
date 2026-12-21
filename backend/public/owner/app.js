@@ -307,6 +307,8 @@
         const labels = {
           user_disable_attempted: 'Attempted to disable a user account',
           user_enable_attempted: 'Attempted to enable a user account',
+          owner_login_succeeded: 'Owner signed in successfully',
+          owner_logout_succeeded: 'Owner signed out successfully',
         };
         const card = node('article', 'report-item');
         card.appendChild(node('strong', '', labels[item.action] || 'Owner action'));
