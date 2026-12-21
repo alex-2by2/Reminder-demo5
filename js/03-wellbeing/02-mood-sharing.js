@@ -115,20 +115,32 @@
         if (!currentUser) return showToast('Login required!', 'error');
         const emailInput = document.getElementById('shareEmailInput');
         const email = emailInput?.value.trim().toLowerCase() || '';
-        if (!email || !email.includes('@')) return showToast('Enter valid email!', 'error');
+        if (!email || email.length > 254 || !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)) return showToast('Enter valid email!', 'error');
         const r = (safeStorage('reminders', [])).find(x => x.id === sharedTaskIdToShare);
         if (!r) return;
+        const task = typeof r.task === 'string' ? r.task.trim() : '';
+        const notes = typeof r.notes === 'string' ? r.notes : '';
+        const time = typeof r.time === 'string' ? r.time : '';
+        if (!task || task.length > 500 || notes.length > 8192 || !time || time.length > 40) {
+            return showToast('This task has data that is too large or invalid to share.', 'error');
+        }
+        const rawCategory = r.category && typeof r.category === 'object' && !Array.isArray(r.category) ? r.category : null;
+        const category = rawCategory ? {
+            name: String(rawCategory.name || 'Task').slice(0, 64),
+            icon: String(rawCategory.icon || '📝').slice(0, 24)
+        } : null;
+        const priority = ['low', 'medium', 'high'].includes(r.priority) ? r.priority : 'medium';
         showToast('Sharing...', 'info');
         try {
             await db.collection('shared_tasks').add({
                 fromUid:   currentUser.uid,
-                fromName:  userName || currentUser.email,
+                fromName:  String(userName || currentUser.email || 'User').slice(0, 64),
                 toEmail:   email,
-                task:      r.task,
-                notes:     r.notes || '',
-                time:      r.time,
-                priority:  r.priority || 'medium',
-                category:  r.category || null,
+                task,
+                notes,
+                time,
+                priority,
+                category,
                 sharedAt:  new Date().toISOString(),
                 status:    'pending'
             });
@@ -204,20 +216,24 @@
     // marker distinguishes it from a regular shared task on accept.
     async function shareGroceryList(email) {
         if (!currentUser) return showToast('Login required!', 'error');
-        if (!email || !email.includes('@')) return showToast('Enter a valid email!', 'error');
+        const recipientEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+        if (!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(recipientEmail) || recipientEmail.length > 254) return showToast('Enter a valid email!', 'error');
         const d = getShopData();
         const listName = document.getElementById('shopListSelect')?.value || d.activeList;
         const items = d.lists[listName];
         if (!items || !items.length) return showToast('This list is empty!', 'error');
+        if (typeof listName !== 'string' || !listName.trim() || listName.length > 80) return showToast('List name must be 80 characters or fewer to share.', 'error');
+        const notes = JSON.stringify(items.map(i => ({ name: String(i.name || '').slice(0, 200), qty: Number(i.qty) || 1 })));
+        if (notes.length > 8192) return showToast('This grocery list is too large to share.', 'error');
         try {
             await db.collection('shared_tasks').add({
                 fromUid: currentUser.uid,
-                fromName: userName || currentUser.email,
+                fromName: String(userName || currentUser.email || 'User').slice(0, 64),
                 task: '🛒 Grocery List: ' + listName,
-                notes: JSON.stringify(items.map(i => ({ name: i.name, qty: i.qty }))),
+                notes,
                 itemType: 'grocery',
-                listName: listName,
-                toEmail: email.trim().toLowerCase(),
+                listName,
+                toEmail: recipientEmail,
                 time: new Date().toISOString(),
                 priority: 'medium',
                 sharedAt: new Date().toISOString(),
