@@ -101,6 +101,12 @@ relevant text (e.g., a task description, or text you paste in) to Google's Gemin
 own server, so that Google never receives your account's direct identity alongside the request beyond what
 is inherent in the API call. See Section 3 for how this data is used.</p>
 
+<h3>1.7 Administrative Security Audit Records</h3>
+<p>When an authorized owner attempts to enable or disable a user account, we record the owner identifier,
+the action attempted, the target account UID, and the event timestamp in a restricted administrative audit
+collection. These records are available only through the authenticated Owner Console and are used for
+security, accountability, and investigation of account-access changes.</p>
+
 <h2>2. How We Use Your Information</h2>
 <ul>
   <li>To provide, maintain, and sync the App's features across your devices</li>
