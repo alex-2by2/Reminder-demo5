@@ -11,15 +11,17 @@
     }
 
     function renderKanban() {
-        const reminders = safeStorage('reminders', []);
-        const active = reminders.filter(r => !r.archived);
+        const storedReminders = safeStorage('reminders', []);
+        const active = (Array.isArray(storedReminders) ? storedReminders : []).filter(r =>
+            r && typeof r === 'object' && !Array.isArray(r) && !r.archived &&
+            Number.isSafeInteger(Number(r.id)) && Number(r.id) >= 0
+        );
         const cols = { todo: [], inprogress: [], done: [] };
 
         active.forEach(r => {
-            let col = r.kanbanCol;
-            if (!col) col = (r.status === 'completed') ? 'done' : 'todo';
-            if (r.status === 'completed') col = 'done';
-            if (!cols[col]) cols[col] = [];
+            const col = r.status === 'completed'
+                ? 'done'
+                : (['todo', 'inprogress', 'done'].includes(r.kanbanCol) ? r.kanbanCol : 'todo');
             cols[col].push(r);
         });
 
@@ -27,12 +29,16 @@
             const idSuffix = col.charAt(0).toUpperCase() + col.slice(1);
             const container = document.getElementById('kanbanCol' + idSuffix);
             const countEl = document.getElementById('kanbanCount' + idSuffix);
-            const list = cols[col] || [];
+            const list = cols[col];
             countEl.innerText = list.length;
             container.innerHTML = list.map(r => {
+                const safeId = Number(r.id);
                 const prioColor = r.priority === 'high' ? '#ff3b30' : r.priority === 'low' ? '#34c759' : '#ff9500';
-                const dateStr = r.time ? new Date(r.time).toLocaleDateString('en-IN',{day:'2-digit',month:'short'}) : '';
-                return `<div class="kanban-card" data-id="${r.id}">
+                const date = r.time ? new Date(r.time) : null;
+                const dateStr = date && Number.isFinite(date.getTime())
+                    ? date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
+                    : '';
+                return `<div class="kanban-card" data-id="${safeId}">
                     <div class="kanban-card-title"><span class="kanban-priority-dot" style="background:${prioColor};"></span>${sanitizeHTML(r.task||'')}</div>
                     <div style="font-size:10px; color:#8e8e93; margin-top:4px;">📅 ${dateStr}</div>
                 </div>`;
@@ -61,8 +67,11 @@
     }
 
     function updateKanbanCard(id, newCol) {
+        const safeId = Number(id);
+        if (!Number.isSafeInteger(safeId) || safeId < 0 || !['todo', 'inprogress', 'done'].includes(newCol)) return;
         let reminders = safeStorage('reminders', []);
-        const r = reminders.find(x => x.id === id);
+        if (!Array.isArray(reminders)) return;
+        const r = reminders.find(x => x && typeof x === 'object' && Number(x.id) === safeId);
         if (!r) return;
         r.kanbanCol = newCol;
         r.status = (newCol === 'done') ? 'completed' : 'pending';
