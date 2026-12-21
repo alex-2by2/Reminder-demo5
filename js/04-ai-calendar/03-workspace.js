@@ -78,9 +78,11 @@
     let currentProjectDetailId = null;
 
     function openProjectDetail(projectId) {
-        currentProjectDetailId = projectId;
+        const safeId = Number(projectId);
+        if (!Number.isSafeInteger(safeId) || safeId < 0) return;
+        currentProjectDetailId = safeId;
         const projects = safeStorage('projects', []);
-        const proj = projects.find(p => p.id === projectId);
+        const proj = projects.find(project => Number(project.id) === safeId);
         if (!proj) return;
         if (!proj.milestones) proj.milestones = [];
 
