@@ -805,3 +805,10 @@ test("shopping list renderer and actions reject inherited list keys and unsafe I
   assert.match(source, /Object\.prototype\.hasOwnProperty\.call\(data\.lists, list\)/);
   assert.match(source, /Number\(entry\.id\) === safeId/);
 });
+
+test("account deletion removes referral records that reference the deleted user", () => {
+  const source = read("backend/src/users/users.service.ts");
+  assert.match(source, /collection\('referral_claims'\)\.where\('referrerUid', '==', uid\)/);
+  assert.match(source, /deleteRefsInBatches\(db, referralClaims\.docs\.map/);
+  assert.match(source, /deleteRefsInBatches\(db, sharedShares\.docs\.map/);
+});
