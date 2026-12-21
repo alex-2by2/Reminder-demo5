@@ -76,6 +76,41 @@ function loadFunctionsInSandbox({ filePath, names, initialLocalStorage = {}, ext
 }
 
 
+
+test("cloud sync replaces the prior account listener and ignores stale callbacks", () => {
+  const listeners = [];
+  const db = {
+    collection: () => ({
+      doc: (uid) => ({
+        onSnapshot: (callback) => {
+          const listener = { uid, callback, unsubscribed: false };
+          listeners.push(listener);
+          return () => { listener.unsubscribed = true; };
+        },
+      }),
+    }),
+  };
+  const { context } = loadFunctionsInSandbox({
+    filePath: path.join(__dirname, "..", "js", "01-core", "03-sync-profile.js"),
+    names: ["startCloudSync", "stopCloudSync"],
+    extraContext: {
+      currentUser: { uid: "user-a" },
+      cloudSyncUnsubscribe: null,
+      db,
+    },
+  });
+  context.startCloudSync();
+  assert.strictEqual(listeners.length, 1);
+  context.currentUser = { uid: "user-b" };
+  context.startCloudSync();
+  assert.strictEqual(listeners.length, 2);
+  assert.strictEqual(listeners[0].unsubscribed, true);
+  assert.strictEqual(listeners[1].unsubscribed, false);
+  assert.doesNotThrow(() => listeners[0].callback({ exists: true, data: () => ({ userName: "Old account" }) }));
+  context.stopCloudSync();
+  assert.strictEqual(listeners[1].unsubscribed, true);
+});
+
 test("logout preserves local data when a pending cloud save fails and the user cancels", async () => {
   let signedOut = false;
   let reloaded = false;
