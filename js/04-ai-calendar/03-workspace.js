@@ -84,7 +84,7 @@
         const projects = safeStorage('projects', []);
         const proj = projects.find(project => Number(project.id) === safeId);
         if (!proj) return;
-        if (!proj.milestones) proj.milestones = [];
+        proj.milestones = Array.isArray(proj.milestones) ? proj.milestones.filter(milestone => milestone && typeof milestone === 'object') : [];
 
         document.getElementById('projectDetailTitle').innerHTML = `${sanitizeHTML(proj.emoji||'')} ${sanitizeHTML(proj.name||'')}`;
         renderProjectDetailProgress(proj);
@@ -111,10 +111,10 @@
     function renderProjectTimeline(proj) {
         const container = document.getElementById('projectTimeline');
         const reminders = safeStorage('reminders', []);
-        const tasks = reminders.filter(r => String(r.project) === String(proj.id) && !r.archived && r.time);
-        const milestones = proj.milestones || [];
+        const tasks = reminders.filter(r => String(r.project) === String(proj.id) && !r.archived && typeof r.time === 'string');
+        const milestones = Array.isArray(proj.milestones) ? proj.milestones.filter(milestone => milestone && typeof milestone === 'object') : [];
 
-        const allDates = tasks.map(t => new Date(t.time)).concat(milestones.map(m => new Date(m.date + 'T00:00:00')));
+        const allDates = tasks.map(task => new Date(task.time)).concat(milestones.map(milestone => new Date(String(milestone.date || '') + 'T00:00:00'))).filter(date => Number.isFinite(date.getTime()));
         if (allDates.length === 0) {
             container.style.width = '100%';
             container.innerHTML = '<p style="position:absolute; top:-6px; width:100%; text-align:center; font-size:12px; color:#8e8e93;">No dated tasks/milestones yet.</p>';
