@@ -2,7 +2,7 @@
 // security, a relative, etc.) with one-tap calling via tel: links. New
 // feature, not an extension of anything existing.
 
-    function getEmergencyContacts() { return safeStorage('emergencyContacts', []); }
+    function getEmergencyContacts() { const stored = safeStorage('emergencyContacts', []); return Array.isArray(stored) ? stored.filter(item => item && typeof item === 'object') : []; }
     function saveEmergencyContacts(d) { localStorage.setItem('emergencyContacts', JSON.stringify(d)); syncToCloud(); }
 
     function openEmergencyContactsModal() { renderEmergencyContacts(); openModal('emergencyContactsModal'); }
