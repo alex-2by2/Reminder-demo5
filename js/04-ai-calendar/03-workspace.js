@@ -379,7 +379,7 @@
                 throw new Error('You are not a member of this workspace.');
             }
             const id = db.collection('workspaces').doc().id;
-            const task = { id, text, done: false, addedBy: userName, addedByUid: currentUser.uid };
+            const task = { id, text, done: false, addedBy: String(userName || 'Member').slice(0, 64), addedByUid: currentUser.uid };
             await ref.collection('tasks').doc(id).set(task);
             input.value = '';
             await syncWorkspace();
