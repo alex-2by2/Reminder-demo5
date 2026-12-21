@@ -741,3 +741,15 @@ test("dependency audit checks the committed lockfiles without rewriting them", (
   assert.match(workflow, /npm audit --prefix "\$app" --json/);
   assert.doesNotMatch(workflow, /npm install --prefix "\$app" --package-lock-only/);
 });
+
+test("global search and engagement reports guard malformed text and numeric fields", () => {
+  const search = read("js/07-automation/02-analytics-search.js");
+  const engagement = read("js/07-automation/03-engagement-reports.js");
+  const settings = read("js/06-lifestyle/02-settings-core.js");
+  assert.match(search, /typeof r\.task === 'string'/);
+  assert.match(search, /typeof e\.text === 'string'/);
+  assert.match(settings, /typeof n\.text === 'string'/);
+  assert.match(engagement, /String\(a\.expiry \|\| ''\)\.localeCompare/);
+  assert.match(engagement, /Number\.isFinite\(cost\) && cost >= 0/);
+  assert.match(engagement, /Number\(w\.id\) !== safeId/);
+});
