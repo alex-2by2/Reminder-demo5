@@ -189,15 +189,21 @@ export class UsersService {
         .where('members', 'array-contains', email.toLowerCase()).get();
       for (const snapshot of memberships.docs) {
         if (snapshot.data().ownerUid === uid) continue;
-        const memberNames = snapshot.data().memberNames;
-        const nextMemberNames = memberNames && typeof memberNames === 'object' && !Array.isArray(memberNames)
-          ? { ...memberNames }
-          : {};
-        delete nextMemberNames[email.toLowerCase()];
-        await snapshot.ref.update({
-          members: FieldValue.arrayRemove(email.toLowerCase()),
-          memberNames: nextMemberNames,
-        });
+        const emailKey = email.toLowerCase();
+        if (collectionName === 'family_wallets') {
+          const memberNames = snapshot.data().memberNames;
+          const nextMemberNames = memberNames && typeof memberNames === 'object' && !Array.isArray(memberNames)
+            ? { ...memberNames }
+            : {};
+          delete nextMemberNames[emailKey];
+          await snapshot.ref.update({
+            members: FieldValue.arrayRemove(emailKey),
+            memberNames: nextMemberNames,
+          });
+        } else {
+          // Workspaces do not have a memberNames field; keep their schema minimal.
+          await snapshot.ref.update({ members: FieldValue.arrayRemove(emailKey) });
+        }
       }
     }
   }
