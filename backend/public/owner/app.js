@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const state = { user: null, apiBase: window.location.origin, owner: false, usersToken: null, usersPage: 0, crashCursor: null, crashHasMore: false, crashCount: 0, users: [], page: 'overview', authGeneration: 0 };
+  const state = { user: null, apiBase: window.location.origin, owner: false, usersToken: null, usersPage: 0, crashCursor: null, crashHasMore: false, crashCount: 0, activityCursor: null, activityHasMore: false, activityCount: 0, users: [], page: 'overview', authGeneration: 0 };
 
   function toast(message, type) {
     const item = document.createElement('div');
@@ -95,7 +95,7 @@
     if (page === 'overview') loadOverview();
     if (page === 'users' && !state.users.length) loadUsers(true);
     if (page === 'crashes') loadCrashes(false);
-    if (page === 'activity') loadActivity();
+    if (page === 'activity') loadActivity(false);
     if (page === 'referrals') loadReferrals();
   }
   function showSignedInShell(user) {
@@ -145,7 +145,7 @@
         if (state.page === 'overview') await loadOverview();
         else if (state.page === 'users') await loadUsers(true);
         else if (state.page === 'crashes') await loadCrashes(false);
-        else if (state.page === 'activity') await loadActivity();
+        else if (state.page === 'activity') await loadActivity(false);
         else if (state.page === 'referrals') await loadReferrals();
       }
       return true;
@@ -286,14 +286,23 @@
       if (!state.crashCount) $('crashList').replaceChildren(node('p', 'empty-cell', 'No crash reports found.'));
     } catch (error) { showError(error); }
   }
-  async function loadActivity() {
+  async function loadActivity(next) {
     if (!state.owner) return;
-    $('activityList').replaceChildren(node('p', 'empty-cell', 'Loading activity…'));
+    const cursor = next ? state.activityCursor : null;
+    if (!next) {
+      state.activityCursor = null;
+      state.activityHasMore = false;
+      state.activityCount = 0;
+      $('activityList').replaceChildren(node('p', 'empty-cell', 'Loading activity…'));
+    }
+    $('activityNext').disabled = true;
     try {
-      const result = await api('/api/v1/admin/activity?limit=100');
+      const query = new URLSearchParams({ limit: '50' });
+      if (cursor) query.set('cursor', cursor);
+      const result = await api('/api/v1/admin/activity?' + query.toString());
       const activities = Array.isArray(result.activities) ? result.activities : [];
       const list = $('activityList');
-      list.replaceChildren();
+      if (!next) list.replaceChildren();
       activities.forEach((item) => {
         const labels = {
           user_disable_attempted: 'Attempted to disable a user account',
@@ -308,13 +317,18 @@
         ].join(' · ')));
         list.appendChild(card);
       });
-      setText('activityCount', activities.length + ' events');
-      if (!activities.length) list.appendChild(node('p', 'empty-cell', 'No owner access-change activity has been recorded yet.'));
+      state.activityCursor = result.nextCursor || null;
+      state.activityHasMore = Boolean(state.activityCursor);
+      state.activityCount += activities.length;
+      setText('activityCount', state.activityCount + ' events loaded');
+      if (!state.activityCount) list.appendChild(node('p', 'empty-cell', 'No owner access-change activity has been recorded yet.'));
+      $('activityNext').disabled = !state.activityHasMore;
     } catch (error) {
       if (error && error.code === 'STALE_AUTH_SESSION') return;
       showError(error);
-      $('activityList').replaceChildren(node('p', 'empty-cell', 'Activity could not be loaded.'));
+      if (!next) $('activityList').replaceChildren(node('p', 'empty-cell', 'Activity could not be loaded.'));
       setText('activityCount', 'Unavailable');
+      $('activityNext').disabled = true;
     }
   }
   async function loadReferrals() {
@@ -416,7 +430,8 @@
     $('userSearch').addEventListener('input', renderUsers);
     $('crashesReload').addEventListener('click', () => loadCrashes(false));
     $('crashesNext').addEventListener('click', () => loadCrashes(true));
-    $('activityReload').addEventListener('click', loadActivity);
+    $('activityReload').addEventListener('click', () => loadActivity(false));
+    $('activityNext').addEventListener('click', () => loadActivity(true));
     $('referralsReload').addEventListener('click', loadReferrals);
   }
   bindEvents();
