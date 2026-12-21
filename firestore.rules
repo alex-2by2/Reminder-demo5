@@ -171,8 +171,25 @@ service cloud.firestore {
                     && request.auth.token.email_verified == true
                     && request.auth.token.email.lower()
                        in get(/databases/$(database)/documents/workspaces/$(code)).data.members
+                    && request.resource.data.keys().hasOnly(['id', 'text', 'done', 'addedBy', 'addedByUid'])
+                    && request.resource.data.keys().hasAll(['id', 'text', 'done', 'addedBy', 'addedByUid'])
+                    && request.resource.data.id == taskId
+                    && request.resource.data.text is string
+                    && request.resource.data.text.size() > 0
+                    && request.resource.data.text.size() <= 500
+                    && request.resource.data.done == false
+                    && request.resource.data.addedBy is string
+                    && request.resource.data.addedBy.size() <= 64
                     && request.resource.data.addedByUid == request.auth.uid;
-        allow update, delete: if request.auth != null
+        allow update: if request.auth != null
+                    && request.auth.token.email_verified == true
+                    && request.auth.token.email.lower()
+                       in get(/databases/$(database)/documents/workspaces/$(code)).data.members
+                    && (resource.data.addedByUid == request.auth.uid
+                        || get(/databases/$(database)/documents/workspaces/$(code)).data.ownerUid == request.auth.uid)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done'])
+                    && request.resource.data.done is bool;
+        allow delete: if request.auth != null
                     && request.auth.token.email_verified == true
                     && request.auth.token.email.lower()
                        in get(/databases/$(database)/documents/workspaces/$(code)).data.members
