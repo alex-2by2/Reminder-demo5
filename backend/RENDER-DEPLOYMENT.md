@@ -11,7 +11,7 @@ The repository-root `render.yaml` defines the service:
 | Service name | `reminder-demo5` |
 | Root directory | `backend` |
 | Runtime | Node.js |
-| Build command | `npm install --include=dev && npm run build` |
+| Build command | `npm ci --include=dev && npm run build` |
 | Start command | `npm run start:prod` |
 | Health check | `/health` |
 | Auto deploy | Enabled in the Blueprint |
