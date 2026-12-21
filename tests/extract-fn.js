@@ -16,7 +16,7 @@ const fs = require("node:fs");
  */
 function extractFunction(filePath, functionName) {
   const src = fs.readFileSync(filePath, "utf8");
-  const startMatch = src.match(new RegExp(`function\\s+${functionName}\\s*\\([^)]*\\)\\s*\\{`));
+  const startMatch = src.match(new RegExp(`(?:async\\s+)?function\\s+${functionName}\\s*\\([^)]*\\)\\s*\\{`));
   if (!startMatch) {
     throw new Error(`Could not find function "${functionName}" in ${filePath}`);
   }
