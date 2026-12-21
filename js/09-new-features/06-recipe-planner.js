@@ -158,7 +158,9 @@
 
     function toggleShoppingItem(id) {
         const list = getShoppingList();
-        const item = list.find(i => i.id === id);
+        const safeId = Number(id);
+        if (!Number.isFinite(safeId) || safeId < 0) return;
+        const item = list.find(i => Number(i.id) === safeId);
         if (item) item.checked = !item.checked;
         localStorage.setItem('shoppingList', JSON.stringify(list));
         syncToCloud();
@@ -188,7 +190,7 @@
         const list = getShoppingList();
         c.innerHTML = list.map(i => {
             const itemId = Number(i.id);
-            if (!Number.isSafeInteger(itemId) || itemId < 0) return '';
+            if (!Number.isFinite(itemId) || itemId < 0) return '';
             return `
             <div style="display:flex; align-items:center; gap:8px; padding:5px 0; ${i.checked ? 'opacity:0.5; text-decoration:line-through;' : ''}">
                 <input type="checkbox" ${i.checked ? 'checked' : ''} onchange="toggleShoppingItem(${itemId})">
