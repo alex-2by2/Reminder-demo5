@@ -183,9 +183,12 @@
         const cfg = getShiftConfig();
         const builder = document.getElementById('shiftPatternBuilder');
         if (!builder) return;
-        builder.innerHTML = cfg.types.map(t =>
-            `<button class="shift-type-chip" style="background:${t.color}22; color:${t.color};" onclick="addToPattern(${t.id})">${sanitizeHTML(t.icon||'')} ${sanitizeHTML(t.name||'')}</button>`
-        ).join('');
+        builder.innerHTML = cfg.types.map(t => {
+            const shiftId = Number(t.id);
+            if (!Number.isSafeInteger(shiftId) || shiftId < 0) return '';
+            const shiftColor = normalizeShiftColor(t.color);
+            return `<button class="shift-type-chip" style="background:${shiftColor}22; color:${shiftColor};" onclick="addToPattern(${shiftId})">${sanitizeHTML(t.icon||'')} ${sanitizeHTML(t.name||'')}</button>`;
+        }).join('');
         renderShiftPatternSequence();
     }
 
@@ -199,7 +202,7 @@
             container.innerHTML = cfg.pattern.map((typeId, idx) => {
                 const t = cfg.types.find(x => x.id === typeId);
                 if (!t) return '';
-                return `<span class="shift-pattern-item" style="background:${t.color};">${idx+1}. ${t.icon}<span class="remove-x" onclick="removeFromPattern(${idx})">✖</span></span>`;
+                return `<span class="shift-pattern-item" style="background:${normalizeShiftColor(t.color)};">${idx+1}. ${sanitizeHTML(String(t.icon||''))}<span class="remove-x" onclick="removeFromPattern(${idx})">✖</span></span>`;
             }).join('');
         }
         document.getElementById('shiftPatternStartDate').value = cfg.patternStart || getTodayStr();
@@ -314,11 +317,12 @@
             const isToday = dStr === todayStr;
             const isOverride = cfg.overrides[dStr] !== undefined;
             const hasNote = cfg.notes && cfg.notes[dStr];
-            let style = shift ? `background:${shift.color}22; color:${shift.color};` : '';
+            const shiftColor = shift ? normalizeShiftColor(shift.color) : '';
+            let style = shift ? `background:${shiftColor}22; color:${shiftColor};` : '';
             let cls = 'cal-day';
             if (isToday) cls += ' today';
             html += `<div class="${cls}" style="${style} position:relative;" onclick="openShiftOverride('${dStr}')">
-                ${i}${shift ? `<span style="position:absolute; bottom:2px; right:3px; font-size:9px;">${shift.icon}</span>` : ''}
+                ${i}${shift ? `<span style="position:absolute; bottom:2px; right:3px; font-size:9px;">${sanitizeHTML(String(shift.icon||''))}</span>` : ''}
                 ${isOverride ? `<span style="position:absolute; top:1px; left:3px; font-size:8px;">📌</span>` : ''}
                 ${hasNote ? `<span style="position:absolute; top:1px; right:3px; font-size:8px;">📝</span>` : ''}
             </div>`;
@@ -327,7 +331,7 @@
 
         const legend = document.getElementById('shiftCalLegend');
         legend.innerHTML = cfg.types.map(t =>
-            `<span class="shift-legend-item"><span class="shift-legend-dot" style="background:${t.color};"></span>${sanitizeHTML(t.icon||'')} ${sanitizeHTML(t.name||'')}</span>`
+            `<span class="shift-legend-item"><span class="shift-legend-dot" style="background:${normalizeShiftColor(t.color)};"></span>${sanitizeHTML(t.icon||'')} ${sanitizeHTML(t.name||'')}</span>`
         ).join('');
     }
 
@@ -339,9 +343,11 @@
         const dt = new Date(dateStr + 'T00:00:00');
         document.getElementById('shiftOverrideDateLabel').innerText = dt.toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'short'});
 
-        let html = cfg.types.map(t =>
-            `<button class="shift-override-btn" onclick="setShiftOverride(${t.id})"><span style="font-size:20px;">${sanitizeHTML(t.icon||'')}</span> ${sanitizeHTML(t.name||'')}</button>`
-        ).join('');
+        let html = cfg.types.map(t => {
+            const shiftId = Number(t.id);
+            if (!Number.isSafeInteger(shiftId) || shiftId < 0) return '';
+            return `<button class="shift-override-btn" onclick="setShiftOverride(${shiftId})"><span style="font-size:20px;">${sanitizeHTML(t.icon||'')}</span> ${sanitizeHTML(t.name||'')}</button>`;
+        }).join('');
         if (cfg.overrides[dateStr] !== undefined) {
             html += `<button class="shift-override-btn" style="color:var(--primary);" onclick="setShiftOverride('auto')">🔄 Reset to Rotation</button>`;
         }
@@ -423,7 +429,7 @@
             const c = counts[t.id] || 0;
             return `<div style="display:flex; justify-content:space-between; align-items:center; background:#f2f2f7; padding:10px 12px; border-radius:10px; margin-bottom:6px;">
                 <span style="font-size:13px;">${sanitizeHTML(t.icon||'')} ${sanitizeHTML(t.name||'')}</span>
-                <span style="font-weight:700; color:${t.color};">${c} day${c !== 1 ? 's' : ''}</span>
+                <span style="font-weight:700; color:${normalizeShiftColor(t.color)};">${c} day${c !== 1 ? 's' : ''}</span>
             </div>`;
         }).join('');
 
@@ -503,9 +509,10 @@
             const shift = getShiftForDate(dateStr);
             const label = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : date.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
             const note = cfg.notes && cfg.notes[dateStr];
-            return `<div onclick="openShiftOverride('${dateStr}')" style="display:flex; justify-content:space-between; align-items:center; background:${shift ? shift.color+'15' : '#f2f2f7'}; border-radius:10px; padding:8px 12px; cursor:pointer;">
+            const shiftColor = shift ? normalizeShiftColor(shift.color) : '#8e8e93';
+            return `<div onclick="openShiftOverride('${dateStr}')" style="display:flex; justify-content:space-between; align-items:center; background:${shift ? shiftColor+'15' : '#f2f2f7'}; border-radius:10px; padding:8px 12px; cursor:pointer;">
                 <span style="font-size:12px; font-weight:600;">${label}${note ? ' · 📝' : ''}</span>
-                <span style="font-size:12px; font-weight:700; color:${shift ? shift.color : '#8e8e93'};">${shift ? shift.icon + ' ' + shift.name + (shift.start ? ' (' + shift.start + '–' + shift.end + ')' : '') : 'Not set'}</span>
+                <span style="font-size:12px; font-weight:700; color:${shiftColor};">${shift ? sanitizeHTML(String(shift.icon||'')) + ' ' + sanitizeHTML(String(shift.name||'')) + (shift.start ? ' (' + sanitizeHTML(String(shift.start)) + '–' + sanitizeHTML(String(shift.end||'')) + ')' : '') : 'Not set'}</span>
             </div>`;
         }).join('');
     }
@@ -516,9 +523,11 @@
         const today = getTodayStr();
         document.getElementById('bulkOverrideStart').value = today;
         document.getElementById('bulkOverrideEnd').value = today;
-        document.getElementById('bulkOverrideOptions').innerHTML = cfg.types.map(t =>
-            `<button class="shift-override-btn" onclick="applyBulkShiftOverride(${t.id})"><span style="font-size:20px;">${sanitizeHTML(t.icon||'')}</span> ${sanitizeHTML(t.name||'')}</button>`
-        ).join('') + `<button class="shift-override-btn" style="color:var(--primary);" onclick="applyBulkShiftOverride('auto')">🔄 Reset to Rotation</button>`;
+        document.getElementById('bulkOverrideOptions').innerHTML = cfg.types.map(t => {
+            const shiftId = Number(t.id);
+            if (!Number.isSafeInteger(shiftId) || shiftId < 0) return '';
+            return `<button class="shift-override-btn" onclick="applyBulkShiftOverride(${shiftId})"><span style="font-size:20px;">${sanitizeHTML(t.icon||'')}</span> ${sanitizeHTML(t.name||'')}</button>`;
+        }).join('') + `<button class="shift-override-btn" style="color:var(--primary);" onclick="applyBulkShiftOverride('auto')">🔄 Reset to Rotation</button>`;
         openModal('bulkShiftOverrideModal');
     }
 
