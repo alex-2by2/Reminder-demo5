@@ -230,6 +230,13 @@
         await loadActiveWorkspace();
     }
 
+    function getActiveWorkspace() {
+        const active = safeStorage('activeWorkspace', null);
+        if (!active || typeof active !== 'object' || Array.isArray(active)
+            || typeof active.code !== 'string' || !/^[A-Z0-9]{6,12}$/.test(active.code)) return null;
+        return { ...active, name: typeof active.name === 'string' ? active.name : 'Workspace' };
+    }
+
     async function loadActiveWorkspace() {
         const active = safeStorage('activeWorkspace', null);
         if (!active) {
