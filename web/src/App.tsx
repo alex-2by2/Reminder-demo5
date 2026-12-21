@@ -34,11 +34,11 @@ function useAppData() {
 }
 
 function useInstallPrompt() {
-  const [prompt, setPrompt] = useState<Event & { prompt?: () => Promise<void>; userChoice?: Promise<{ outcome: string }> } | null>(null);
+  const [prompt, setPrompt] = useState<Event & { prompt?: () => Promise<void> } | null>(null);
   useEffect(() => {
     const onPrompt = (event: Event) => {
       event.preventDefault();
-      setPrompt(event as Event & { prompt?: () => Promise<void>; userChoice?: Promise<{ outcome: string }> });
+      setPrompt(event as Event & { prompt?: () => Promise<void> });
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
     return () => window.removeEventListener("beforeinstallprompt", onPrompt);
@@ -482,7 +482,22 @@ const tools: MoreTool[] = [
 function readMorePins(): MorePin[] {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem("morePinnedFeatures") || "[]");
-    return Array.isArray(parsed) ? (parsed as MorePin[]).slice(0, 6) : [];
+    if (!Array.isArray(parsed)) return [];
+
+    const seen = new Set<string>();
+    return parsed.filter((value): value is MorePin => {
+      if (!value || typeof value !== "object") return false;
+      const pin = value as Partial<MorePin>;
+      if (
+        typeof pin.id !== "string" || !pin.id.trim() ||
+        typeof pin.icon !== "string" ||
+        typeof pin.label !== "string" || !pin.label.trim() ||
+        typeof pin.action !== "string" || !pin.action.trim() ||
+        seen.has(pin.id)
+      ) return false;
+      seen.add(pin.id);
+      return true;
+    }).slice(0, 6);
   } catch {
     return [];
   }
