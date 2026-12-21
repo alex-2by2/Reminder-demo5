@@ -133,6 +133,9 @@ test("shared workspace and wallet invite IDs accept legacy and hardened formats 
     memberNames: { "invite-owner@example.com": "Owner" }, entries: [],
     createdAt: "2026-12-21T00:00:00.000Z", privateNotes: "not public",
   }));
+  const unverified = user("invite-unverified", "invite-unverified@example.com", false);
+  await assertFails(getDoc(doc(unverified, "workspaces/ABC234")));
+  await assertFails(getDoc(doc(unverified, "family_wallets/ABC234")));
 });
 
 test("workspace tasks require verified membership and matching creator UID", async () => {
