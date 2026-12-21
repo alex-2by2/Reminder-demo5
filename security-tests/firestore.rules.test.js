@@ -35,6 +35,14 @@ test("private user documents are owner-only and client cannot grant Pro", async 
 
   await assertSucceeds(setDoc(doc(alice, "users/alice"), { userName: "Alice" }));
   await assertSucceeds(getDoc(doc(alice, "users/alice")));
+  await assertSucceeds(updateDoc(doc(alice, "users/alice"), {
+    termsVersion: "2026-12-21",
+    termsAcceptedAt: "2026-12-21T10:00:00.000Z",
+  }));
+  await assertFails(updateDoc(doc(alice, "users/alice"), {
+    termsVersion: "2026-12-21",
+    isProUser: true,
+  }));
   await assertFails(getDoc(doc(bob, "users/alice")));
   await assertFails(setDoc(doc(alice, "users/alice"), {
     userName: "Alice",
