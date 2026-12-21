@@ -471,19 +471,29 @@
     }
 
     function deleteOvertimeEntry(id) {
-        saveOvertimeData(getOvertimeData().filter(e => e.id !== id));
+        const safeId = Number(id);
+        if (!Number.isSafeInteger(safeId) || safeId < 0) return;
+        saveOvertimeData(getOvertimeData().filter(e => Number(e.id) !== safeId));
         renderShiftSummary();
     }
 
     function renderOvertimeList(entries) {
         const c = document.getElementById('shiftOvertimeList');
         if (!c) return;
-        c.innerHTML = entries.map(e => `
+        c.innerHTML = entries.map(e => {
+            const overtimeId = Number(e.id);
+            if (!Number.isSafeInteger(overtimeId) || overtimeId < 0) return '';
+            const hours = Number(e.hours);
+            const rate = Number(e.rate);
+            const date = new Date(String(e.date || '') + 'T00:00:00');
+            const dateLabel = Number.isFinite(date.getTime()) ? date.toLocaleDateString('en-IN',{day:'2-digit',month:'short'}) : 'Date unavailable';
+            return `
             <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0; font-size:11px;">
-                <span>${new Date(e.date+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short'})} — ${e.hours}h${e.rate ? ' @ ₹'+e.rate+'/hr' : ''}</span>
-                <span onclick="deleteOvertimeEntry(${e.id})" style="color:#ff3b30; cursor:pointer;">✖</span>
+                <span>${dateLabel} — ${Number.isFinite(hours) && hours >= 0 ? hours : 0}h${Number.isFinite(rate) && rate > 0 ? ' @ ₹'+rate+'/hr' : ''}</span>
+                <span onclick="deleteOvertimeEntry(${overtimeId})" style="color:#ff3b30; cursor:pointer;">✖</span>
             </div>
-        `).join('') || '<span style="font-size:11px; color:#8e8e93;">No overtime logged this month.</span>';
+        `;
+        }).join('') || '<span style="font-size:11px; color:#8e8e93;">No overtime logged this month.</span>';
     }
 
     function addShiftIncomeToFinance() {
