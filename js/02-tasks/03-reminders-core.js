@@ -90,7 +90,9 @@
     }
 
     function editReminder(id) {
-        const reminder = (safeStorage("reminders", [])).find(r => r.id === id);
+        const safeId = Number(id);
+        if (!Number.isFinite(safeId) || safeId < 0) return;
+        const reminder = safeStorage("reminders", []).find(r => Number(r.id) === safeId);
         if (reminder) {
             window._editMode = true;
             document.getElementById("taskInput").value = reminder.task;
@@ -114,7 +116,8 @@
             }
 
             document.getElementById("subtasksContainer").innerHTML = "";
-            if(reminder.subtasks) reminder.subtasks.forEach(sub => addSubtaskField(sub.text, sub.done));
+            const subtasks = Array.isArray(reminder.subtasks) ? reminder.subtasks.filter(sub => sub && typeof sub === 'object') : [];
+            subtasks.forEach(sub => addSubtaskField(String(sub.text || ''), sub.done === true));
             
                        if((reminder.repeat === 'custom' || reminder.repeat === 'hourly') && reminder.customRepeat) { 
                 document.getElementById("customRepeatUI").style.display = "block"; 
@@ -457,7 +460,7 @@
                         if (!reminder.notified) { 
                             playAlarm(); 
                             speakAlarm(reminder.task); 
-                            showPushNotification(reminder.task, (reminder.notes||'').replace(/<[^>]*>/g,'') || 'Time to complete this task!', reminder.id, reminder.priority);
+                            showPushNotification(reminder.task, (typeof reminder.notes === 'string' ? reminder.notes.replace(/<[^>]*>/g,'') : '') || 'Time to complete this task!', reminder.id, reminder.priority);
                             sendWebhookNotification(reminder);
                             reminder.notified = true; 
                             remsToSave = true; 
