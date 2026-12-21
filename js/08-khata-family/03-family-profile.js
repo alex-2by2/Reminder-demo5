@@ -79,13 +79,15 @@
 
         // Try to fetch name from Firestore
         if (typeof db !== 'undefined') {
-            db.collection('public_profiles').where('uniqueId', '==', id).get().then(snap => {
-                if (!snap.empty) {
+            db.collection('public_profiles').where('uniqueId', '==', id).limit(2).get().then(snap => {
+                if (snap.size === 1) {
                     const data = snap.docs[0].data();
                     const updated = getFamilyMembers().map(m => m.id === id ? {...m, name: data.userName || nameGuess, status: 'connected'} : m);
                     saveFamilyMembers(updated);
                     renderFamilyMembersList();
                     showToast('Connected with ' + (data.userName || 'member') + '! 🎉', 'success');
+                } else if (snap.size > 1) {
+                    showToast('This ID is duplicated. Ask the member to share their current ID.', 'error');
                 } else {
                     showToast('ID added (member not found in DB)', 'info');
                 }
