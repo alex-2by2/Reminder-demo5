@@ -308,7 +308,7 @@
             document.getElementById('workspaceMemberCount').innerText = (data.members||[]).length;
             const tasksRef = db.collection('workspaces').doc(active.code).collection('tasks');
             const taskSnapshot = await tasksRef.get();
-            let tasks = taskSnapshot.docs.map(taskDoc => ({ id: taskDoc.id, ...taskDoc.data() }));
+            let tasks = taskSnapshot.docs.map(taskDoc => ({ ...(taskDoc.data() || {}), id: taskDoc.id }));
             if (!taskSnapshot.size && Array.isArray(data.tasks) && data.tasks.length) {
                 const batch = db.batch();
                 data.tasks.forEach(task => batch.set(tasksRef.doc(String(task.id)), task));
