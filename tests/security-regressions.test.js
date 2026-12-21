@@ -705,3 +705,11 @@ test("shift configuration normalizes malformed types patterns overrides and remi
   assert.match(source, /Object\.fromEntries\(Object\.entries\(stored\.overrides\)/);
   assert.match(source, /reminderMinutes <= 1440/);
 });
+
+test("smart notification settings validate booleans and 24-hour time values", () => {
+  const source = read("js/08-khata-family/03-family-profile.js");
+  assert.match(source, /const validTime = value => typeof value === 'string'/);
+  assert.match(source, /quietFrom: validTime\(stored\.quietFrom\)/);
+  assert.match(source, /quietTo: validTime\(stored\.quietTo\)/);
+  assert.match(source, /morning: typeof stored\.morning === 'boolean'/);
+});
