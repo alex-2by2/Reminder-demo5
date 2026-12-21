@@ -465,3 +465,12 @@ test("print report renders only normalized numeric habit streaks", () => {
   assert.match(source, /const streakValue = Number\(h\.streak\)/);
   assert.doesNotMatch(source, /\$\{h\.streak\|\|0\}/);
 });
+
+test("fitness and widget dashboards normalize numeric metrics and reject inherited widget keys", () => {
+  const fitness = read("js/09-new-features/03-fitness-log.js");
+  const widgets = read("js/09-new-features/05-widget-page.js");
+  assert.match(fitness, /const steps = Number\(e\.steps\)/);
+  assert.match(fitness, /Number\.isFinite\(calories\)/);
+  assert.match(widgets, /hasOwnProperty\.call\(AVAILABLE_WIDGETS, k\)/);
+  assert.match(widgets, /Number\.isFinite\(Number\(h\.streak\)\)/);
+});
