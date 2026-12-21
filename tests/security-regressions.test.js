@@ -1138,3 +1138,12 @@ test("grocery sharing closes the dialog only after a successful share", () => {
   assert.match(source, /if \(shared\) closeModal\('shareTaskModal'\)/);
   assert.match(source, /return true;[\s\S]*?return false;/);
 });
+
+
+test("shift configuration validates persisted time strings before reminder generation", () => {
+  const source = read("js/05-work-finance/01-shifts.js");
+  assert.match(source, /function validShiftTime\(value\)/);
+  assert.match(source, /start: start && end \? start : null/);
+  assert.match(source, /end: start && end \? end : null/);
+  assert.match(source, /Number\.isInteger\(reminder\) && reminder >= 0 && reminder <= 1440/);
+});
