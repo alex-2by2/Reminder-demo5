@@ -357,3 +357,12 @@ test("shared workspace task IDs are validated and never interpolated into inline
   assert.doesNotMatch(source, /onchange="toggleWorkspaceTask\('\$\{t\.id\}'\)"/);
   assert.doesNotMatch(source, /onclick="deleteWorkspaceTask\('\$\{t\.id\}'\)"/);
 });
+
+test("every shift schedule renderer uses validated colors and escaped labels", () => {
+  const source = read("js/05-work-finance/01-shifts.js");
+  assert.match(source, /normalizeShiftColor\(shift\.color\)/);
+  assert.match(source, /normalizeShiftColor\(t\.color\)/);
+  assert.match(source, /sanitizeHTML\(String\(shift\.name\|\|''\)\)/);
+  assert.doesNotMatch(source, /background:\$\{t\.color\}/);
+  assert.doesNotMatch(source, /color:\$\{shift\.color\}/);
+});
