@@ -30,20 +30,25 @@
             return d.toISOString().split('T')[0];
         });
 
-        const recentMoods = last7.map(d => moodLog[d]).filter(m => m !== undefined);
+        const recentMoods = last7.map(d => Number(moodLog[d])).filter(m => Number.isInteger(m) && m >= 0 && m < moodData.length);
         const avgMoodIdx = recentMoods.length ? recentMoods.reduce((a, b) => a + b, 0) / recentMoods.length : null;
 
-        const recentSleep = last7.map(d => sleepLog[d]).filter(h => h !== undefined && h > 0);
+        const recentSleep = last7.map(d => Number(sleepLog[d])).filter(h => Number.isFinite(h) && h > 0 && h <= 24);
         const avgSleep = recentSleep.length ? (recentSleep.reduce((a, b) => a + b, 0) / recentSleep.length) : null;
 
-        const dueToday = meds.filter(m => (m.freq || 'daily') !== 'sos');
+        const dueToday = meds.filter(m => m && (m.freq || 'daily') !== 'sos');
         const takenToday = dueToday.filter(m => m.takenDate === today).length;
 
-        const todayWater = (waterDate === today) ? waterCount : 0;
+        const moodValue = Number(moodLog[today]);
+        const todayMood = Number.isInteger(moodValue) && moodValue >= 0 && moodValue < moodData.length ? moodValue : undefined;
+        const sleepValue = Number(sleepLog[today]);
+        const todaySleep = Number.isFinite(sleepValue) && sleepValue > 0 && sleepValue <= 24 ? sleepValue : undefined;
+        const waterValue = Number(waterCount);
+        const todayWater = waterDate === today && Number.isFinite(waterValue) ? Math.max(0, Math.min(WATER_GOAL_CUPS + 4, waterValue)) : 0;
 
         return {
-            todayMood: moodLog[today], avgMoodIdx, moodDaysLogged: recentMoods.length,
-            todaySleep: sleepLog[today], avgSleep,
+            todayMood, avgMoodIdx, moodDaysLogged: recentMoods.length,
+            todaySleep, avgSleep,
             todayWater, waterGoal: WATER_GOAL_CUPS,
             medsTaken: takenToday, medsDue: dueToday.length
         };
