@@ -95,7 +95,7 @@ export class AdminService {
   async listCrashReports(limitValue?: string, cursor?: string) {
     const limit = this.parseLimit(limitValue, DEFAULT_PAGE_SIZE);
     const db = this.firebase.getFirestore();
-    let query = db.collection('crash_reports').orderBy('ts', 'desc').limit(limit);
+    let query = db.collection('crash_reports').orderBy('ts', 'desc').limit(limit + 1);
     if (cursor) {
       const cursorId = this.decodeCursor(cursor);
       const cursorDoc = await db.collection('crash_reports').doc(cursorId).get();
@@ -103,7 +103,9 @@ export class AdminService {
       query = query.startAfter(cursorDoc);
     }
     const snapshot = await query.get();
-    const reports = snapshot.docs.map((doc) => {
+    const hasMore = snapshot.docs.length > limit;
+    const pageDocs = snapshot.docs.slice(0, limit);
+    const reports = pageDocs.map((doc) => {
       const data = doc.data() || {};
       const report: Record<string, unknown> = { id: doc.id };
       for (const field of CRASH_REPORT_FIELDS) {
@@ -113,7 +115,7 @@ export class AdminService {
       }
       return report;
     });
-    const last = snapshot.docs[snapshot.docs.length - 1];
+    const last = pageDocs[pageDocs.length - 1];
     return {
       reports,
       nextCursor: hasMore && last ? Buffer.from(last.id, 'utf8').toString('base64url') : null,
