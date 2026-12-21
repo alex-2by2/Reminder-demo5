@@ -901,3 +901,11 @@ test("reward deletion and redemption normalize reward identifiers", () => {
   assert.match(source, /function redeemReward\(id\)[\s\S]*?const safeId = Number\(id\)/);
   assert.match(source, /Number\(item\.id\) === safeId/);
 });
+
+test("family wallet normalizes shared members entries and balance maps", () => {
+  const source = read("js/09-new-features/02-family-wallet.js");
+  assert.match(source, /members: Array\.isArray\(rawData\.members\)/);
+  assert.match(source, /entries: Array\.isArray\(rawData\.entries\)/);
+  assert.match(source, /const paid = Object\.create\(null\), fairShare = Object\.create\(null\)/);
+  assert.match(source, /Number\.isFinite\(amount\) \|\| amount < 0/);
+});
