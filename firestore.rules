@@ -124,6 +124,7 @@ service cloud.firestore {
                     ])
                     && request.resource.data.fromUid == request.auth.uid
                     && request.resource.data.fromName is string
+                    && request.resource.data.fromName.size() > 0
                     && request.resource.data.fromName.size() <= 64
                     && request.resource.data.toEmail is string
                     && request.resource.data.toEmail.size() <= 254
@@ -136,9 +137,11 @@ service cloud.firestore {
                     && request.resource.data.notes is string
                     && request.resource.data.notes.size() <= 8192
                     && request.resource.data.time is string
+                    && request.resource.data.time.size() > 0
                     && request.resource.data.time.size() <= 40
                     && request.resource.data.priority in ['low', 'medium', 'high']
                     && request.resource.data.sharedAt is string
+                    && request.resource.data.sharedAt.size() > 0
                     && request.resource.data.sharedAt.size() <= 40
                     && request.resource.data.status == 'pending'
                     && (!('category' in request.resource.data)
