@@ -953,3 +953,12 @@ test("legacy family wallet migration validates Firestore entry document IDs", ()
   assert.match(source, /entry && typeof entry === 'object'/);
   assert.match(source, /\^\[A-Za-z0-9_-\]\{1,128\}\$/);
 });
+
+test("project list deletion and detail lookup normalize project IDs", () => {
+  const projects = read("js/03-wellbeing/01-notifications-projects.js");
+  const workspace = read("js/04-ai-calendar/03-workspace.js");
+  assert.match(projects, /function deleteProject\(id\)[\s\S]*?const safeId = Number\(id\)/);
+  assert.match(projects, /Number\(project\.id\) !== safeId/);
+  assert.match(workspace, /function openProjectDetail\(projectId\)[\s\S]*?const safeId = Number\(projectId\)/);
+  assert.match(workspace, /Number\(project\.id\) === safeId/);
+});
