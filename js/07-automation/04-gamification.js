@@ -30,7 +30,7 @@
     }
 
     // --- Rewards (user-defined, redeemable with coins) ---
-    function getRewards() { return safeStorage('rewards', []); }
+    function getRewards() { const stored = safeStorage('rewards', []); return Array.isArray(stored) ? stored.filter(item => item && typeof item === 'object') : []; }
     function saveRewards(d) { localStorage.setItem('rewards', JSON.stringify(d)); syncToCloud(); }
 
     function addReward() {
