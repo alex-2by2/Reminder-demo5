@@ -128,19 +128,52 @@ service cloud.firestore {
                     && request.resource.data.toEmail is string
                     && request.resource.data.toEmail.size() <= 254
                     && request.resource.data.toEmail == request.resource.data.toEmail.lower()
-                    && request.resource.data.toEmail.matches('^[^@ ]+@[^@ ]+\\.[^@ ]+
+                    && request.resource.data.toEmail.matches('.*@.*')
+                    && !request.resource.data.toEmail.matches('.* .*')
+                    && request.resource.data.task is string
+                    && request.resource.data.task.size() > 0
+                    && request.resource.data.task.size() <= 500
+                    && request.resource.data.notes is string
+                    && request.resource.data.notes.size() <= 8192
+                    && request.resource.data.time is string
+                    && request.resource.data.time.size() <= 40
+                    && request.resource.data.priority in ['low', 'medium', 'high']
+                    && request.resource.data.sharedAt is string
+                    && request.resource.data.sharedAt.size() <= 40
+                    && request.resource.data.status == 'pending'
+                    && (!('category' in request.resource.data)
+                        || request.resource.data.category == null
+                        || (request.resource.data.category is map
+                            && request.resource.data.category.keys().hasOnly(['name', 'icon'])
+                            && request.resource.data.category.keys().hasAll(['name', 'icon'])
+                            && request.resource.data.category.name is string
+                            && request.resource.data.category.name.size() <= 64
+                            && request.resource.data.category.icon is string
+                            && request.resource.data.category.icon.size() <= 24))
+                    && (!('itemType' in request.resource.data)
+                        || (request.resource.data.itemType == 'grocery'
+                            && 'listName' in request.resource.data))
+                    && (!('listName' in request.resource.data)
+                        || (request.resource.data.itemType == 'grocery'
+                            && request.resource.data.listName is string
+                            && request.resource.data.listName.size() > 0
+                            && request.resource.data.listName.size() <= 80));
 
-    // ------------------------------------------------------------------------
-    // workspaces/{code} — shared task lists, keyed by an invite code rather
-    // than a uid. Reading a single doc by its (unguessable, randomly
-    // generated) code is how joining works, so `get` is allowed for any
-    // signed-in user — but `list` is explicitly denied so nobody can browse
-    // every workspace that exists. Updates require you to already be a
-    // member, OR to be joining (your email appears in the NEW member list).
-    //
-    // Tasks live in a member-scoped subcollection. Parent-document writes
-    // cannot replace the task array, and joining is limited to member metadata.
-    // ------------------------------------------------------------------------
+      allow read: if request.auth != null
+                  && request.auth.token.email_verified == true
+                  && resource.data.toEmail == request.auth.token.email.lower();
+
+      // Recipient may only accept a pending share; the sender and payload remain immutable.
+      allow update: if request.auth != null
+                    && request.auth.token.email_verified == true
+                    && resource.data.toEmail == request.auth.token.email.lower()
+                    && resource.data.status == 'pending'
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+                    && request.resource.data.status == 'accepted';
+
+      allow delete: if false; // not used by the app
+    }
+
     match /workspaces/{code} {
       allow get: if request.auth != null && request.auth.token.email_verified == true && code.matches('^[A-HJ-NP-Z2-9]{6}([A-HJ-NP-Z2-9]{6})?$');
       allow list: if false;
