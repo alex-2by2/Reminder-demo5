@@ -629,3 +629,11 @@ test("local feature stores reject malformed collection containers and calendar d
   assert.match(lifeAdmin, /trips:Array\.isArray\(stored\.trips\)/);
   assert.match(planning, /\\^\\d\{4\}-\\d\{2\}-\\d\{2\}\$/);
 });
+
+test("account deletion removes a user's shared workspace and wallet contributions in bounded batches", () => {
+  const source = read("backend/src/users/users.service.ts");
+  assert.match(source, /collectionGroup\('tasks'\)\.where\('addedByUid', '==', uid\)/);
+  assert.match(source, /collectionGroup\('entries'\)\.where\('paidByUid', '==', uid\)/);
+  assert.match(source, /offset \+= 450/);
+  assert.match(source, /deleteRefsInBatches\(db, contributionRefs\)/);
+});
