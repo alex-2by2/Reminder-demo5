@@ -64,5 +64,5 @@ A passing build or CI run is not by itself permission to deploy Firebase Functio
 - [ ] Replace the liability/limitation-of-liability placeholder with jurisdiction-reviewed language.
 - [ ] Replace the Privacy Policy's material-change notification placeholder and verify every data-retention, backup, analytics, and third-party-processing statement against the live configuration.
 - [ ] Have the Terms and Privacy Policy reviewed by qualified counsel before public release. Keep `CURRENT_TERMS_VERSION` and the React `TERMS_VERSION` synchronized whenever approved legal text materially changes.
-- [ ] Confirm whether Owner announcement history, Owner activity log, and message forwarding are in scope for this repository. They are not implemented in the current NestJS Owner Console or backend API; do not display fabricated records.
+- [ ] Implement and verify the requested Owner announcement history, Owner activity log, and message-forwarding workflows, including persistent records, authorization boundaries, delivery/error status, and Telegram integration where applicable. These are not implemented in the current NestJS Owner Console or backend API; do not display fabricated records.
 - [ ] Do not promote the React dashboard preview as a live Owner Console: `dashboard/` is illustrative and not connected to production business records.
