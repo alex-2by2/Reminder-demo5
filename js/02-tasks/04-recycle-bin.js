@@ -74,7 +74,7 @@
         const bin = getRecycleBin();
         c.innerHTML = bin.map(entry => {
             const binId = Number(entry.binId);
-            if (!Number.isSafeInteger(binId) || binId < 0) return '';
+            if (!Number.isFinite(binId) || binId < 0) return '';
             if (!entry || typeof entry !== 'object' || !entry.item || typeof entry.item !== 'object') return '';
             if (entry.type !== 'habit' && entry.type !== 'reminder') return '';
             const deletedAt = Number(entry.deletedAt);
