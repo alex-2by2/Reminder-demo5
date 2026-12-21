@@ -14,7 +14,7 @@ import { doc, getDoc, setDoc } from "firebase/firestore";
 import { AlertCircle, CheckCircle2, LogOut, Mail, ShieldCheck, Sparkles } from "lucide-react";
 import { Button, Card, Input } from "./ui";
 import { firebaseAuth, firestore, authPersistenceReady } from "../lib/firebase";
-import { isValidEmail, normalizeEmail, passwordStrengthScore } from "../lib/auth-utils";
+import { isValidEmail, needsTermsAcceptance, normalizeEmail, passwordStrengthScore } from "../lib/auth-utils";
 
 const TERMS_VERSION = "2026-12-21";
 
@@ -119,7 +119,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
             const profile = await getDoc(doc(firestore, "users", nextUser.uid));
             if (active && generation === authGeneration && firebaseAuth.currentUser?.uid === nextUser.uid) {
               setProfileReady(profile.exists());
-              setNeedsTermsConsent(profile.exists() && profile.data().termsVersion !== TERMS_VERSION);
+              setNeedsTermsConsent(profile.exists() && needsTermsAcceptance(profile.data().termsVersion, TERMS_VERSION));
               setTermsCheckReady(true);
               if (!profile.exists()) setError("Your account profile could not be found. Sign out and contact support so existing data can be checked safely.");
             }
