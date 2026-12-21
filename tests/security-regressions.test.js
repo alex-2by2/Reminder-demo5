@@ -521,3 +521,15 @@ test("ledger party and entry IDs are validated before inline actions", () => {
   assert.match(source, /const entryId = Number\(e\.id\)/);
   assert.match(source, /deleteKhataEntry\(\$\{entryId\}\)/);
 });
+
+test("untrusted persisted maps are copied without Object.assign prototype setters", () => {
+  const config = read("js/00-foundation/01-config.js");
+  const bootstrap = read("js/01-core/01-bootstrap.js");
+  const wallet = read("js/09-new-features/02-family-wallet.js");
+  const cloudSync = read("web/src/lib/cloud-sync.ts");
+  assert.match(config, /\.\.\.loadStoredFlags\(\)/);
+  assert.match(bootstrap, /const fixed = \{ \.\.\.r \}/);
+  assert.match(wallet, /\.\.\.\(data\.memberNames \|\| \{\}\)/);
+  assert.match(wallet, /const normalized = \{ \.\.\.data, entries \}/);
+  assert.match(cloudSync, /Object\.create\(null\)/);
+});
