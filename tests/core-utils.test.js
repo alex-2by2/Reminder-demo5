@@ -179,3 +179,14 @@ test("migration never throws, even if stored reminders JSON is corrupt", () => {
   );
   assert.doesNotThrow(() => context.migrateToV2_normalizeReminders());
 });
+
+test("safeStorage preserves fallback collection shapes and filters null records", () => {
+  const { context } = loadFunctionsInSandbox(["safeStorage"], {
+    "expected-array": JSON.stringify({ wrong: "shape" }),
+    "expected-object": JSON.stringify(["wrong", "shape"]),
+    "records": JSON.stringify([null, { id: 1 }, undefined]),
+  });
+  assert.strictEqual(JSON.stringify(context.safeStorage("expected-array", [])), "[]");
+  assert.strictEqual(JSON.stringify(context.safeStorage("expected-object", {})), "{}");
+  assert.strictEqual(JSON.stringify(context.safeStorage("records", [])), '[{"id":1}]');
+});
