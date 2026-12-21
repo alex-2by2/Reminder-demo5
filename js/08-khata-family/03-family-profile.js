@@ -167,18 +167,6 @@
         return nowMins >= fromMins || nowMins < toMins; // overnight
     }
 
-    // Override showPushNotification to respect quiet hours
-    const _origShowPush = typeof showPushNotification === 'function' ? showPushNotification : null;
-    if (_origShowPush) {
-        window.showPushNotification = function(title, body) {
-            if (isQuietHours()) {
-                if (window.AppLogger) window.AppLogger.log('Quiet hours suppressed notification.', title);
-                return;
-            }
-            _origShowPush(title, body);
-        };
-    }
-
     // OFFLINE BACKGROUND SYNC: handled by the consolidated online/offline
     // listener in js/01-core/02-navigation-auth.js (this file used to
     // register its own third copy — see CHANGELOG.md — which meant
@@ -425,7 +413,6 @@
     // ============================================================
     // INIT: Run all startup checks
     // ============================================================
-    const _origCheckMorning = typeof checkMorningBriefing === 'function' ? checkMorningBriefing : null;
     document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => {
             updateNotifBadge();
