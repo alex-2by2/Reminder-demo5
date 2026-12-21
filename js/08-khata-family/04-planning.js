@@ -92,7 +92,7 @@
         const sel = document.getElementById('habitCalSelect');
         selectedHabitId = sel ? Number(sel.value) : null;
         const habits = safeStorage('habits', []);
-        const habit = habits.find(h => Number(h.id) === selectedHabitId);
+        const habit = habits.find(h => h && typeof h === 'object' && Number(h.id) === selectedHabitId);
 
         const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
         const displayEl = document.getElementById('habitCalMonthDisplay');
