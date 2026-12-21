@@ -24,7 +24,9 @@
     }
 
     function deleteEmergencyContact(id) {
-        saveEmergencyContacts(getEmergencyContacts().filter(c => c.id !== id));
+        const safeId = Number(id);
+        if (!Number.isSafeInteger(safeId) || safeId < 0) return;
+        saveEmergencyContacts(getEmergencyContacts().filter(contact => Number(contact.id) !== safeId));
         renderEmergencyContacts();
     }
 
