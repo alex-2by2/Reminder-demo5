@@ -1116,3 +1116,12 @@ test("widget rendering normalizes persisted streak, expense, and step values", (
   assert.match(source, /Number\.isSafeInteger\(steps\) && steps >= 0/);
   assert.match(source, /safeSteps\.toLocaleString/);
 });
+
+
+test("journal rendering validates stored entries, tags, and date-key handlers", () => {
+  const source = read("js/05-work-finance/03-student-journal.js");
+  assert.match(source, /typeof entry\.text === 'string'/);
+  assert.match(source, /Array\.isArray\(entry\.tags\)/);
+  assert.match(source, /const safeDate = escInline\(date\)/);
+  assert.match(source, /Number\.isInteger\(moodIndex\)/);
+});
