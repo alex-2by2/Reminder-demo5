@@ -131,17 +131,23 @@ their own security and privacy commitments:</p>
   <li><b>Razorpay:</b> processes the one-time Pro checkout. We receive payment identifiers, amount,
   currency, and payment status for server-side verification and billing history; payment credentials are
   handled by Razorpay through its checkout experience.</li>
+  <li><b>MongoDB Atlas:</b> stores profile and reminder records handled by the NestJS consumer API.
+  API access is scoped to the Firebase UID verified by the server.</li>
+  <li><b>Render:</b> hosts the NestJS consumer API and Owner Console.</li>
   <li><b>User-configured webhooks:</b> when you enable a webhook, the selected app event and its associated
   payload are sent to the HTTP(S) endpoint you provide. That endpoint is operated by you or the third party
   you choose; its own privacy and security practices apply. You can disable or delete a webhook in the App.</li>
 </ul>
 
 <h2>4. Data Storage &amp; Security</h2>
-<p>Most of your data is stored locally on your device (via browser local storage). If you're signed in, your
-data also syncs to Google Cloud Firestore so it's available across your devices. Access to your cloud data
-is restricted by server-side security rules so that, with the exception of the limited leaderboard/lookup
-fields described in Section 1.4, only you can read or write your own stored data. Data is transmitted over
-HTTPS. No system is perfectly secure, and we cannot guarantee absolute security.</p>
+<p>The production PWA stores most app data locally on your device (via browser local storage) and
+syncs signed-in user data to Google Cloud Firestore. The separate NestJS consumer API also provides
+MongoDB-backed profile/reminder endpoints; records sent to those endpoints are stored in MongoDB Atlas and
+scoped to the Firebase UID verified by the server. The Owner Console is hosted separately from the consumer
+login and is restricted to authorized owners. Firestore access is controlled by server-side security rules;
+with the exception of the limited leaderboard/lookup fields described in Section 1.4, only you can read or
+write your own stored Firestore data. Data is transmitted over HTTPS. No system is perfectly secure, and
+we cannot guarantee absolute security.</p>
 
 <h2>5. Your Choices &amp; Rights</h2>
 <ul>
