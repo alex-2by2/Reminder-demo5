@@ -735,3 +735,9 @@ test("Render API deployment installs the exact locked dependency graph", () => {
   const render = read("render.yaml");
   assert.match(render, /buildCommand: npm ci --include=dev && npm run build/);
 });
+
+test("dependency audit checks the committed lockfiles without rewriting them", () => {
+  const workflow = read(".github/workflows/static.yml");
+  assert.match(workflow, /npm audit --prefix "\$app" --json/);
+  assert.doesNotMatch(workflow, /npm install --prefix "\$app" --package-lock-only/);
+});
