@@ -17,8 +17,8 @@
         const d = getKhataData();
         const safePartyId = Number(partyId);
         const entries = d.entries.filter(e => Number(e.partyId) === safePartyId);
-        const gave = entries.filter(e => e.type === 'gave').reduce((s,e) => s + Number(e.amount), 0);
-        const got = entries.filter(e => e.type === 'got').reduce((s,e) => s + Number(e.amount), 0);
+        const gave = entries.filter(e => e.type === 'gave').reduce((sum,e) => { const amount=Number(e.amount); return sum+(Number.isFinite(amount)&&amount>=0?amount:0); }, 0);
+        const got = entries.filter(e => e.type === 'got').reduce((sum,e) => { const amount=Number(e.amount); return sum+(Number.isFinite(amount)&&amount>=0?amount:0); }, 0);
         return gave - got;
     }
 
