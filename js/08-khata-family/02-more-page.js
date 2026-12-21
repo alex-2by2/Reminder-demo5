@@ -313,7 +313,7 @@
             return `<tr>
                 <td style="padding:8px;border-bottom:1px solid #eee;">${sanitizeHTML(r.task||'')}</td>
                 <td style="padding:8px;border-bottom:1px solid #eee;text-align:center;">${dt}</td>
-                <td style="padding:8px;border-bottom:1px solid #eee;text-align:center;">${r.priority||'medium'}</td>
+                <td style="padding:8px;border-bottom:1px solid #eee;text-align:center;">${sanitizeHTML(String(r.priority||'medium'))}</td>
                 <td style="padding:8px;border-bottom:1px solid #eee;text-align:center;">[ ]</td>
             </tr>`;
         }).join('');
@@ -338,7 +338,7 @@
         </style></head><body>
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #007aff;padding-bottom:12px;margin-bottom:16px;">
             <div><h1>Easy Life Tools</h1><p style="margin:4px 0 0;color:#8e8e93;font-size:13px;">${dateStr}</p></div>
-            <div style="text-align:right;font-size:12px;color:#8e8e93;">${userName||'User'}</div>
+            <div style="text-align:right;font-size:12px;color:#8e8e93;">${sanitizeHTML(userName||'User')}</div>
         </div>
         <div class="summary">
             <div class="stat-box"><div class="stat-num">${reminders.length}</div><div class="stat-lbl">Total Tasks</div></div>
