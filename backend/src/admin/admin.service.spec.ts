@@ -325,6 +325,16 @@ describe('AdminService', () => {
     expect(add).toHaveBeenCalledTimes(1);
   });
 
+  it('rejects malformed Owner activity cursors', async () => {
+    const limit = jest.fn(() => ({ get: jest.fn() }));
+    const orderBy = jest.fn(() => ({ limit }));
+    firebase.getFirestore.mockReturnValue({ collection: () => ({ orderBy }) });
+
+    await expect(service.listOwnerActivity('10', 'bad!')).rejects.toThrow(BadRequestException);
+    expect(orderBy).toHaveBeenCalledWith('createdAt', 'desc');
+    expect(limit).toHaveBeenCalledWith(11);
+  });
+
   it('lists a bounded Owner activity history using an explicit field allowlist', async () => {
     const docs = [{
       id: 'activity-1',
