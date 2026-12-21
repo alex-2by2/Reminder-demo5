@@ -15,3 +15,7 @@ export function passwordStrengthScore(password: string) {
 export function isValidEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail(value));
 }
+
+export function needsTermsAcceptance(storedVersion: unknown, currentVersion: string) {
+  return typeof storedVersion !== "string" || storedVersion !== currentVersion;
+}
