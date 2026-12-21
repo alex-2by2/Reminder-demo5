@@ -65,9 +65,13 @@ async function ensureUserProfile(user: User, allowCreate = false) {
     }, { merge: true });
   }
 
+  const publicUserName = userName.slice(0, 64);
+  const publicXp = typeof data?.habitXP_tasks === "number" && Number.isFinite(data.habitXP_tasks)
+    ? Math.max(0, data.habitXP_tasks)
+    : 0;
   await setDoc(profileRef, {
-    userName,
-    habitXP_tasks: typeof data?.habitXP_tasks === "number" ? data.habitXP_tasks : 0,
+    userName: publicUserName,
+    habitXP_tasks: publicXp,
     uniqueId,
   }, { merge: true });
 }
