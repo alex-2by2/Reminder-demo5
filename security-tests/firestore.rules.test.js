@@ -136,17 +136,26 @@ test("workspace tasks require verified membership and matching creator UID", asy
   await assertSucceeds(updateDoc(doc(member, "workspaces/ABC234"), {
     members: ["owner@example.com", "member@example.com"],
   }));
-  await assertSucceeds(setDoc(doc(member, "workspaces/ABC234/tasks/task-1"), {
-    addedByUid: "member",
-    title: "Member task",
-  }));
+  const task = {
+    id: "task-1", text: "Member task", done: false,
+    addedBy: "Member", addedByUid: "member",
+  };
+  const taskRef = doc(member, "workspaces/ABC234/tasks/task-1");
+  await assertSucceeds(setDoc(taskRef, task));
   await assertFails(setDoc(doc(member, "workspaces/ABC234/tasks/forged"), {
-    addedByUid: "owner",
-    title: "Forged creator",
+    ...task, id: "forged", addedByUid: "owner",
   }));
+  await assertFails(setDoc(doc(member, "workspaces/ABC234/tasks/extra"), {
+    ...task, id: "extra", isPro: true,
+  }));
+  await assertFails(setDoc(doc(member, "workspaces/ABC234/tasks/oversized"), {
+    ...task, id: "oversized", text: "x".repeat(501),
+  }));
+  await assertFails(updateDoc(taskRef, { addedByUid: "owner" }));
+  await assertFails(updateDoc(taskRef, { done: "yes" }));
+  await assertSucceeds(updateDoc(taskRef, { done: true }));
   await assertFails(setDoc(doc(outsider, "workspaces/ABC234/tasks/outsider"), {
-    addedByUid: "outsider",
-    title: "Outsider task",
+    ...task, id: "outsider", addedByUid: "outsider",
   }));
 });
 
