@@ -206,7 +206,7 @@
         }
     }
 
-    let flags = Object.assign({}, DEFAULT_FLAGS, loadStoredFlags());
+    let flags = { ...DEFAULT_FLAGS, ...loadStoredFlags() };
 
     const Features = {
         isEnabled(name) {
@@ -221,10 +221,10 @@
             } catch (e) { /* localStorage unavailable (private mode / full) - flag stays in-memory for this session */ }
         },
         getAll() {
-            return Object.assign({}, flags);
+            return { ...flags };
         },
         reset() {
-            flags = Object.assign({}, DEFAULT_FLAGS);
+            flags = { ...DEFAULT_FLAGS };
             try {
                 if (typeof localStorage !== 'undefined' && localStorage && typeof localStorage.removeItem === 'function') {
                     localStorage.removeItem(STORAGE_KEYS.FEATURE_FLAGS);
