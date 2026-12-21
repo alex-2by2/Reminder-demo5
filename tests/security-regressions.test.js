@@ -474,3 +474,12 @@ test("fitness and widget dashboards normalize numeric metrics and reject inherit
   assert.match(widgets, /hasOwnProperty\.call\(AVAILABLE_WIDGETS, k\)/);
   assert.match(widgets, /Number\.isFinite\(Number\(h\.streak\)\)/);
 });
+
+test("finance renderers escape persisted dates and coerce action IDs and percentages", () => {
+  const source = read("js/05-work-finance/02-finance.js");
+  assert.match(source, /sanitizeHTML\(String\(e\.date\|\|''\)\)/);
+  assert.match(source, /sanitizeHTML\(String\(b\.due\|\|''\)\)/);
+  assert.match(source, /Number\(e\.id\)/);
+  assert.match(source, /Number\(b\.id\)/);
+  assert.match(source, /Number\.isFinite\(Number\(e\.returnPct\)\)/);
+});
