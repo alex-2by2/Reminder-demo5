@@ -148,7 +148,7 @@
     function toggleHabitDayManual(dateStr, habitId) {
         if (dateStr > getTodayStr()) return showToast("Can't mark future dates!", 'error');
         const habits = safeStorage('habits', []);
-        const habit = habits.find(h => h.id === Number(habitId));
+        const habit = habits.find(h => Number(h.id) === Number(habitId));
         if (!habit) return;
         if (!habit.history) habit.history = [];
         const idx = habit.history.indexOf(dateStr);
