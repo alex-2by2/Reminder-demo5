@@ -161,6 +161,8 @@
             }
             let html = '';
             snap.forEach(doc => {
+                const shareId = String(doc.id || '');
+                if (!/^[A-Za-z0-9_-]{1,128}$/.test(shareId)) return;
                 const t = doc.data();
                 const isGrocery = t.itemType === 'grocery';
                 const date = new Date(t.time).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -169,7 +171,7 @@
                 if (isGrocery) {
                     let items = [];
                     try { items = JSON.parse(t.notes || '[]'); } catch (e) { items = []; }
-                    bodyHtml = `<p style="margin:6px 0 0; font-size:12px; color:#666; background:white; padding:8px; border-radius:8px;">${items.map(i => sanitizeHTML(i.name) + (i.qty > 1 ? ' ×' + i.qty : '')).join(', ') || 'No items'}</p>`;
+                    bodyHtml = `<p style="margin:6px 0 0; font-size:12px; color:#666; background:white; padding:8px; border-radius:8px;">${items.map(i => sanitizeHTML(i.name) + (Number(i.qty) > 1 ? ' ×' + sanitizeHTML(String(i.qty)) : '')).join(', ') || 'No items'}</p>`;
                 } else {
                     bodyHtml = t.notes ? `<p style="margin:6px 0 0; font-size:12px; color:#666; background:white; padding:8px; border-radius:8px;">${sanitizeHTML(t.notes)}</p>` : '';
                 }
@@ -182,11 +184,14 @@
                                 <p style="margin:4px 0 0; font-size:12px; color:var(--primary); font-weight:600;">From: ${sanitizeHTML(t.fromName||'')}</p>
                                 ${bodyHtml}
                             </div>
-                            <button onclick="acceptSharedTask('${doc.id}')" style="background:#34c759; color:white; border:none; border-radius:10px; padding:8px 14px; font-weight:700; font-size:12px; cursor:pointer; white-space:nowrap; flex-shrink:0;">${isGrocery ? 'Add List ✅' : 'Add ✅'}</button>
+                            <button data-shared-task-id="${sanitizeHTML(shareId)}" style="background:#34c759; color:white; border:none; border-radius:10px; padding:8px 14px; font-weight:700; font-size:12px; cursor:pointer; white-space:nowrap; flex-shrink:0;">${isGrocery ? 'Add List ✅' : 'Add ✅'}</button>
                         </div>
                     </div>`;
             });
             container.innerHTML = html;
+            container.querySelectorAll('[data-shared-task-id]').forEach(button => {
+                button.addEventListener('click', () => acceptSharedTask(button.getAttribute('data-shared-task-id')));
+            });
         } catch(e) {
             container.innerHTML = '<p style="text-align:center; color:#ff3b30; font-size:13px;">Error loading. Check Firestore rules.</p>';
         }
