@@ -40,6 +40,15 @@
     // ============================================================
     // SECURITY & CRASH-PROOF UTILITIES
     // ============================================================
+    const STORAGE_RECORD_ARRAY_KEYS = new Set([
+        'reminders', 'habits', 'projects', 'customTemplates', 'familyMembers',
+        'birthdays', 'homeManagement', 'quickNotes', 'pomodoroHistory',
+        'shiftOvertime', 'medicines', 'vehicleReminders', 'lifeEvents',
+        'subscriptions', 'savingsGoals', 'rewards', 'notifLog', 'recurringExps',
+        'warranties', 'vehicleLogs', 'recipes', 'shoppingList', 'taskDeps',
+        'emergencyContacts', 'webhooks', 'webhookLog', 'cyclePeriods'
+    ]);
+
     function safeStorage(key, fallback) {
         if (typeof localStorage === 'undefined' || !localStorage || typeof localStorage.getItem !== 'function') return fallback;
         try {
@@ -50,7 +59,7 @@
             // must not be treated as an empty array (or vice versa), and null
             // entries should not reach renderers that expect records.
             if (Array.isArray(fallback)) {
-                return Array.isArray(parsed) ? parsed.filter(item => item !== null && item !== undefined) : fallback;
+                return Array.isArray(parsed) ? (STORAGE_RECORD_ARRAY_KEYS.has(key) ? parsed.filter(item => item && typeof item === 'object' && !Array.isArray(item)) : parsed.filter(item => item !== null && item !== undefined)) : fallback;
             }
             if (fallback && typeof fallback === 'object') {
                 return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : fallback;
