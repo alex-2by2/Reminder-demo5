@@ -48,8 +48,10 @@
     }
 
     function redeemReward(id) {
+        const safeId = Number(id);
+        if (!Number.isSafeInteger(safeId) || safeId < 0) return;
         const rewards = getRewards();
-        const reward = rewards.find(r => r.id === id);
+        const reward = rewards.find(item => Number(item.id) === safeId);
         if (!reward || !Number.isSafeInteger(reward.id) ||
             !Number.isSafeInteger(reward.cost) || reward.cost <= 0 ||
             (reward.timesRedeemed != null && (!Number.isSafeInteger(reward.timesRedeemed) ||
@@ -66,7 +68,9 @@
     }
 
     function deleteReward(id) {
-        saveRewards(getRewards().filter(r => r.id !== id));
+        const safeId = Number(id);
+        if (!Number.isSafeInteger(safeId) || safeId < 0) return;
+        saveRewards(getRewards().filter(reward => Number(reward.id) !== safeId));
         renderRewards();
     }
 
