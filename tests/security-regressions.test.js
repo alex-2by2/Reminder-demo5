@@ -1022,6 +1022,8 @@ test("legal document revision and both consent gates stay in sync", () => {
   assert.match(privacy, /workspace tasks and family-wallet entries/);
   assert.match(privacy, /Administrative Security Audit Records/);
   assert.match(privacy, /target account UID/);
+  assert.match(privacy, /owner activity audit references targeting your account/);
+  assert.match(read("backend/src/users/users.service.ts"), /collection\('owner_activity'\)\.where\('targetUid', '==', uid\)/);
 });
 
 test("Owner Console markup stays compatible with the backend strict style CSP", () => {
