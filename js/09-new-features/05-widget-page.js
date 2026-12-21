@@ -15,7 +15,9 @@
 
     function getPinnedWidgets() {
         const stored = safeStorage('pinnedWidgets', null);
-        return stored || ['tasks', 'habits', 'finance', 'mood'];
+        return Array.isArray(stored)
+            ? stored.filter(key => typeof key === 'string')
+            : ['tasks', 'habits', 'finance', 'mood'];
     }
     function savePinnedWidgets(list) { localStorage.setItem('pinnedWidgets', JSON.stringify(list)); syncToCloud(); }
 
