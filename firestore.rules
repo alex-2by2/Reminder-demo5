@@ -138,14 +138,16 @@ service cloud.firestore {
     // cannot replace the task array, and joining is limited to member metadata.
     // ------------------------------------------------------------------------
     match /workspaces/{code} {
-      allow get: if request.auth != null;
+      allow get: if request.auth != null && code.matches('^[A-HJ-NP-Z2-9]{6}([A-HJ-NP-Z2-9]{6})?$');
       allow list: if false;
 
       allow create: if request.auth != null
+                    && code.matches('^[A-HJ-NP-Z2-9]{6}([A-HJ-NP-Z2-9]{6})?$')
                     && request.resource.data.ownerUid == request.auth.uid
                     && request.resource.data.members == [request.auth.token.email.lower()];
 
       allow update: if request.auth != null
+                    && code.matches('^[A-HJ-NP-Z2-9]{6}([A-HJ-NP-Z2-9]{6})?$')
                     && request.auth.token.email_verified == true
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
                     && !(request.auth.token.email.lower() in resource.data.members)
@@ -180,14 +182,16 @@ service cloud.firestore {
     // member-scoped subcollection; parent writes are limited to join metadata.
     // ------------------------------------------------------------------------
     match /family_wallets/{code} {
-      allow get: if request.auth != null;
+      allow get: if request.auth != null && code.matches('^[A-HJ-NP-Z2-9]{6}([A-HJ-NP-Z2-9]{6})?$');
       allow list: if false;
 
       allow create: if request.auth != null
+                    && code.matches('^[A-HJ-NP-Z2-9]{6}([A-HJ-NP-Z2-9]{6})?$')
                     && request.resource.data.ownerUid == request.auth.uid
                     && request.resource.data.members == [request.auth.token.email.lower()];
 
       allow update: if request.auth != null
+                    && code.matches('^[A-HJ-NP-Z2-9]{6}([A-HJ-NP-Z2-9]{6})?$')
                     && request.auth.token.email_verified == true
                     && request.resource.data.diff(resource.data).affectedKeys()
                          .hasOnly(['members', 'memberNames'])
