@@ -14,8 +14,14 @@ function deliveryDocumentId(reminderId, scheduledAt, token) {
 
 function canClaimDelivery(delivery, now) {
   if (!delivery) return true;
-  if (delivery.status === "sent") return false;
+  if (delivery.status === "sent" || delivery.status === "invalid-token") return false;
   return !(Number(delivery.leaseUntil) > now);
+}
+
+function isInvalidFcmTokenError(error) {
+  return !!error && typeof error === "object" &&
+    ["messaging/registration-token-not-registered", "messaging/invalid-registration-token"]
+      .includes(error.code);
 }
 
 function buildReminderPush(reminder) {
@@ -28,4 +34,4 @@ function buildReminderPush(reminder) {
   };
 }
 
-module.exports = { CLAIM_LEASE_MS, deliveryDocumentId, canClaimDelivery, buildReminderPush };
+module.exports = { CLAIM_LEASE_MS, deliveryDocumentId, canClaimDelivery, isInvalidFcmTokenError, buildReminderPush };
