@@ -89,19 +89,23 @@
         if (!c) return;
         const list = getWebhooks();
         if (!list.length) { c.innerHTML = '<p style="text-align:center; font-size:12px; color:#8e8e93; padding:12px 0;">No webhooks yet.</p>'; return; }
-        c.innerHTML = list.map(w => `
+        c.innerHTML = list.map((w, index) => {
+            if (!w || typeof w !== 'object' || typeof w.label !== 'string') return '';
+            const hookIndex = index;
+            return `
             <div style="background:var(--card-bg,#f7f7f9); border-radius:12px; padding:10px 12px; margin-bottom:8px; opacity:${w.enabled ? '1' : '0.5'};">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                     <b style="font-size:13px;">${sanitizeHTML(w.label)}</b>
                     <div style="display:flex; gap:10px; align-items:center;">
-                        <input type="checkbox" ${w.enabled ? 'checked' : ''} data-hook-index="${list.indexOf(w)}" data-action="toggle">
+                        <input type="checkbox" ${w.enabled ? 'checked' : ''} data-hook-index="${hookIndex}" data-action="toggle">
                         <span data-hook-index="${list.indexOf(w)}" data-action="test" role="button" tabindex="0" style="font-size:11px; color:var(--primary); cursor:pointer;">Test</span>
                         <span data-hook-index="${list.indexOf(w)}" data-action="delete" role="button" tabindex="0" style="color:#ff3b30; cursor:pointer;">✖</span>
                     </div>
                 </div>
                 <div style="font-size:11px; color:#8e8e93; margin-top:3px; word-break:break-all;">${sanitizeHTML(w.event)} → ${sanitizeHTML(w.url)}</div>
             </div>
-        `).join('');
+        `;
+        }).join('');
         c.querySelectorAll('[data-hook-index]').forEach(el => {
             const id = list[Number(el.dataset.hookIndex)].id;
             el.addEventListener(el.dataset.action === 'toggle' ? 'change' : 'click', () => {
