@@ -41,6 +41,7 @@ test("private user documents are owner-only and client cannot grant Pro", async 
     isProUser: true,
   }));
   await assertFails(updateDoc(doc(alice, "users/alice"), { proExpiresAt: "2099-01-01" }));
+  await assertFails(updateDoc(doc(alice, "users/alice"), { uniqueId: "ELT-IMPERSONATED" }));
   await assertFails(setDoc(doc(bob, "users/alice"), { userName: "Attacker" }));
 });
 
@@ -68,6 +69,9 @@ test("public profiles expose only the explicit public allowlist", async () => {
     userName: "Changed by another user",
     habitXP_tasks: 999,
     uniqueId: "ELT-ALICE",
+  }));
+  await assertFails(updateDoc(doc(alice, "public_profiles/alice"), {
+    uniqueId: "ELT-IMPERSONATED",
   }));
   await assertFails(getDoc(doc(anonymous, "public_profiles/alice")));
 });
