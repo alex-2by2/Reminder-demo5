@@ -33,17 +33,22 @@ function useAppData() {
   return { reminders, habits, refresh: () => { setReminders(getReminders()); setHabits(getHabits()); } };
 }
 
+type InstallPromptEvent = Event & {
+  prompt?: () => Promise<void>;
+  userChoice?: Promise<{ outcome: string }>;
+};
+
 function useInstallPrompt() {
-  const [prompt, setPrompt] = useState<Event & { prompt?: () => Promise<void> } | null>(null);
+  const [prompt, setPrompt] = useState<InstallPromptEvent | null>(null);
   useEffect(() => {
     const onPrompt = (event: Event) => {
       event.preventDefault();
-      setPrompt(event as Event & { prompt?: () => Promise<void> });
+      setPrompt(event as InstallPromptEvent);
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
     return () => window.removeEventListener("beforeinstallprompt", onPrompt);
   }, []);
-  return prompt;
+  return [prompt, setPrompt] as const;
 }
 
 function App() {
@@ -51,16 +56,35 @@ function App() {
   const { theme, toggleTheme } = useTheme();
   const [installDismissed, setInstallDismissed] = useState(() => localStorage.getItem("installBannerDismissed") === "true");
   const [installHelp, setInstallHelp] = useState(false);
-  const installPrompt = useInstallPrompt();
+  const [installPrompt, setInstallPrompt] = useInstallPrompt();
   const reducedMotion = useReducedMotion();
   const duration = reducedMotion ? 0 : 0.23;
 
-  async function installApp() {
-    if (installPrompt?.prompt) {
-      await installPrompt.prompt();
+  useEffect(() => {
+    const onInstalled = () => {
       setInstallDismissed(true);
       localStorage.setItem("installBannerDismissed", "true");
-    } else {
+      setInstallPrompt(null);
+    };
+    window.addEventListener("appinstalled", onInstalled);
+    return () => window.removeEventListener("appinstalled", onInstalled);
+  }, [setInstallPrompt]);
+
+  async function installApp() {
+    const promptEvent = installPrompt;
+    if (!promptEvent?.prompt) {
+      setInstallHelp(true);
+      return;
+    }
+    setInstallPrompt(null);
+    try {
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice?.outcome === "accepted") {
+        setInstallDismissed(true);
+        localStorage.setItem("installBannerDismissed", "true");
+      }
+    } catch {
       setInstallHelp(true);
     }
   }
