@@ -369,3 +369,12 @@ test("every shift schedule renderer uses validated colors and escaped labels", (
   assert.doesNotMatch(source, /background:\$\{t\.color\}/);
   assert.doesNotMatch(source, /color:\$\{shift\.color\}/);
 });
+
+test("new referral IDs use cryptographic random suffixes in both production and React auth", () => {
+  const legacy = read("js/01-core/02-navigation-auth.js");
+  const react = read("web/src/components/auth-gate.tsx");
+  assert.match(legacy, /new Uint32Array\(10\)/);
+  assert.match(legacy, /crypto\.getRandomValues\(random\)/);
+  assert.match(react, /new Uint32Array\(10\)/);
+  assert.match(react, /crypto\.getRandomValues\(random\)/);
+});
