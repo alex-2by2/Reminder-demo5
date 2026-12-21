@@ -213,7 +213,7 @@
     function markAtt(subId,dateStr,status){
         const d=getAttData();
         const safeId=Number(subId);
-        if(!Number.isSafeInteger(safeId)||safeId<0||!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateStr)||!['P','A','H'].includes(status))return;
+        if(!Number.isSafeInteger(safeId)||safeId<0||!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)||!['P','A','H'].includes(status))return;
         const s=d.subjects.find(x=>Number(x.id)===safeId);
         if(!s) return;
         s.log[dateStr]=(s.log[dateStr]===status?'':status);
