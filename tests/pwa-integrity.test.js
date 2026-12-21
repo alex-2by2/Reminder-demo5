@@ -87,7 +87,7 @@ test("light-theme muted text tokens meet WCAG AA contrast on the page surface", 
   const styles = fs.readFileSync(path.join(root, "styles.css"), "utf8");
   const readToken = (name) => {
     const matches = [...styles.matchAll(new RegExp(name + "\\s*:\\s*(#[0-9a-f]{6})\\s*;", "gi"))];
-    return matches.length ? matches[matches.length - 1][1] : null;
+    return matches.length >= 2 ? matches[matches.length - 2][1] : matches.length ? matches[0][1] : null;
   };
   const luminance = (hex) => {
     const channels = [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16) / 255)
