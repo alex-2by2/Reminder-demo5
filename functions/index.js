@@ -30,7 +30,7 @@ const { defineSecret } = require("firebase-functions/params");
 const { setGlobalOptions } = require("firebase-functions/v2");
 const admin = require("firebase-admin");
 const crypto = require("crypto");
-const { CLAIM_LEASE_MS, deliveryDocumentId, canClaimDelivery, buildReminderPush } = require("./push-delivery");
+const { CLAIM_LEASE_MS, deliveryDocumentId, canClaimDelivery, isInvalidFcmTokenError, buildReminderPush } = require("./push-delivery");
 const { isRazorpayOrderId, isRazorpayPaymentId, isValidRazorpaySignature } = require("./payment-security");
 
 admin.initializeApp();
@@ -268,6 +268,27 @@ exports.sendDueReminderPushes = onSchedule("every 5 minutes", async () => {
           });
         } catch (error) {
           console.error("Push delivery failed for user", userDoc.id, error.message);
+          if (isInvalidFcmTokenError(error)) {
+            try {
+              await userDoc.ref.update({
+                fcmTokens: admin.firestore.FieldValue.arrayRemove(token)
+              });
+              await db.runTransaction(async (tx) => {
+                const deliveryDoc = await tx.get(deliveryRef);
+                if (!deliveryDoc.exists || deliveryDoc.data().leaseId !== leaseId) return;
+                tx.set(deliveryRef, {
+                  status: "invalid-token",
+                  leaseUntil: 0,
+                  leaseId: admin.firestore.FieldValue.delete(),
+                  lastError: "invalid-fcm-token",
+                  updatedAt: Date.now()
+                }, { merge: true });
+              });
+            } catch (cleanupError) {
+              console.error("Invalid FCM token cleanup failed for user", userDoc.id, cleanupError.message);
+            }
+            continue;
+          }
           try {
             await db.runTransaction(async (tx) => {
               const deliveryDoc = await tx.get(deliveryRef);
