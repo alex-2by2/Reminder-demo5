@@ -1,18 +1,23 @@
 import { ForbiddenException } from '@nestjs/common';
 import { OwnerSessionController } from './owner-session.controller';
 import { OwnerSessionService } from './owner-session.service';
+import { AdminService } from './admin.service';
 
 describe('OwnerSessionController origin protection', () => {
   const originalOrigin = process.env.RENDER_EXTERNAL_URL;
   const login = jest.fn().mockResolvedValue({ access: 'owner', ownerId: 'owner-test' });
   const getSession = jest.fn().mockResolvedValue({ ownerId: 'owner-test' });
   const logout = jest.fn().mockResolvedValue(undefined);
+  const recordOwnerActivity = jest.fn().mockResolvedValue({ recorded: true });
   let controller: OwnerSessionController;
 
   beforeEach(() => {
     delete process.env.RENDER_EXTERNAL_URL;
     jest.clearAllMocks();
-    controller = new OwnerSessionController({ login, getSession, logout } as unknown as OwnerSessionService);
+    controller = new OwnerSessionController(
+      { login, getSession, logout } as unknown as OwnerSessionService,
+      { recordOwnerActivity } as unknown as AdminService,
+    );
   });
 
   afterAll(() => {
@@ -44,12 +49,28 @@ describe('OwnerSessionController origin protection', () => {
       id: 'owner-test', password: 'password',
     })).resolves.toEqual({ access: 'owner', ownerId: 'owner-test' });
     expect(login).toHaveBeenCalledWith('owner-test', 'password', response);
+    expect(recordOwnerActivity).toHaveBeenCalledWith('owner-test', 'owner_login_succeeded');
   });
 
   it('requires same-origin protection before logout', async () => {
     await expect(controller.logout(request('http://localhost:3001'), {} as any))
       .rejects.toBeInstanceOf(ForbiddenException);
     expect(logout).not.toHaveBeenCalled();
+  });
+
+  it('records a successful logout against the session owner', async () => {
+    await expect(controller.logout(request('http://localhost:3001', '1'), {} as any))
+      .resolves.toEqual({ ok: true });
+    expect(getSession).toHaveBeenCalledTimes(1);
+    expect(logout).toHaveBeenCalledTimes(1);
+    expect(recordOwnerActivity).toHaveBeenCalledWith('owner-test', 'owner_logout_succeeded');
+  });
+
+  it('does not fail login when audit persistence is unavailable', async () => {
+    recordOwnerActivity.mockRejectedValueOnce(new Error('Firestore unavailable'));
+    await expect(controller.login(request('http://localhost:3001', '1'), {} as any, {
+      id: 'owner-test', password: 'password',
+    })).resolves.toEqual({ access: 'owner', ownerId: 'owner-test' });
   });
 
   it('returns the active session owner without exposing the session token', async () => {
