@@ -1,8 +1,21 @@
 // Cloud sync (startCloudSync/syncToCloud), theme & calendar color settings, profile settings/modal, generic modal open/close, leaderboard.
 // Split from the original monolithic js/ files for maintainability — see CHANGELOG.md § "Project split".
+    let cloudSyncUnsubscribe = null;
+
+    function stopCloudSync() {
+        if (typeof cloudSyncUnsubscribe === "function") {
+            cloudSyncUnsubscribe();
+            cloudSyncUnsubscribe = null;
+        }
+    }
+
     function startCloudSync() {
-        if(!currentUser) return;
-        db.collection("users").doc(currentUser.uid).onSnapshot((doc) => {
+        stopCloudSync();
+        if (!currentUser) return;
+        const syncUid = currentUser.uid;
+        cloudSyncUnsubscribe = db.collection("users").doc(syncUid).onSnapshot((doc) => {
+            // Ignore callbacks already queued for a previous signed-in account.
+            if (!currentUser || currentUser.uid !== syncUid) return;
             if (doc.exists) {
                 const data = doc.data();
                 if(!doc.metadata.hasPendingWrites) {
@@ -95,8 +108,8 @@
                     let uid = data.uniqueId;
                     if (!uid) {
                         uid = generateUniqueId();
-                        db.collection("users").doc(currentUser.uid).set({ uniqueId: uid, joinedAt: data.joinedAt || new Date().toISOString() }, { merge: true });
-                        db.collection("public_profiles").doc(currentUser.uid).set({ uniqueId: uid, userName: data.userName || userName }, { merge: true }).catch(() => {});
+                        db.collection("users").doc(syncUid).set({ uniqueId: uid, joinedAt: data.joinedAt || new Date().toISOString() }, { merge: true });
+                        db.collection("public_profiles").doc(syncUid).set({ uniqueId: uid, userName: data.userName || userName }, { merge: true }).catch(() => {});
                     }
                     localStorage.setItem("uniqueId", uid);
                     localStorage.setItem("joinedAt", data.joinedAt || new Date().toISOString());
