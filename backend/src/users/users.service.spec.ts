@@ -89,3 +89,31 @@ describe('UsersService', () => {
     expect(update.$set).not.toHaveProperty('displayName');
   });
 });
+
+  it('deletes shared task and wallet contributions in bounded Firestore batches', async () => {
+    const taskDocs = Array.from({ length: 451 }, (_, index) => ({
+      ref: { path: `workspaces/workspace/tasks/task-${index}` },
+    }));
+    const entryDocs = [{ ref: { path: 'family_wallets/wallet/entries/entry-1' } }];
+    const batchDelete = jest.fn();
+    const batchCommit = jest.fn().mockResolvedValue(undefined);
+    const db = {
+      collectionGroup: jest.fn((name: string) => ({
+        where: jest.fn(() => ({
+          get: jest.fn().mockResolvedValue({ docs: name === 'tasks' ? taskDocs : entryDocs }),
+        })),
+      })),
+      collection: jest.fn(() => ({
+        where: jest.fn(() => ({ get: jest.fn().mockResolvedValue({ docs: [] }) })),
+      })),
+      batch: jest.fn(() => ({ delete: batchDelete, commit: batchCommit })),
+      doc: jest.fn((path: string) => ({ path })),
+    };
+
+    await (service as any).removeUserFromSharedCollections(db, 'departing-user', 'departing@example.com');
+
+    expect(db.collectionGroup).toHaveBeenCalledWith('tasks');
+    expect(db.collectionGroup).toHaveBeenCalledWith('entries');
+    expect(batchDelete).toHaveBeenCalledTimes(452);
+    expect(batchCommit).toHaveBeenCalledTimes(2);
+  });
