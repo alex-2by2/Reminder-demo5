@@ -427,3 +427,12 @@ test("recipe planner escapes quantities and validates stored recipe and shopping
   assert.match(source, /sanitizeHTML\(String\(i\.qty\)\)/);
   assert.match(source, /escInline\(d\)/);
 });
+
+test("health and sleep dashboards normalize stored numeric values before rendering", () => {
+  const health = read("js/06-lifestyle/05-health-dashboard.js");
+  const sleep = read("js/03-wellbeing/03-sleep-and-tasks.js");
+  assert.match(health, /Number\.isInteger\(moodValue\)/);
+  assert.match(health, /Number\.isFinite\(sleepValue\)/);
+  assert.match(health, /Number\.isFinite\(waterValue\)/);
+  assert.match(sleep, /const rawHours = Number\(sleepLog\[date\]\)/);
+});
