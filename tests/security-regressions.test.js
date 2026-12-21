@@ -439,7 +439,7 @@ test("health and sleep dashboards normalize stored numeric values before renderi
 
 test("cycle tracker validates persisted dates, settings and symptom arrays", () => {
   const source = read("js/09-new-features/01-cycle-tracker.js");
-  assert.match(source, /function isValidDate/);
+  assert.match(source, /const isValidDate = value =>/);
   assert.match(source, /stored\?\.avgCycleLength/);
   assert.match(source, /field !== 'avgCycleLength' && field !== 'avgPeriodLength'/);
   assert.match(source, /Array\.isArray\(todaySymptoms\)/);
