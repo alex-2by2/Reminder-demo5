@@ -429,7 +429,8 @@
     }
 
     function deleteRecurringExp(id) {
-        saveRecurringExps(getRecurringExps().filter(x => x.id !== id));
+        const safeId = Number(id); if (!Number.isSafeInteger(safeId) || safeId < 0) return;
+        saveRecurringExps(getRecurringExps().filter(x => Number(x.id) !== safeId));
         renderRecurringExpList();
     }
 
@@ -600,7 +601,7 @@
         const c = document.getElementById('warrantyList'); if(!c) return;
         const list = getWarranties();
         const today = getTodayStr();
-        const sorted = [...list].sort((a,b) => a.expiry.localeCompare(b.expiry));
+        const sorted = [...list].sort((a,b) => String(a.expiry || '').localeCompare(String(b.expiry || ''));
         c.innerHTML = sorted.map(w => {
             const warrantyId = Number(w.id);
             if (!Number.isSafeInteger(warrantyId) || warrantyId < 0) return '';
@@ -627,7 +628,8 @@
     }
 
     function deleteWarranty(id) {
-        saveWarranties(getWarranties().filter(w => w.id !== id));
+        const safeId = Number(id); if (!Number.isSafeInteger(safeId) || safeId < 0) return;
+        saveWarranties(getWarranties().filter(w => Number(w.id) !== safeId));
         renderWarrantyList();
     }
 
@@ -728,8 +730,8 @@
         const c = document.getElementById('vehicleLogList'); if(!c) return;
         const logs = getVehicleLogs();
         const summaryEl = document.getElementById('vlogSummary');
-        const totalCost = logs.reduce((s,l) => s + Number(l.cost), 0);
-        const fuelCost = logs.filter(l => l.type.includes('Fuel')).reduce((s,l) => s + Number(l.cost), 0);
+        const totalCost = logs.reduce((sum, log) => { const cost = Number(log.cost); return sum + (Number.isFinite(cost) && cost >= 0 ? cost : 0); }, 0);
+        const fuelCost = logs.filter(log => typeof log.type === 'string' && log.type.includes('Fuel')).reduce((sum, log) => { const cost = Number(log.cost); return sum + (Number.isFinite(cost) && cost >= 0 ? cost : 0); }, 0);
         if(summaryEl) summaryEl.innerHTML = `<b style="font-size:14px;">Total Spent: Rs ${totalCost.toLocaleString('en-IN')}</b><br><span style="font-size:11px;color:#8e8e93;">Fuel: Rs ${fuelCost.toLocaleString('en-IN')} · ${logs.length} entries</span>`;
 
         c.innerHTML = logs.slice(0,30).map(l => {
@@ -751,7 +753,8 @@
     }
 
     function deleteVehicleLog(id) {
-        saveVehicleLogs(getVehicleLogs().filter(l => l.id !== id));
+        const safeId = Number(id); if (!Number.isSafeInteger(safeId) || safeId < 0) return;
+        saveVehicleLogs(getVehicleLogs().filter(l => Number(l.id) !== safeId));
         renderVehicleLogList();
     }
 
