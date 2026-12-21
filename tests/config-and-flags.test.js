@@ -100,3 +100,12 @@ test("bootstrap tolerates a missing Firebase SDK without crashing", () => {
   assert.doesNotThrow(() => vm.runInContext(source, context));
   assert.strictEqual(context.globalThis.safeStorage("missing", "fallback"), "fallback");
 });
+
+test("feature flags ignore undeclared and prototype-sensitive names", () => {
+  const { window } = loadConfigModule();
+  window.Features.set("__proto__", true);
+  window.Features.set("constructor", true);
+  assert.strictEqual(window.Features.isEnabled("__proto__"), false);
+  assert.strictEqual(window.Features.isEnabled("constructor"), false);
+  assert.strictEqual(window.Features.isEnabled("swipeToComplete"), true);
+});
