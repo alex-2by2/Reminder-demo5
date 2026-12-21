@@ -73,9 +73,12 @@
         if (!c) return;
         const bin = getRecycleBin();
         c.innerHTML = bin.map(entry => {
+            const binId = Number(entry.binId);
+            if (!Number.isSafeInteger(binId) || binId < 0) return '';
+            const deletedAt = Number(entry.deletedAt);
             const label = entry.type === 'habit' ? (entry.item.name || 'Habit') : (entry.item.task || 'Task');
             const icon = entry.type === 'habit' ? '🔥' : '✅';
-            const daysAgo = Math.floor((Date.now() - entry.deletedAt) / 86400000);
+            const daysAgo = Number.isFinite(deletedAt) && deletedAt > 0 ? Math.max(0, Math.floor((Date.now() - deletedAt) / 86400000)) : 0;
             const daysLeft = RECYCLE_BIN_RETENTION_DAYS - daysAgo;
             return `<div style="display:flex; justify-content:space-between; align-items:center; background:#f2f2f7; border-radius:12px; padding:10px 12px; margin-bottom:8px;">
                 <div>
@@ -83,8 +86,8 @@
                     <br><span style="font-size:11px; color:#8e8e93;">Deleted ${daysAgo === 0 ? 'today' : daysAgo + 'd ago'} · ${daysLeft}d left before permanent removal</span>
                 </div>
                 <div style="display:flex; gap:6px;">
-                    <button onclick="restoreFromRecycleBin(${entry.binId})" style="background:#e5f9e9; color:#34c759; border:none; border-radius:8px; padding:6px 10px; font-weight:700; cursor:pointer; font-size:11px;">Restore</button>
-                    <button onclick="permanentlyDeleteFromBin(${entry.binId})" style="background:none; border:none; color:#ff3b30; cursor:pointer; font-size:15px;">✖</button>
+                    <button onclick="restoreFromRecycleBin(${binId})" style="background:#e5f9e9; color:#34c759; border:none; border-radius:8px; padding:6px 10px; font-weight:700; cursor:pointer; font-size:11px;">Restore</button>
+                    <button onclick="permanentlyDeleteFromBin(${binId})" style="background:none; border:none; color:#ff3b30; cursor:pointer; font-size:15px;">✖</button>
                 </div>
             </div>`;
         }).join('') || emptyStateHTML('🗑️', 'Recycle Bin is empty.');
