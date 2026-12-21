@@ -80,6 +80,14 @@ describe('OwnerSessionController origin protection', () => {
     expect(logout).toHaveBeenCalledTimes(1);
   });
 
+  it('still attempts session revocation when lookup fails during logout', async () => {
+    getSession.mockRejectedValueOnce(new Error('MongoDB unavailable'));
+    await expect(controller.logout(request('http://localhost:3001', '1'), {} as any))
+      .resolves.toEqual({ ok: true });
+    expect(logout).toHaveBeenCalledTimes(1);
+    expect(recordOwnerActivity).not.toHaveBeenCalled();
+  });
+
   it('returns the active session owner without exposing the session token', async () => {
     await expect(controller.me({} as any)).resolves.toEqual({ access: 'owner', ownerId: 'owner-test' });
     expect(getSession).toHaveBeenCalledTimes(1);
