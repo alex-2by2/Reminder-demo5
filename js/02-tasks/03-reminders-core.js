@@ -318,7 +318,10 @@
             if (reminder.project) {
                 const allProjects = safeStorage('projects', []);
                 const proj = allProjects.find(p => String(p.id) === String(reminder.project));
-                if (proj) projHTML = `<div class="project-badge-tag" style="background:${proj.color}22; color:${proj.color};">${sanitizeHTML(proj.emoji||'')} ${sanitizeHTML(proj.name||'')}</div>`;
+                if (proj) {
+                    const projectColor = normalizeProjectColor(proj.color);
+                    projHTML = `<div class="project-badge-tag" style="background:${projectColor}22; color:${projectColor};">${sanitizeHTML(proj.emoji||'')} ${sanitizeHTML(proj.name||'')}</div>`;
+                }
             }
 
             // Blocked badge for task dependencies
