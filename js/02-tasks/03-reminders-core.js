@@ -710,9 +710,11 @@
         let q1="", q2="", q3="", q4="";
         
         pending.forEach(r => {
+            const reminderId = Number(r.id);
+            if (!Number.isSafeInteger(reminderId) || reminderId < 0 || typeof r.time !== 'string') return;
             const isUrgent = r.time.split('T')[0] <= today; 
             const isImportant = r.priority === 'high';
-            const taskHtml = `<div style="font-size:12px; background:white; padding:8px; border-radius:8px; margin-bottom:6px; cursor:pointer;" onclick="editReminder(${r.id}); closeModal('matrixModal')">👉 ${sanitizeHTML(r.task||'')}</div>`;
+            const taskHtml = `<div style="font-size:12px; background:white; padding:8px; border-radius:8px; margin-bottom:6px; cursor:pointer;" onclick="editReminder(${reminderId}); closeModal('matrixModal')">👉 ${sanitizeHTML(r.task||'')}</div>`;
             
             if(isUrgent && isImportant) q1 += taskHtml; 
             else if(!isUrgent && isImportant) q2 += taskHtml; 
