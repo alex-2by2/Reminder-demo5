@@ -68,7 +68,6 @@ jobs:
         shell: bash
         run: |
           for app in backend dashboard web security-tests; do
-            npm install --prefix "$app" --package-lock-only --ignore-scripts --no-audit
             npm audit --prefix "$app" --json > "/tmp/${app}-audit.json" || true
             node -e '
               const fs = require("node:fs");
