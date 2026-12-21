@@ -797,3 +797,11 @@ test("permanent recycle-bin deletion syncs and removes orphan task dependencies"
   assert.match(source, /deletedReminderIds\.has\(Number\(dep\.blocked\)\)/);
   assert.match(source, /deletedReminderIds\.has\(Number\(dep\.required\)\)/);
 });
+
+test("shopping list renderer and actions reject inherited list keys and unsafe IDs", () => {
+  const source = read("js/06-lifestyle/01-life-admin.js");
+  assert.match(source, /Object\.prototype\.hasOwnProperty\.call\(data\.lists, listName\)/);
+  assert.match(source, /Number\.isFinite\(itemId\)/);
+  assert.match(source, /Object\.prototype\.hasOwnProperty\.call\(data\.lists, list\)/);
+  assert.match(source, /Number\(entry\.id\) === safeId/);
+});
