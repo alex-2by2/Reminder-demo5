@@ -45,6 +45,9 @@ export function isLocalDataOwnedBy(
   remoteUniqueId: string | null,
   hasLocalData: boolean,
 ): boolean {
+  // A recorded Firebase UID is authoritative. Never let a matching legacy
+  // profile ID override a different signed-in account when local data exists.
+  if (localOwnerUid && localOwnerUid !== uid && hasLocalData) return false;
   if (localUniqueId && remoteUniqueId) {
     if (localUniqueId === remoteUniqueId) return true;
     return !hasLocalData;
