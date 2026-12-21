@@ -194,7 +194,7 @@
 
     function renderMilestones(proj) {
         const container = document.getElementById('milestonesContainer');
-        const milestones = (proj.milestones || []).slice().sort((a,b) => new Date(a.date) - new Date(b.date));
+        const milestones = (Array.isArray(proj.milestones) ? proj.milestones : []).filter(m => m && typeof m === 'object').slice().sort((a,b) => new Date(a.date) - new Date(b.date));
         if (milestones.length === 0) {
             container.innerHTML = '<p style="font-size:12px; color:#8e8e93; text-align:center; padding:10px 0;">No milestones yet. Add one above! 🏁</p>';
             return;
