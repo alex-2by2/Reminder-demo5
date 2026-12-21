@@ -189,9 +189,14 @@ export class UsersService {
         .where('members', 'array-contains', email.toLowerCase()).get();
       for (const snapshot of memberships.docs) {
         if (snapshot.data().ownerUid === uid) continue;
+        const memberNames = snapshot.data().memberNames;
+        const nextMemberNames = memberNames && typeof memberNames === 'object' && !Array.isArray(memberNames)
+          ? { ...memberNames }
+          : {};
+        delete nextMemberNames[email.toLowerCase()];
         await snapshot.ref.update({
           members: FieldValue.arrayRemove(email.toLowerCase()),
-          [`memberNames.${email.toLowerCase()}`]: FieldValue.delete(),
+          memberNames: nextMemberNames,
         });
       }
     }
