@@ -812,3 +812,9 @@ test("account deletion removes referral records that reference the deleted user"
   assert.match(source, /deleteRefsInBatches\(db, referralClaims\.docs\.map/);
   assert.match(source, /deleteRefsInBatches\(db, sharedShares\.docs\.map/);
 });
+
+test("account deletion clears referral pointers from remaining user profiles", () => {
+  const source = read("backend/src/users/users.service.ts");
+  assert.match(source, /collection\('users'\)\.where\('referredBy', '==', uid\)/);
+  assert.match(source, /referredBy: FieldValue\.delete\(\)/);
+});
