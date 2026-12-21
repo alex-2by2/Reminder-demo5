@@ -186,8 +186,10 @@
         if (projects.length === 0) { container.innerHTML = ''; return; }
         let html = `<button class="template-chip ${activeProjectFilter === '' ? 'active' : ''}" onclick="filterByProject('')">📋 All</button>`;
         projects.forEach(p => {
-            const isActive = String(activeProjectFilter) === String(p.id);
-            html += `<button class="template-chip ${isActive ? 'active' : ''}" onclick="filterByProject(${p.id})">${sanitizeHTML(p.emoji||'')} ${sanitizeHTML(p.name||'')}</button>`;
+            const projectId = Number(p.id);
+            if (!Number.isSafeInteger(projectId) || projectId < 0) return;
+            const isActive = String(activeProjectFilter) === String(projectId);
+            html += `<button class="template-chip ${isActive ? 'active' : ''}" onclick="filterByProject(${projectId})">${sanitizeHTML(p.emoji||'')} ${sanitizeHTML(p.name||'')}</button>`;
         });
         container.innerHTML = html;
     }
@@ -204,7 +206,9 @@
         const projects = safeStorage('projects', []);
         let html = '<option value="">📋 No Project</option>';
         projects.forEach(p => {
-            html += `<option value="${p.id}">${sanitizeHTML(p.emoji||'')} ${sanitizeHTML(p.name||'')}</option>`;
+            const projectId = Number(p.id);
+            if (!Number.isSafeInteger(projectId) || projectId < 0) return;
+            html += `<option value="${projectId}">${sanitizeHTML(p.emoji||'')} ${sanitizeHTML(p.name||'')}</option>`;
         });
         select.innerHTML = html;
     }
