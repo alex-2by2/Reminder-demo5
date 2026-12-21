@@ -120,7 +120,7 @@
     // ============================================================
     // BIRTHDAY TRACKER
     // ============================================================
-    function getBirthdays() { return safeStorage('birthdays', []); }
+    function getBirthdays() { const stored = safeStorage('birthdays', []); return Array.isArray(stored) ? stored.filter(b => { if (!b || typeof b !== 'object' || typeof b.date !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(b.date)) return false; const date = new Date(b.date + 'T00:00:00Z'); return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === b.date; }) : []; }
     function saveBirthdays(d) { localStorage.setItem('birthdays', JSON.stringify(d)); syncToCloud(); }
     function openBirthdayModal() { renderBirthdayList(); openModal('birthdayModal'); }
 
@@ -170,7 +170,7 @@
         }).join('') || emptyStateHTML('🎂', 'No birthdays added.');
     }
 
-    function deleteBirthday(id) { saveBirthdays(getBirthdays().filter(x=>x.id!==id)); renderBirthdayList(); }
+    function deleteBirthday(id) { const safeId=Number(id); if(!Number.isSafeInteger(safeId)||safeId<0)return; saveBirthdays(getBirthdays().filter(x=>Number(x.id)!==safeId)); renderBirthdayList(); }
 
     function createBirthdayReminders() {
         const bdays = getBirthdays();
@@ -192,7 +192,7 @@
     // ============================================================
     // HOME MANAGEMENT
     // ============================================================
-    function getChores() { return safeStorage('homeManagement', []); }
+    function getChores() { const stored = safeStorage('homeManagement', []); return Array.isArray(stored) ? stored.filter(item => item && typeof item === 'object') : []; }
     function saveChores(d) { localStorage.setItem('homeManagement', JSON.stringify(d)); syncToCloud(); }
     function openHomeManagementModal() { renderChoreList('all'); openModal('homeManagementModal'); }
 
@@ -233,7 +233,7 @@
             <div class="chore-item ${ch.done ? 'done' : ''}">
                 <input type="checkbox" ${ch.done?'checked':''} onchange="toggleChore(${choreId})" style="width:18px;height:18px;margin:0;flex-shrink:0;">
                 <div style="flex:1;">
-                    <span>${sanitizeHTML((ch.area||'').split(' ')[0])} <b>${sanitizeHTML(ch.name||'')}</b></span>
+                    <span>${sanitizeHTML((typeof ch.area==='string'?ch.area:'').split(' ')[0])} <b>${sanitizeHTML(ch.name||'')}</b></span>
                     ${ch.lastDone?`<br><span style="font-size:10px;color:#8e8e93">Last: ${sanitizeHTML(String(ch.lastDone))}</span>`:''}
                 </div>
                 <span class="chore-freq-badge" style="background:${freqColors[frequency]}">${sanitizeHTML(frequency)}</span>
@@ -243,18 +243,18 @@
     }
 
     function toggleChore(id) {
-        const chores = getChores(); const ch = chores.find(x => x.id === id);
+        const chores = getChores(); const safeId = Number(id); if (!Number.isSafeInteger(safeId) || safeId < 0) return; const ch = chores.find(x => Number(x.id) === safeId);
         if(ch) { ch.done = !ch.done; ch.lastDone = ch.done ? getTodayStr() : ch.lastDone; }
         saveChores(chores); renderChoreList(currentChoreFilter || 'all');
         hapticFeedback('light');
     }
 
-    function deleteChore(id) { saveChores(getChores().filter(x=>x.id!==id)); renderChoreList(currentChoreFilter||'all'); }
+    function deleteChore(id) { const safeId=Number(id); if(!Number.isSafeInteger(safeId)||safeId<0)return; saveChores(getChores().filter(x=>Number(x.id)!==safeId)); renderChoreList(currentChoreFilter||'all'); }
 
     // ============================================================
     // QUICK NOTES
     // ============================================================
-    function getQuickNotes() { return safeStorage('quickNotes', []); }
+    function getQuickNotes() { const stored = safeStorage('quickNotes', []); return Array.isArray(stored) ? stored.filter(item => item && typeof item === 'object') : []; }
     function saveQuickNotes(d) { localStorage.setItem('quickNotes', JSON.stringify(d)); syncToCloud(); }
     function openQuickNotesModal() { renderQuickNotes(); openModal('quickNotesModal'); }
 
@@ -295,8 +295,8 @@
         }).join('');
     }
 
-    function pinNote(id) { const n=getQuickNotes(); const x=n.find(x=>x.id===id); if(x) x.pinned=!x.pinned; n.sort((a,b)=>b.pinned-a.pinned); saveQuickNotes(n); renderQuickNotes(); }
-    function deleteNote(id) { saveQuickNotes(getQuickNotes().filter(x=>x.id!==id)); renderQuickNotes(); }
+    function pinNote(id) { const safeId=Number(id); if(!Number.isSafeInteger(safeId)||safeId<0)return; const n=getQuickNotes(); const x=n.find(x=>Number(x.id)===safeId); if(x) x.pinned=!x.pinned; n.sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)); saveQuickNotes(n); renderQuickNotes(); }
+    function deleteNote(id) { const safeId=Number(id); if(!Number.isSafeInteger(safeId)||safeId<0)return; saveQuickNotes(getQuickNotes().filter(x=>Number(x.id)!==safeId)); renderQuickNotes(); }
 
     // ============================================================
     // POMODORO HISTORY
