@@ -909,3 +909,8 @@ test("family wallet normalizes shared members entries and balance maps", () => {
   assert.match(source, /const paid = Object\.create\(null\), fairShare = Object\.create\(null\)/);
   assert.match(source, /Number\.isFinite\(amount\) \|\| amount < 0/);
 });
+
+test("family wallet uses Firestore document IDs as canonical entry identifiers", () => {
+  const source = read("js/09-new-features/02-family-wallet.js");
+  assert.match(source, /\{ \.\.\.\(entryDoc\.data\(\) \|\| \{\}\), id: entryDoc\.id \}/);
+});
