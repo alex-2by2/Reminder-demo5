@@ -601,7 +601,7 @@
         const c = document.getElementById('warrantyList'); if(!c) return;
         const list = getWarranties();
         const today = getTodayStr();
-        const sorted = [...list].sort((a,b) => String(a.expiry || '').localeCompare(String(b.expiry || ''));
+        const sorted = [...list].sort((a,b) => String(a.expiry || '').localeCompare(String(b.expiry || '')));
         c.innerHTML = sorted.map(w => {
             const warrantyId = Number(w.id);
             if (!Number.isSafeInteger(warrantyId) || warrantyId < 0) return '';
