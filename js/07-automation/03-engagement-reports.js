@@ -539,9 +539,9 @@
         const d = getFinData();
         const now = new Date();
         const ms = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
-        const mExp = d.expenses.filter(e=>e.date?.startsWith(ms)).reduce((s,e)=>s+Number(e.amount),0);
-        const mInc = d.income.filter(e=>e.date?.startsWith(ms)).reduce((s,e)=>s+Number(e.amount),0);
-        const emiTotal = d.emis.reduce((s,e)=>s+Number(e.amount),0);
+        const mExp = d.expenses.filter(e=>typeof e.date === 'string' && e.date.startsWith(ms)).reduce((sum,e)=>{const amount=Number(e.amount);return sum+(Number.isFinite(amount)&&amount>=0?amount:0)},0);
+        const mInc = d.income.filter(e=>typeof e.date === 'string' && e.date.startsWith(ms)).reduce((sum,e)=>{const amount=Number(e.amount);return sum+(Number.isFinite(amount)&&amount>=0?amount:0)},0);
+        const emiTotal = d.emis.reduce((sum,e)=>{const amount=Number(e.amount);return sum+(Number.isFinite(amount)&&amount>=0?amount:0)},0);
         const savings = Math.max(0, mInc - mExp - emiTotal);
         const savingRate = mInc > 0 ? Math.round((savings/mInc)*100) : 0;
         return {mExp, mInc, emiTotal, savings, savingRate, month:ms};
