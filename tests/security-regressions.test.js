@@ -995,3 +995,14 @@ test("reminder tags are type-checked before splitting", () => {
   const source = read("js/02-tasks/03-reminders-core.js");
   assert.match(source, /typeof reminder\.tags === 'string' && reminder\.tags/);
 });
+
+test("legal document revision and both consent gates stay in sync", () => {
+  const terms = read("terms-of-service.html");
+  const privacy = read("privacy-policy.html");
+  const legacyGate = read("js/09-new-features/10-tos-gate.js");
+  const reactGate = read("web/src/components/auth-gate.tsx");
+  assert.match(terms, /Last updated: December 21, 2026/);
+  assert.match(privacy, /Last updated: December 21, 2026/);
+  assert.match(legacyGate, /CURRENT_TERMS_VERSION = '2026-12-21'/);
+  assert.match(reactGate, /TERMS_VERSION = "2026-12-21"/);
+});
