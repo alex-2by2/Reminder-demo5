@@ -119,9 +119,13 @@ export class UsersService {
     uid: string,
     email?: string,
   ): Promise<void> {
-    await db.collection('ai_usage').doc(uid).delete();
+    await Promise.all([
+      db.collection('ai_usage').doc(uid).delete(),
+      db.collection('payment_order_usage').doc(uid).delete(),
+      db.collection('referral_claims').doc(uid).delete(),
+    ]);
 
-    for (const collectionName of ['crash_reports', 'processed_payments']) {
+    for (const collectionName of ['crash_reports', 'processed_payments', 'push_deliveries']) {
       const snapshots = await db.collection(collectionName).where('uid', '==', uid).get();
       if (!snapshots.empty) {
         const batch = db.batch();
