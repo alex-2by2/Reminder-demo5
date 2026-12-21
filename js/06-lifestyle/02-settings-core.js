@@ -161,7 +161,7 @@
             const isSoon = b.days <= 7;
             return `<div class="bday-item ${isSoon ? 'bday-soon' : ''}">
                 <div><b style="font-size:13px">${sanitizeHTML(b.emoji||'')} ${sanitizeHTML(b.name||'')}</b><br>
-                    <span style="font-size:11px;color:#8e8e93">${b.rel} · 📅 ${b.date.slice(5)} · ${b.days===0?'🎉 Today!':b.days===1?'Tomorrow!':b.days+' days'}</span>
+                    <span style="font-size:11px;color:#8e8e93">${sanitizeHTML(b.rel||'')} · 📅 ${sanitizeHTML(String(b.date||'').slice(5))} · ${b.days===0?'🎉 Today!':b.days===1?'Tomorrow!':b.days+' days'}</span>
                 </div>
                 <button onclick="deleteBirthday(${b.id})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px">✖</button>
             </div>`;
@@ -223,16 +223,21 @@
         const chores = getChores();
         const freqColors = {daily:'#34c759', weekly:'#007aff', monthly:'#ff9500', once:'#5e5ce6'};
         const filtered = filter === 'all' ? chores : chores.filter(ch => ch.freq === filter);
-        c.innerHTML = filtered.map(ch => `
+        c.innerHTML = filtered.map(ch => {
+            const choreId = Number(ch.id);
+            if (!Number.isSafeInteger(choreId) || choreId < 0) return '';
+            const frequency = Object.prototype.hasOwnProperty.call(freqColors, ch.freq) ? ch.freq : 'once';
+            return `
             <div class="chore-item ${ch.done ? 'done' : ''}">
                 <input type="checkbox" ${ch.done?'checked':''} onchange="toggleChore(${ch.id})" style="width:18px;height:18px;margin:0;flex-shrink:0;">
                 <div style="flex:1;">
                     <span>${sanitizeHTML((ch.area||'').split(' ')[0])} <b>${sanitizeHTML(ch.name||'')}</b></span>
-                    ${ch.lastDone?`<br><span style="font-size:10px;color:#8e8e93">Last: ${ch.lastDone}</span>`:''}
+                    ${ch.lastDone?`<br><span style="font-size:10px;color:#8e8e93">Last: ${sanitizeHTML(String(ch.lastDone))}</span>`:''}
                 </div>
-                <span class="chore-freq-badge" style="background:${freqColors[ch.freq]}">${ch.freq}</span>
-                <button onclick="deleteChore(${ch.id})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:14px;">✖</button>
-            </div>`).join('') || emptyStateHTML('📋', 'No tasks in this category.');
+                <span class="chore-freq-badge" style="background:${freqColors[frequency]}">${sanitizeHTML(frequency)}</span>
+                <button onclick="deleteChore(${choreId})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:14px;">✖</button>
+            </div>`;
+        }).join('') || emptyStateHTML('📋', 'No tasks in this category.');
     }
 
     function toggleChore(id) {
@@ -270,17 +275,22 @@
         const search = (document.getElementById('noteSearchInput')?.value || '').toLowerCase();
         const notes = getQuickNotes().filter(n => !search || n.text.toLowerCase().includes(search));
         if(!notes.length) { c.innerHTML=emptyStateHTML('📝', 'No notes yet. Add one!'); return; }
-        c.innerHTML = notes.map(n => `
-            <div class="qnote-card ${n.pinned?'qnote-pinned':''}" style="background:${n.color||'#fffde7'};">
+        c.innerHTML = notes.map(n => {
+            const noteId = Number(n.id);
+            if (!Number.isSafeInteger(noteId) || noteId < 0) return '';
+            const noteColor = typeof n.color === 'string' && /^#[0-9a-f]{6}$/i.test(n.color) ? n.color : '#fffde7';
+            return `
+            <div class="qnote-card ${n.pinned?'qnote-pinned':''}" style="background:${noteColor};">
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;">
                     <p style="margin:0;font-size:13px;line-height:1.5;flex:1;">${sanitizeHTML(n.text||'')}</p>
                     <div style="display:flex;gap:4px;margin-left:8px;flex-shrink:0;">
-                        <button onclick="pinNote(${n.id})" style="background:none;border:none;cursor:pointer;font-size:15px;">${n.pinned?'📌':'📍'}</button>
-                        <button onclick="deleteNote(${n.id})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px;">✖</button>
+                        <button onclick="pinNote(${noteId})" style="background:none;border:none;cursor:pointer;font-size:15px;">${n.pinned?'📌':'📍'}</button>
+                        <button onclick="deleteNote(${noteId})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px;">✖</button>
                     </div>
                 </div>
                 <p style="margin:6px 0 0;font-size:10px;color:#8e8e93;">${new Date(n.created).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</p>
-            </div>`).join('');
+            </div>`;
+        }).join('');
     }
 
     function pinNote(id) { const n=getQuickNotes(); const x=n.find(x=>x.id===id); if(x) x.pinned=!x.pinned; n.sort((a,b)=>b.pinned-a.pinned); saveQuickNotes(n); renderQuickNotes(); }
@@ -305,7 +315,7 @@
         const sel = document.getElementById('qrTaskSelect');
         const reminders = safeStorage('reminders', []);
         const active = reminders.filter(r=>r.status!=='completed'&&!r.archived).slice(0,30);
-        sel.innerHTML = '<option value="">-- Select Task to Share --</option>' + active.map(r=>`<option value="${r.id}">${sanitizeHTML(r.task||'')}</option>`).join('');
+        sel.innerHTML = '<option value="">-- Select Task to Share --</option>' + active.map(r=>{const taskId=Number(r.id);return Number.isSafeInteger(taskId)&&taskId>=0?`<option value="${taskId}">${sanitizeHTML(r.task||'')}</option>`:''}).join('');
         openModal('qrModal');
     }
 
