@@ -24,6 +24,10 @@
     const requestPushNotification = requestNotificationPermission;
 
     function showPushNotification(title, body, reminderId, priority) {
+        if (typeof isQuietHours === 'function' && isQuietHours()) {
+            if (window.AppLogger) window.AppLogger.log('Quiet hours suppressed notification.', title);
+            return;
+        }
         if (Notification.permission !== 'granted' || localStorage.getItem('pushNotif') !== 'true') return;
 
         // NOTIFICATION IMPROVEMENT: vibration now reflects urgency instead of
