@@ -825,3 +825,11 @@ test("shared membership cleanup deletes email keys literally rather than as dott
   assert.match(source, /delete nextMemberNames\[email\.toLowerCase\(\)\]/);
   assert.match(source, /memberNames: nextMemberNames/);
 });
+
+test("medicine rendering validates IDs and schedule arrays", () => {
+  const source = read("js/06-lifestyle/01-life-admin.js");
+  assert.match(source, /const medicineId=Number\(m\.id\)/);
+  assert.match(source, /Array\.isArray\(m\.times\)/);
+  assert.match(source, /Number\(x\.id\)===safeId/);
+  assert.match(source, /Number\.isFinite\(quantity\)/);
+});
