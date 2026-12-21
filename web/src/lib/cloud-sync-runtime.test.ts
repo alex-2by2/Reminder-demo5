@@ -71,6 +71,17 @@ describe("cloud sync data protection", () => {
     expect(store.size).toBe(0);
   });
 
+
+  it("serializes untrusted object keys without mutating object prototypes", async () => {
+    store.set("easy-life:cloud-sync-owner", "user-a");
+    store.set("reminders", JSON.stringify([JSON.parse('{"id":1,"__proto__":{"polluted":true}}')]));
+    snapshot({});
+    await vi.advanceTimersByTimeAsync(450);
+    const written = firebase.updateDoc.mock.calls[0][1].reminders[0] as Record<string, unknown>;
+    expect(Object.getPrototypeOf(written)).toBeNull();
+    expect(Object.prototype.hasOwnProperty.call(written, "__proto__")).toBe(true);
+  });
+
   it("cancels a queued write when a later snapshot is invalid, and resumes on valid data", async () => {
     store.set("easy-life:cloud-sync-owner", "user-a");
     store.set("reminders", JSON.stringify([{ id: 1, task: "keep" }]));
