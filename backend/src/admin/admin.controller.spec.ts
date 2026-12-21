@@ -55,6 +55,7 @@ describe('AdminController', () => {
 
     expect(admin.recordOwnerActivity).toHaveBeenCalledWith('owner-1', 'user_disable_attempted', 'user-3');
     expect(admin.setUserDisabled).toHaveBeenCalledWith('user-3', true, 'owner-1');
+    expect(admin.recordOwnerActivity).toHaveBeenCalledWith('owner-1', 'user_disable_succeeded', 'user-3');
     expect(response).toEqual({ uid: 'user-3', disabled: true });
   });
 
@@ -64,3 +65,12 @@ describe('AdminController', () => {
   });
 
 });
+
+  it('returns a successful account change even if the completion audit write fails', async () => {
+    (admin.setUserDisabled as jest.Mock).mockResolvedValue({ uid: 'user-4', disabled: false });
+    (admin.recordOwnerActivity as jest.Mock).mockRejectedValueOnce(new Error('audit unavailable'));
+    await expect(controller.setUserDisabled('user-4', { disabled: false }, {
+      ownerSession: { ownerId: 'owner-1' },
+    } as any)).resolves.toEqual({ uid: 'user-4', disabled: false });
+    expect(admin.recordOwnerActivity).toHaveBeenCalledWith('owner-1', 'user_enable_succeeded', 'user-4');
+  });
