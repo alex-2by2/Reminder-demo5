@@ -451,7 +451,7 @@
     }
 
     // --- Overtime Tracking ---
-    function getOvertimeData() { return safeStorage('shiftOvertime', []); }
+    function getOvertimeData() { const stored = safeStorage('shiftOvertime', []); return Array.isArray(stored) ? stored.filter(item => item && typeof item === 'object') : []; }
     function saveOvertimeData(data) { localStorage.setItem('shiftOvertime', JSON.stringify(data)); syncToCloud(); }
 
     function addOvertimeEntry() {
