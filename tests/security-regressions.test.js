@@ -1104,3 +1104,13 @@ test("persisted error logs are shape-checked and always HTML-escaped before disp
   assert.match(source, /&lt;/);
   assert.doesNotMatch(source, /function \(s\) \{ return s; \}/);
 });
+
+
+test("widget rendering normalizes persisted streak, expense, and step values", () => {
+  const source = read("js/09-new-features/05-widget-page.js");
+  assert.match(source, /Number\.isSafeInteger\(streak\) && streak >= 0/);
+  assert.match(source, /Array\.isArray\(d\?\.expenses\)/);
+  assert.match(source, /Number\.isFinite\(amount\) && amount > 0/);
+  assert.match(source, /Number\.isSafeInteger\(steps\) && steps >= 0/);
+  assert.match(source, /safeSteps\.toLocaleString/);
+});
