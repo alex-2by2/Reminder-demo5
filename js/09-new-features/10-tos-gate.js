@@ -9,7 +9,7 @@
 // or older than the current version — e.g. after you update the ToS — with a
 // blocking modal they must accept before using the app again.
 
-    const CURRENT_TERMS_VERSION = '2026-08-02'; // bump this whenever terms-of-service.html / privacy-policy.html materially change
+    const CURRENT_TERMS_VERSION = '2026-12-21'; // bump this whenever terms-of-service.html / privacy-policy.html materially change
 
     function tosCheckboxOk() {
         const cb = document.getElementById('signupTosCheckbox');
