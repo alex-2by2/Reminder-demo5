@@ -11,6 +11,7 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import { AppModule } from './app.module';
+import { noStoreApiResponses } from './common/no-store-api.middleware';
 
 const FIREBASE_AUTH_HOST = 'reminder-76588.firebaseapp.com';
 const OWNER_ORIGIN = new URL(process.env.RENDER_EXTERNAL_URL || 'http://localhost:3001').origin;
@@ -168,14 +169,7 @@ async function bootstrap(): Promise<void> {
     credentials: false,
   });
 
-  // API responses contain private account and Owner Console data. Do not allow
-  // browsers, shared proxies, or intermediary caches to retain those responses.
-  app.use((request: Request, response: Response, next: () => void) => {
-    if (request.path.startsWith('/api/v1/')) {
-      response.setHeader('Cache-Control', 'no-store, private');
-    }
-    next();
-  });
+  app.use(noStoreApiResponses);
 
   app.useGlobalPipes(new ValidationPipe({
     whitelist: true,
