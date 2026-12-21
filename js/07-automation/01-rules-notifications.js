@@ -56,13 +56,17 @@
         const trigLabels = { overdue:'Task Overdue', budget_exceeded:'Budget Exceeded', habit_missed:'Habit Missed 2d', bill_due:'Bill Due 3d', birthday_soon:'Birthday 3d' };
         const actLabels = { notify:'Notify', reschedule:'Auto-Reschedule', pin:'Pin Task', ai_suggest:'AI Suggest' };
         if(!rules.length) { el.innerHTML=emptyStateHTML('⚡', 'No custom rules yet.'); return; }
-        el.innerHTML = rules.map(r => `
+        el.innerHTML = rules.map(r => {
+            const ruleId = Number(r.id);
+            if (!Number.isSafeInteger(ruleId) || ruleId < 0) return '';
+            return `
             <div class="auto-rule-item">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
                     <span style="font-size:12px;">IF <b>${sanitizeHTML(String(trigLabels[r.trigger]||r.trigger||''))}</b> → <b>${sanitizeHTML(String(actLabels[r.action]||r.action||''))}</b></span>
-                    <button onclick="deleteCustomRule(${r.id})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px;">✖</button>
+                    <button onclick="deleteCustomRule(${ruleId})" style="background:none;border:none;color:#ff3b30;cursor:pointer;font-size:15px;">✖</button>
                 </div>
-            </div>`).join('');
+            </div>`;
+        }).join('');
     }
 
     function deleteCustomRule(id) {
